@@ -363,7 +363,7 @@
     {
       "episode_id": "ep09",
       "slug": "ep09_spacecraft_heat_shield",
-      "status": "pending",
+      "status": "published",
       "platforms": [
         "youtube",
         "tiktok",
@@ -371,9 +371,51 @@
       ],
       "batch": "daily",
       "publish_after_utc": null,
-      "published_at_utc": null,
-      "provider": null,
-      "external_ids": {},
+      "published_at_utc": "2026-11-28T22:49:51Z",
+      "provider": "buffer",
+      "external_ids": {
+        "ok": true,
+        "provider": "buffer",
+        "dispatch_state": "published",
+        "effective_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "succeeded_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "results": {
+          "youtube": {
+            "success": true,
+            "channel_id": "6b09076c8541f09ecbbbaae1",
+            "channel_name": "FailSafe Lab",
+            "post_id": "6b0b5a78c2c05b6cf4aa97fa",
+            "status": "sent",
+            "due_at": "2026-11-28T22:49:28.292Z"
+          },
+          "tiktok": {
+            "success": true,
+            "channel_id": "6b09087f8541f09ecbbbb1ec",
+            "channel_name": "failsafe.lab",
+            "post_id": "6b0b5a7a5d4376bde3e4a21c",
+            "status": "sending",
+            "due_at": "2026-11-28T22:49:30.781Z"
+          },
+          "instagram": {
+            "success": true,
+            "channel_id": "6b0907358541f09ecbbba952",
+            "channel_name": "failsafelab",
+            "post_id": "6b0b5a855d4376bde3e4a72a",
+            "status": "sending",
+            "due_at": "2026-11-28T22:49:41.322Z"
+          }
+        },
+        "notes": [],
+        "warnings": []
+      },
       "last_error": null
     },
     {
