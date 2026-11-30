@@ -1,0 +1,198 @@
+{
+  "episode_id": "ep15",
+  "slug": "ep15_skyscraper_mass_damper",
+  "title": "The 730-Ton Steel Ball SAVING This Tower",
+  "hook_text": "730-TON PENDULUM AT 1,000 FT",
+  "cta_text": "Comment YES or NO",
+  "bpm": 108,
+  "cover_headline": [
+    "730-TON STEEL BALL.",
+    "STOPS A TYPHOON."
+  ],
+  "publish_meta": {
+    "youtube_title": "The 730-Ton Steel Ball SAVING This Tower",
+    "youtube_description": "",
+    "ig_tiktok_caption": "Suspended 1,000 feet in the sky inside Taipei 101 hangs a 730-ton gold steel sphere built from 41 welded plates. When a 130 mph typhoon pushes the skyscraper sideways, the pendulum swings the opposite way and cuts sway by 40% using zero electricity. Would you stand next to it in a typhoon? Comment YES or NO.",
+    "hashtags": [
+      "#engineering",
+      "#skyscraper",
+      "#civilengineering",
+      "#taipei101",
+      "#physics",
+      "#failsafelab"
+    ],
+    "pinned_comment": "Would you stand on the 88th floor next to a swinging 730-ton steel ball during a 130 mph typhoon? Comment YES or NO",
+    "related_video_slot": "ep11_cordless_drill_planetary_gear",
+    "schedule_hour": "12:00",
+    "ai_disclosure": false
+  },
+  "beats": [
+    {
+      "id": "b01_hook",
+      "act": "hook",
+      "narration_text": "Hanging one thousand feet in the air inside this skyscraper is a seven-hundred-thirty-ton solid steel ball.",
+      "voice_direction": "Awe-inspiring structural hook at 1.03x pace; heavy weight on seven-hundred-thirty-ton.",
+      "camera_preset": "FRAME0_HERO",
+      "scene_key": "tmd_sphere_hero",
+      "sfx_cues": [
+        { "name": "pressure_rumble", "offset_s": 0.15, "gain_db": -6.5, "pan": 0.0 },
+        { "name": "metal_clank", "offset_s": 1.6, "gain_db": -6.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.18
+    },
+    {
+      "id": "b02_bolt_swaying_floor",
+      "act": "hook",
+      "narration_text": "Whoa, hang on, Bolt — in a one-hundred-thirty-mile-per-hour typhoon, a supertall tower sways like a giant fishing rod.",
+      "voice_direction": "Playful swaying urgency to Bolt on giant fishing rod.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "bolt_tower_typhoon_sway",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.2, "gain_db": -6.5, "pan": 0.0 },
+        { "name": "hull_creak", "offset_s": 1.4, "gain_db": -7.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "TYPHOON GUST", "value": "130 MPH SWAY" },
+      "pause_after_s": 0.22
+    },
+    {
+      "id": "b03_why_not_stiffer",
+      "act": "mechanism",
+      "narration_text": "Step one: why not just pour more concrete? Making a tall tower stiffer makes it brittle — earthquakes would snap it.",
+      "voice_direction": "Sharp structural insight on stiffer makes it brittle.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "brittle_vs_flexible_tower",
+      "sfx_cues": [
+        { "name": "glass_crack", "offset_s": 2.1, "gain_db": -7.0, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 0.3, "gain_db": -10.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "STEP 1", "value": "STIFF = FAILURE" },
+      "pause_after_s": 0.22
+    },
+    {
+      "id": "b04_41_welded_plates",
+      "act": "mechanism",
+      "narration_text": "Step two: instead, engineers welded forty-one thick circular steel plates on site into an eighteen-foot golden sphere.",
+      "voice_direction": "Crisp mechanical fascination on forty-one thick circular steel plates.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "sphere_41_plates_stack",
+      "sfx_cues": [
+        { "name": "metal_clank", "offset_s": 0.5, "gain_db": -6.5, "pan": 0.0 },
+        { "name": "metal_clank", "offset_s": 1.7, "gain_db": -7.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "STEP 2", "value": "41 STEEL PLATES" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b05_eight_steel_cables",
+      "act": "mechanism",
+      "narration_text": "They suspended all seven hundred thirty tons from eight massive steel cables spanning floors eighty-seven to ninety-two.",
+      "voice_direction": "Precise scale emphasis on eight massive steel cables.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "eight_cables_suspension",
+      "sfx_cues": [
+        { "name": "servo_hum", "offset_s": 0.3, "gain_db": -10.0, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.3, "gain_db": -10.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "SUSPENSION", "value": "8 STEEL CABLES" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b06_tuned_frequency",
+      "act": "mechanism",
+      "narration_text": "Step three: the cable length is tuned to match the exact natural sway rhythm of the entire skyscraper.",
+      "voice_direction": "Clean physics clarity on exact natural sway rhythm.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "pendulum_tuning_arc",
+      "sfx_cues": [
+        { "name": "deep_sonar_pulse", "offset_s": 0.4, "gain_db": -9.5, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.4, "gain_db": -10.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "STEP 3", "value": "TUNED PENDULUM" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b07_out_of_phase_counter",
+      "act": "escalation",
+      "narration_text": "When typhoon wind pushes the tower right, inertia holds the heavy sphere left — pulling the building straight back toward center.",
+      "voice_direction": "Punchy opposite-force reveal on holds the heavy sphere left.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "counter_phase_swing",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.3, "gain_db": -7.5, "pan": 0.0 },
+        { "name": "pressure_rumble", "offset_s": 1.4, "gain_db": -8.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "COUNTER-FORCE", "value": "OPPOSITE SWING" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b08_eight_hydraulic_pistons",
+      "act": "climax",
+      "narration_text": "Step four: eight huge hydraulic shock absorbers underneath squeeze thick oil as the ball moves, turning violent sway energy into harmless heat.",
+      "voice_direction": "Satisfying mechanical reveal on eight huge hydraulic shock absorbers.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "hydraulic_dampers_heat",
+      "sfx_cues": [
+        { "name": "hydraulic_hiss", "offset_s": 0.4, "gain_db": -6.5, "pan": 0.0 },
+        { "name": "hydraulic_hiss", "offset_s": 1.8, "gain_db": -7.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "STEP 4", "value": "8 OIL DAMPERS" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b09_zero_power_blackout",
+      "act": "climax",
+      "narration_text": "Even if a super-typhoon knocks out the entire city power grid, gravity and oil keep working with zero electricity.",
+      "voice_direction": "Authoritative engineering finality on zero electricity.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "blackout_passive_damper",
+      "sfx_cues": [
+        { "name": "wedge_lock_slam", "offset_s": 0.4, "gain_db": -6.5, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.4, "gain_db": -10.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "FAIL-SAFE", "value": "100% PASSIVE" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b10_sway_cut_40pct",
+      "act": "climax",
+      "narration_text": "In real super-typhoons, that swinging golden sphere moved over three feet and cut tower sway by forty percent.",
+      "voice_direction": "Crisp stats impact on cut tower sway by forty percent.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "sway_comparison_bars",
+      "sfx_cues": [
+        { "name": "ui_tick", "offset_s": 0.5, "gain_db": -9.5, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 1.8, "gain_db": -9.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "RESULT", "value": "40% LESS SWAY" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b11_bolt_steady_coffee",
+      "act": "climax",
+      "narration_text": "Not even a ripple in your cup, Bolt — seven hundred thirty tons of pure physics keeping the sky rock steady.",
+      "voice_direction": "Warm playful celebration to Bolt on the observation deck.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "bolt_steady_deck_finish",
+      "sfx_cues": [
+        { "name": "ui_tick", "offset_s": 0.3, "gain_db": -10.5, "pan": 0.0 },
+        { "name": "metal_clank", "offset_s": 2.2, "gain_db": -9.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "FLOOR 88", "value": "DAMPED SAFE" },
+      "pause_after_s": 0.22
+    },
+    {
+      "id": "b12_cta",
+      "act": "cta",
+      "narration_text": "Would you stand next to it in a typhoon? Follow FailSafe Lab before the next machine breaks — and comment YES or NO.",
+      "voice_direction": "Snappy warm close; crisp emphasis on Follow FailSafe Lab and YES or NO.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "verdict_cta_card",
+      "sfx_cues": [
+        { "name": "ui_tick", "offset_s": 0.1, "gain_db": -10.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "YOUR CALL", "value": "YES OR NO" },
+      "pause_after_s": 0.35
+    }
+  ]
+}

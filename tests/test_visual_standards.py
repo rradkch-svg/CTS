@@ -18,9 +18,12 @@ from cts_factory.config import BrandConfig, CaptionBlock, CaptionTrack, CaptionW
 from cts_factory.engine.dummy import add_crash_test_dummy
 from cts_factory.engine.materials import Palette
 from cts_factory.engine.primitives import (
+    draw_chapter_plaque,
     draw_comparison_bars,
     draw_cta_buttons,
+    draw_diegetic_follow_sign,
     draw_pressure_gauge,
+    draw_telemetry_speed_bar,
     draw_top_hook,
 )
 from cts_factory.engine.renderer import resolve_callout_accent
@@ -45,6 +48,7 @@ def test_top_hook_clears_instagram_reels_grid_play_badge() -> None:
         "HOW A 3-INCH SHIELD SURVIVES 5,000°F",
         "1 BOLT CHANGE = 200% LOAD",
         "BIRD HIT AT 500 MPH",
+        "15,360 RPM: FASTER THAN F1",
     ):
         img = Image.new("RGB", (1080, 1920), (0, 0, 0))
         draw = ImageDraw.Draw(img)
@@ -55,6 +59,20 @@ def test_top_hook_clears_instagram_reels_grid_play_badge() -> None:
         assert int(xs.max()) <= 870, f"Hook '{hook}' leaked into Reels grid play badge: max_x={int(xs.max())}"
         assert int(xs.min()) >= 195, f"Hook '{hook}' leaked past symmetric left margin: min_x={int(xs.min())}"
         assert int(ys.min()) >= 300, f"Hook '{hook}' rendered too high for Reels/TikTok top bar: min_y={int(ys.min())}"
+
+
+def test_new_telemetry_and_follow_primitives_respect_right_safe_zone() -> None:
+    """Persistent telemetry bar, chapter plaque, and diegetic follow sign MUST stay strictly inside x < 870."""
+    brand, p, font_black = _load_brand_and_palette()
+    font_bold = str(brand.visual_style.resolve_font_path("secondary", repo_root=REPO_ROOT))
+
+    img = Image.new("RGB", (1080, 1920), (0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    draw_telemetry_speed_bar(draw, "1024x SLOW", 0.65, "MOTOR RPM", "15,360", p, font_bold, font_black, is_slowmo=True)
+    draw_chapter_plaque(draw, "WHY PLANETARY GEARS?", p, font_black, step_num=2)
+    draw_diegetic_follow_sign(draw, t=1.2, palette=p, font_black=font_black, font_bold=font_bold, x0=520)
+    arr = np.asarray(img)
+    assert int(arr[:, 870:, :].max()) == 0, "New telemetry/plaque/follow primitives leaked into x >= 870!"
 
 
 def test_ui_primitives_respect_right_safe_zone() -> None:

@@ -1,0 +1,1882 @@
+{
+  "blocks": [
+    {
+      "start_s": 0.05,
+      "end_s": 1.52,
+      "words": [
+        {
+          "text": "How",
+          "start_s": 0.05,
+          "end_s": 0.24,
+          "emphasize": false
+        },
+        {
+          "text": "does",
+          "start_s": 0.24,
+          "end_s": 0.46,
+          "emphasize": false
+        },
+        {
+          "text": "a",
+          "start_s": 0.46,
+          "end_s": 0.6,
+          "emphasize": false
+        },
+        {
+          "text": "twenty-thousand-ton",
+          "start_s": 0.6,
+          "end_s": 1.52,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 1.52,
+      "end_s": 3.44,
+      "words": [
+        {
+          "text": "steel",
+          "start_s": 1.52,
+          "end_s": 1.96,
+          "emphasize": false
+        },
+        {
+          "text": "submarine",
+          "start_s": 1.96,
+          "end_s": 2.42,
+          "emphasize": false
+        },
+        {
+          "text": "sink",
+          "start_s": 2.42,
+          "end_s": 2.98,
+          "emphasize": false
+        },
+        {
+          "text": "beneath",
+          "start_s": 2.98,
+          "end_s": 3.44,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 3.44,
+      "end_s": 4.2,
+      "words": [
+        {
+          "text": "the",
+          "start_s": 3.44,
+          "end_s": 3.54,
+          "emphasize": false
+        },
+        {
+          "text": "waves",
+          "start_s": 3.54,
+          "end_s": 3.76,
+          "emphasize": false
+        },
+        {
+          "text": "on",
+          "start_s": 3.76,
+          "end_s": 4.0,
+          "emphasize": false
+        },
+        {
+          "text": "command",
+          "start_s": 4.0,
+          "end_s": 4.2,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 4.2,
+      "end_s": 5.76,
+      "words": [
+        {
+          "text": "—",
+          "start_s": 4.2,
+          "end_s": 4.28,
+          "emphasize": false
+        },
+        {
+          "text": "and",
+          "start_s": 4.28,
+          "end_s": 5.06,
+          "emphasize": false
+        },
+        {
+          "text": "rocket",
+          "start_s": 5.06,
+          "end_s": 5.58,
+          "emphasize": false
+        },
+        {
+          "text": "back",
+          "start_s": 5.58,
+          "end_s": 5.76,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 5.76,
+      "end_s": 6.26,
+      "words": [
+        {
+          "text": "to",
+          "start_s": 5.76,
+          "end_s": 5.96,
+          "emphasize": false
+        },
+        {
+          "text": "the",
+          "start_s": 5.96,
+          "end_s": 6.06,
+          "emphasize": false
+        },
+        {
+          "text": "sky?",
+          "start_s": 6.06,
+          "end_s": 6.26,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 6.96,
+      "end_s": 7.387,
+      "words": [
+        {
+          "text": "Close",
+          "start_s": 6.96,
+          "end_s": 7.1,
+          "emphasize": false
+        },
+        {
+          "text": "the",
+          "start_s": 7.1,
+          "end_s": 7.28,
+          "emphasize": false
+        },
+        {
+          "text": "hatch,",
+          "start_s": 7.28,
+          "end_s": 7.387,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 7.387,
+      "end_s": 7.6,
+      "words": [
+        {
+          "text": "Bolt",
+          "start_s": 7.387,
+          "end_s": 7.493,
+          "emphasize": false
+        },
+        {
+          "text": "—",
+          "start_s": 7.493,
+          "end_s": 7.6,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 7.94,
+      "end_s": 8.82,
+      "words": [
+        {
+          "text": "we",
+          "start_s": 7.94,
+          "end_s": 7.98,
+          "emphasize": false
+        },
+        {
+          "text": "are",
+          "start_s": 7.98,
+          "end_s": 8.08,
+          "emphasize": false
+        },
+        {
+          "text": "diving",
+          "start_s": 8.08,
+          "end_s": 8.28,
+          "emphasize": false
+        },
+        {
+          "text": "deep.",
+          "start_s": 8.28,
+          "end_s": 8.82,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 9.48,
+      "end_s": 10.3,
+      "words": [
+        {
+          "text": "The",
+          "start_s": 9.48,
+          "end_s": 9.52,
+          "emphasize": false
+        },
+        {
+          "text": "entire",
+          "start_s": 9.52,
+          "end_s": 9.72,
+          "emphasize": false
+        },
+        {
+          "text": "trick",
+          "start_s": 9.72,
+          "end_s": 10.02,
+          "emphasize": false
+        },
+        {
+          "text": "comes",
+          "start_s": 10.02,
+          "end_s": 10.3,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 10.3,
+      "end_s": 11.44,
+      "words": [
+        {
+          "text": "down",
+          "start_s": 10.3,
+          "end_s": 10.48,
+          "emphasize": false
+        },
+        {
+          "text": "to",
+          "start_s": 10.48,
+          "end_s": 10.64,
+          "emphasize": false
+        },
+        {
+          "text": "controlling",
+          "start_s": 10.64,
+          "end_s": 10.98,
+          "emphasize": false
+        },
+        {
+          "text": "density",
+          "start_s": 10.98,
+          "end_s": 11.44,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 11.44,
+      "end_s": 12.62,
+      "words": [
+        {
+          "text": "inside",
+          "start_s": 11.44,
+          "end_s": 11.78,
+          "emphasize": false
+        },
+        {
+          "text": "a",
+          "start_s": 11.78,
+          "end_s": 12.06,
+          "emphasize": false
+        },
+        {
+          "text": "double",
+          "start_s": 12.06,
+          "end_s": 12.32,
+          "emphasize": false
+        },
+        {
+          "text": "hull.",
+          "start_s": 12.32,
+          "end_s": 12.62,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 13.28,
+      "end_s": 13.54,
+      "words": [
+        {
+          "text": "Step",
+          "start_s": 13.28,
+          "end_s": 13.32,
+          "emphasize": false
+        },
+        {
+          "text": "one:",
+          "start_s": 13.32,
+          "end_s": 13.54,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 14.24,
+      "end_s": 15.02,
+      "words": [
+        {
+          "text": "peel",
+          "start_s": 14.24,
+          "end_s": 14.28,
+          "emphasize": false
+        },
+        {
+          "text": "back",
+          "start_s": 14.28,
+          "end_s": 14.64,
+          "emphasize": false
+        },
+        {
+          "text": "the",
+          "start_s": 14.64,
+          "end_s": 14.86,
+          "emphasize": false
+        },
+        {
+          "text": "outer",
+          "start_s": 14.86,
+          "end_s": 15.02,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 15.02,
+      "end_s": 15.28,
+      "words": [
+        {
+          "text": "hull.",
+          "start_s": 15.02,
+          "end_s": 15.28,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 16.04,
+      "end_s": 16.9,
+      "words": [
+        {
+          "text": "Wrapped",
+          "start_s": 16.04,
+          "end_s": 16.46,
+          "emphasize": false
+        },
+        {
+          "text": "around",
+          "start_s": 16.46,
+          "end_s": 16.6,
+          "emphasize": false
+        },
+        {
+          "text": "the",
+          "start_s": 16.6,
+          "end_s": 16.74,
+          "emphasize": false
+        },
+        {
+          "text": "crew",
+          "start_s": 16.74,
+          "end_s": 16.9,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 16.9,
+      "end_s": 17.94,
+      "words": [
+        {
+          "text": "pressure",
+          "start_s": 16.9,
+          "end_s": 17.12,
+          "emphasize": false
+        },
+        {
+          "text": "hull",
+          "start_s": 17.12,
+          "end_s": 17.4,
+          "emphasize": false
+        },
+        {
+          "text": "sit",
+          "start_s": 17.4,
+          "end_s": 17.64,
+          "emphasize": false
+        },
+        {
+          "text": "massive",
+          "start_s": 17.64,
+          "end_s": 17.94,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 17.94,
+      "end_s": 19.3,
+      "words": [
+        {
+          "text": "empty",
+          "start_s": 17.94,
+          "end_s": 18.46,
+          "emphasize": false
+        },
+        {
+          "text": "rooms",
+          "start_s": 18.46,
+          "end_s": 18.78,
+          "emphasize": false
+        },
+        {
+          "text": "called",
+          "start_s": 18.78,
+          "end_s": 19.08,
+          "emphasize": false
+        },
+        {
+          "text": "main",
+          "start_s": 19.08,
+          "end_s": 19.3,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 19.3,
+      "end_s": 19.94,
+      "words": [
+        {
+          "text": "ballast",
+          "start_s": 19.3,
+          "end_s": 19.74,
+          "emphasize": false
+        },
+        {
+          "text": "tanks.",
+          "start_s": 19.74,
+          "end_s": 19.94,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 20.72,
+      "end_s": 21.3,
+      "words": [
+        {
+          "text": "Filled",
+          "start_s": 20.72,
+          "end_s": 21.02,
+          "emphasize": false
+        },
+        {
+          "text": "with",
+          "start_s": 21.02,
+          "end_s": 21.16,
+          "emphasize": false
+        },
+        {
+          "text": "air,",
+          "start_s": 21.16,
+          "end_s": 21.3,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 21.52,
+      "end_s": 22.38,
+      "words": [
+        {
+          "text": "the",
+          "start_s": 21.52,
+          "end_s": 21.58,
+          "emphasize": false
+        },
+        {
+          "text": "submarine",
+          "start_s": 21.58,
+          "end_s": 21.82,
+          "emphasize": false
+        },
+        {
+          "text": "weighs",
+          "start_s": 21.82,
+          "end_s": 22.04,
+          "emphasize": false
+        },
+        {
+          "text": "less",
+          "start_s": 22.04,
+          "end_s": 22.38,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 22.38,
+      "end_s": 23.16,
+      "words": [
+        {
+          "text": "than",
+          "start_s": 22.38,
+          "end_s": 22.6,
+          "emphasize": false
+        },
+        {
+          "text": "the",
+          "start_s": 22.6,
+          "end_s": 22.7,
+          "emphasize": false
+        },
+        {
+          "text": "seawater",
+          "start_s": 22.7,
+          "end_s": 23.08,
+          "emphasize": false
+        },
+        {
+          "text": "it",
+          "start_s": 23.08,
+          "end_s": 23.16,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 23.16,
+      "end_s": 23.86,
+      "words": [
+        {
+          "text": "pushes",
+          "start_s": 23.16,
+          "end_s": 23.34,
+          "emphasize": false
+        },
+        {
+          "text": "aside,",
+          "start_s": 23.34,
+          "end_s": 23.86,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 24.3,
+      "end_s": 25.2,
+      "words": [
+        {
+          "text": "so",
+          "start_s": 24.3,
+          "end_s": 24.34,
+          "emphasize": false
+        },
+        {
+          "text": "buoyancy",
+          "start_s": 24.34,
+          "end_s": 24.76,
+          "emphasize": false
+        },
+        {
+          "text": "holds",
+          "start_s": 24.76,
+          "end_s": 25.02,
+          "emphasize": false
+        },
+        {
+          "text": "it",
+          "start_s": 25.02,
+          "end_s": 25.2,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 25.2,
+      "end_s": 25.88,
+      "words": [
+        {
+          "text": "safely",
+          "start_s": 25.2,
+          "end_s": 25.54,
+          "emphasize": false
+        },
+        {
+          "text": "afloat.",
+          "start_s": 25.54,
+          "end_s": 25.88,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 27.0,
+      "end_s": 27.62,
+      "words": [
+        {
+          "text": "Step",
+          "start_s": 27.0,
+          "end_s": 27.4,
+          "emphasize": false
+        },
+        {
+          "text": "two:",
+          "start_s": 27.4,
+          "end_s": 27.62,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 27.62,
+      "end_s": 28.34,
+      "words": [
+        {
+          "text": "to",
+          "start_s": 27.62,
+          "end_s": 28.18,
+          "emphasize": false
+        },
+        {
+          "text": "dive,",
+          "start_s": 28.18,
+          "end_s": 28.34,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 29.18,
+      "end_s": 29.96,
+      "words": [
+        {
+          "text": "hydraulic",
+          "start_s": 29.18,
+          "end_s": 29.22,
+          "emphasize": false
+        },
+        {
+          "text": "vents",
+          "start_s": 29.22,
+          "end_s": 29.42,
+          "emphasize": false
+        },
+        {
+          "text": "pop",
+          "start_s": 29.42,
+          "end_s": 29.7,
+          "emphasize": false
+        },
+        {
+          "text": "open",
+          "start_s": 29.7,
+          "end_s": 29.96,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 29.96,
+      "end_s": 31.22,
+      "words": [
+        {
+          "text": "on",
+          "start_s": 29.96,
+          "end_s": 30.18,
+          "emphasize": false
+        },
+        {
+          "text": "top",
+          "start_s": 30.18,
+          "end_s": 30.42,
+          "emphasize": false
+        },
+        {
+          "text": "while",
+          "start_s": 30.76,
+          "end_s": 30.82,
+          "emphasize": false
+        },
+        {
+          "text": "open",
+          "start_s": 30.82,
+          "end_s": 31.22,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 31.22,
+      "end_s": 32.06,
+      "words": [
+        {
+          "text": "flood",
+          "start_s": 31.22,
+          "end_s": 31.48,
+          "emphasize": false
+        },
+        {
+          "text": "ports",
+          "start_s": 31.48,
+          "end_s": 31.7,
+          "emphasize": false
+        },
+        {
+          "text": "underneath",
+          "start_s": 31.7,
+          "end_s": 32.06,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 32.06,
+      "end_s": 33.38,
+      "words": [
+        {
+          "text": "let",
+          "start_s": 32.06,
+          "end_s": 32.5,
+          "emphasize": false
+        },
+        {
+          "text": "heavy",
+          "start_s": 32.5,
+          "end_s": 32.74,
+          "emphasize": false
+        },
+        {
+          "text": "ocean",
+          "start_s": 32.74,
+          "end_s": 33.1,
+          "emphasize": false
+        },
+        {
+          "text": "water",
+          "start_s": 33.1,
+          "end_s": 33.38,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 33.38,
+      "end_s": 33.9,
+      "words": [
+        {
+          "text": "rush",
+          "start_s": 33.38,
+          "end_s": 33.68,
+          "emphasize": false
+        },
+        {
+          "text": "in.",
+          "start_s": 33.68,
+          "end_s": 33.9,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 34.66,
+      "end_s": 35.3,
+      "words": [
+        {
+          "text": "Once",
+          "start_s": 34.66,
+          "end_s": 34.82,
+          "emphasize": false
+        },
+        {
+          "text": "the",
+          "start_s": 34.82,
+          "end_s": 34.96,
+          "emphasize": false
+        },
+        {
+          "text": "tanks",
+          "start_s": 34.96,
+          "end_s": 35.1,
+          "emphasize": false
+        },
+        {
+          "text": "fill",
+          "start_s": 35.1,
+          "end_s": 35.3,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 35.3,
+      "end_s": 35.76,
+      "words": [
+        {
+          "text": "with",
+          "start_s": 35.3,
+          "end_s": 35.42,
+          "emphasize": false
+        },
+        {
+          "text": "seawater,",
+          "start_s": 35.42,
+          "end_s": 35.76,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 36.02,
+      "end_s": 36.98,
+      "words": [
+        {
+          "text": "the",
+          "start_s": 36.02,
+          "end_s": 36.14,
+          "emphasize": false
+        },
+        {
+          "text": "submarine",
+          "start_s": 36.14,
+          "end_s": 36.4,
+          "emphasize": false
+        },
+        {
+          "text": "reaches",
+          "start_s": 36.4,
+          "end_s": 36.74,
+          "emphasize": false
+        },
+        {
+          "text": "neutral",
+          "start_s": 36.74,
+          "end_s": 36.98,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 36.98,
+      "end_s": 37.8,
+      "words": [
+        {
+          "text": "buoyancy",
+          "start_s": 36.98,
+          "end_s": 37.62,
+          "emphasize": false
+        },
+        {
+          "text": "—",
+          "start_s": 37.62,
+          "end_s": 37.8,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 37.8,
+      "end_s": 38.66,
+      "words": [
+        {
+          "text": "hovering",
+          "start_s": 37.8,
+          "end_s": 38.02,
+          "emphasize": false
+        },
+        {
+          "text": "weightless",
+          "start_s": 38.02,
+          "end_s": 38.4,
+          "emphasize": false
+        },
+        {
+          "text": "underwater",
+          "start_s": 38.4,
+          "end_s": 38.66,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 38.66,
+      "end_s": 39.86,
+      "words": [
+        {
+          "text": "like",
+          "start_s": 38.66,
+          "end_s": 39.1,
+          "emphasize": false
+        },
+        {
+          "text": "a",
+          "start_s": 39.1,
+          "end_s": 39.2,
+          "emphasize": false
+        },
+        {
+          "text": "spacecraft",
+          "start_s": 39.2,
+          "end_s": 39.48,
+          "emphasize": false
+        },
+        {
+          "text": "in",
+          "start_s": 39.48,
+          "end_s": 39.86,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 39.86,
+      "end_s": 40.16,
+      "words": [
+        {
+          "text": "orbit.",
+          "start_s": 39.86,
+          "end_s": 40.16,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 40.76,
+      "end_s": 40.98,
+      "words": [
+        {
+          "text": "Step",
+          "start_s": 40.76,
+          "end_s": 40.8,
+          "emphasize": false
+        },
+        {
+          "text": "three:",
+          "start_s": 40.8,
+          "end_s": 40.98,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 41.52,
+      "end_s": 42.16,
+      "words": [
+        {
+          "text": "now",
+          "start_s": 41.52,
+          "end_s": 41.56,
+          "emphasize": false
+        },
+        {
+          "text": "it",
+          "start_s": 41.56,
+          "end_s": 41.66,
+          "emphasize": false
+        },
+        {
+          "text": "steers",
+          "start_s": 41.66,
+          "end_s": 41.9,
+          "emphasize": false
+        },
+        {
+          "text": "up",
+          "start_s": 41.9,
+          "end_s": 42.16,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 42.16,
+      "end_s": 43.0,
+      "words": [
+        {
+          "text": "or",
+          "start_s": 42.16,
+          "end_s": 42.34,
+          "emphasize": false
+        },
+        {
+          "text": "down",
+          "start_s": 42.34,
+          "end_s": 42.64,
+          "emphasize": false
+        },
+        {
+          "text": "just",
+          "start_s": 42.64,
+          "end_s": 42.84,
+          "emphasize": false
+        },
+        {
+          "text": "like",
+          "start_s": 42.84,
+          "end_s": 43.0,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 43.0,
+      "end_s": 44.28,
+      "words": [
+        {
+          "text": "an",
+          "start_s": 43.0,
+          "end_s": 43.12,
+          "emphasize": false
+        },
+        {
+          "text": "airplane",
+          "start_s": 43.12,
+          "end_s": 43.28,
+          "emphasize": false
+        },
+        {
+          "text": "using",
+          "start_s": 43.72,
+          "end_s": 43.9,
+          "emphasize": false
+        },
+        {
+          "text": "tilting",
+          "start_s": 43.9,
+          "end_s": 44.28,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 44.28,
+      "end_s": 45.32,
+      "words": [
+        {
+          "text": "steel",
+          "start_s": 44.28,
+          "end_s": 44.46,
+          "emphasize": false
+        },
+        {
+          "text": "fins",
+          "start_s": 44.46,
+          "end_s": 44.76,
+          "emphasize": false
+        },
+        {
+          "text": "called",
+          "start_s": 44.76,
+          "end_s": 45.02,
+          "emphasize": false
+        },
+        {
+          "text": "diving",
+          "start_s": 45.02,
+          "end_s": 45.32,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 45.32,
+      "end_s": 45.6,
+      "words": [
+        {
+          "text": "planes.",
+          "start_s": 45.32,
+          "end_s": 45.6,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 46.34,
+      "end_s": 46.76,
+      "words": [
+        {
+          "text": "But",
+          "start_s": 46.34,
+          "end_s": 46.46,
+          "emphasize": false
+        },
+        {
+          "text": "what",
+          "start_s": 46.46,
+          "end_s": 46.58,
+          "emphasize": false
+        },
+        {
+          "text": "if",
+          "start_s": 46.58,
+          "end_s": 46.66,
+          "emphasize": false
+        },
+        {
+          "text": "the",
+          "start_s": 46.66,
+          "end_s": 46.76,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 46.76,
+      "end_s": 47.86,
+      "words": [
+        {
+          "text": "reactor",
+          "start_s": 46.76,
+          "end_s": 46.98,
+          "emphasize": false
+        },
+        {
+          "text": "scrams",
+          "start_s": 46.98,
+          "end_s": 47.62,
+          "emphasize": false
+        },
+        {
+          "text": "eight",
+          "start_s": 47.62,
+          "end_s": 47.74,
+          "emphasize": true
+        },
+        {
+          "text": "hundred",
+          "start_s": 47.74,
+          "end_s": 47.86,
+          "emphasize": true
+        }
+      ]
+    },
+    {
+      "start_s": 47.86,
+      "end_s": 49.08,
+      "words": [
+        {
+          "text": "feet",
+          "start_s": 47.86,
+          "end_s": 47.9,
+          "emphasize": false
+        },
+        {
+          "text": "down",
+          "start_s": 47.9,
+          "end_s": 48.48,
+          "emphasize": false
+        },
+        {
+          "text": "and",
+          "start_s": 48.48,
+          "end_s": 48.9,
+          "emphasize": false
+        },
+        {
+          "text": "Bolt",
+          "start_s": 48.9,
+          "end_s": 49.08,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 49.08,
+      "end_s": 49.72,
+      "words": [
+        {
+          "text": "needs",
+          "start_s": 49.08,
+          "end_s": 49.26,
+          "emphasize": false
+        },
+        {
+          "text": "to",
+          "start_s": 49.26,
+          "end_s": 49.44,
+          "emphasize": false
+        },
+        {
+          "text": "reach",
+          "start_s": 49.44,
+          "end_s": 49.56,
+          "emphasize": false
+        },
+        {
+          "text": "the",
+          "start_s": 49.56,
+          "end_s": 49.72,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 49.72,
+      "end_s": 50.48,
+      "words": [
+        {
+          "text": "surface",
+          "start_s": 49.72,
+          "end_s": 49.92,
+          "emphasize": false
+        },
+        {
+          "text": "right",
+          "start_s": 49.92,
+          "end_s": 50.22,
+          "emphasize": false
+        },
+        {
+          "text": "now?",
+          "start_s": 50.22,
+          "end_s": 50.48,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 51.08,
+      "end_s": 51.38,
+      "words": [
+        {
+          "text": "Step",
+          "start_s": 51.08,
+          "end_s": 51.14,
+          "emphasize": false
+        },
+        {
+          "text": "four:",
+          "start_s": 51.14,
+          "end_s": 51.38,
+          "emphasize": true
+        }
+      ]
+    },
+    {
+      "start_s": 52.22,
+      "end_s": 52.54,
+      "words": [
+        {
+          "text": "emergency",
+          "start_s": 52.22,
+          "end_s": 52.26,
+          "emphasize": false
+        },
+        {
+          "text": "blow!",
+          "start_s": 52.26,
+          "end_s": 52.54,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 52.54,
+      "end_s": 54.56,
+      "words": [
+        {
+          "text": "Huge",
+          "start_s": 52.54,
+          "end_s": 53.46,
+          "emphasize": false
+        },
+        {
+          "text": "steel",
+          "start_s": 53.46,
+          "end_s": 53.74,
+          "emphasize": false
+        },
+        {
+          "text": "flasks",
+          "start_s": 53.74,
+          "end_s": 54.22,
+          "emphasize": false
+        },
+        {
+          "text": "unleash",
+          "start_s": 54.22,
+          "end_s": 54.56,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 54.56,
+      "end_s": 55.9,
+      "words": [
+        {
+          "text": "four",
+          "start_s": 54.56,
+          "end_s": 54.895,
+          "emphasize": true
+        },
+        {
+          "text": "thousand",
+          "start_s": 54.895,
+          "end_s": 55.23,
+          "emphasize": false
+        },
+        {
+          "text": "five",
+          "start_s": 55.23,
+          "end_s": 55.565,
+          "emphasize": false
+        },
+        {
+          "text": "hundred",
+          "start_s": 55.565,
+          "end_s": 55.9,
+          "emphasize": true
+        }
+      ]
+    },
+    {
+      "start_s": 55.9,
+      "end_s": 57.26,
+      "words": [
+        {
+          "text": "PSI",
+          "start_s": 55.9,
+          "end_s": 56.1,
+          "emphasize": false
+        },
+        {
+          "text": "compressed",
+          "start_s": 56.1,
+          "end_s": 56.52,
+          "emphasize": false
+        },
+        {
+          "text": "air",
+          "start_s": 56.52,
+          "end_s": 56.96,
+          "emphasize": false
+        },
+        {
+          "text": "straight",
+          "start_s": 56.96,
+          "end_s": 57.26,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 57.26,
+      "end_s": 58.16,
+      "words": [
+        {
+          "text": "into",
+          "start_s": 57.26,
+          "end_s": 57.62,
+          "emphasize": false
+        },
+        {
+          "text": "the",
+          "start_s": 57.62,
+          "end_s": 57.72,
+          "emphasize": false
+        },
+        {
+          "text": "ballast",
+          "start_s": 57.72,
+          "end_s": 58.0,
+          "emphasize": false
+        },
+        {
+          "text": "tanks.",
+          "start_s": 58.0,
+          "end_s": 58.16,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 58.94,
+      "end_s": 59.82,
+      "words": [
+        {
+          "text": "That",
+          "start_s": 58.94,
+          "end_s": 59.16,
+          "emphasize": false
+        },
+        {
+          "text": "air",
+          "start_s": 59.16,
+          "end_s": 59.32,
+          "emphasize": false
+        },
+        {
+          "text": "blast",
+          "start_s": 59.32,
+          "end_s": 59.48,
+          "emphasize": false
+        },
+        {
+          "text": "pushes",
+          "start_s": 59.48,
+          "end_s": 59.82,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 59.82,
+      "end_s": 60.78,
+      "words": [
+        {
+          "text": "hundreds",
+          "start_s": 59.82,
+          "end_s": 60.24,
+          "emphasize": false
+        },
+        {
+          "text": "of",
+          "start_s": 60.24,
+          "end_s": 60.48,
+          "emphasize": false
+        },
+        {
+          "text": "tons",
+          "start_s": 60.48,
+          "end_s": 60.6,
+          "emphasize": true
+        },
+        {
+          "text": "of",
+          "start_s": 60.6,
+          "end_s": 60.78,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 60.78,
+      "end_s": 61.7,
+      "words": [
+        {
+          "text": "seawater",
+          "start_s": 60.78,
+          "end_s": 61.16,
+          "emphasize": false
+        },
+        {
+          "text": "out",
+          "start_s": 61.16,
+          "end_s": 61.4,
+          "emphasize": false
+        },
+        {
+          "text": "the",
+          "start_s": 61.4,
+          "end_s": 61.52,
+          "emphasize": false
+        },
+        {
+          "text": "bottom",
+          "start_s": 61.52,
+          "end_s": 61.7,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 61.7,
+      "end_s": 62.7,
+      "words": [
+        {
+          "text": "flood",
+          "start_s": 61.7,
+          "end_s": 61.94,
+          "emphasize": false
+        },
+        {
+          "text": "ports",
+          "start_s": 61.94,
+          "end_s": 62.12,
+          "emphasize": false
+        },
+        {
+          "text": "in",
+          "start_s": 62.12,
+          "end_s": 62.36,
+          "emphasize": false
+        },
+        {
+          "text": "seconds",
+          "start_s": 62.36,
+          "end_s": 62.7,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 62.7,
+      "end_s": 63.82,
+      "words": [
+        {
+          "text": "—",
+          "start_s": 62.7,
+          "end_s": 63.16,
+          "emphasize": false
+        },
+        {
+          "text": "no",
+          "start_s": 63.16,
+          "end_s": 63.38,
+          "emphasize": true
+        },
+        {
+          "text": "electric",
+          "start_s": 63.38,
+          "end_s": 63.52,
+          "emphasize": false
+        },
+        {
+          "text": "pump",
+          "start_s": 63.52,
+          "end_s": 63.82,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 63.82,
+      "end_s": 64.08,
+      "words": [
+        {
+          "text": "required.",
+          "start_s": 63.82,
+          "end_s": 64.08,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 64.94,
+      "end_s": 65.78,
+      "words": [
+        {
+          "text": "The",
+          "start_s": 64.94,
+          "end_s": 65.1,
+          "emphasize": false
+        },
+        {
+          "text": "twenty-thousand-ton",
+          "start_s": 65.1,
+          "end_s": 65.78,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 65.78,
+      "end_s": 66.92,
+      "words": [
+        {
+          "text": "hull",
+          "start_s": 65.78,
+          "end_s": 65.96,
+          "emphasize": false
+        },
+        {
+          "text": "rockets",
+          "start_s": 65.96,
+          "end_s": 66.34,
+          "emphasize": false
+        },
+        {
+          "text": "upward",
+          "start_s": 66.34,
+          "end_s": 66.58,
+          "emphasize": false
+        },
+        {
+          "text": "at",
+          "start_s": 66.58,
+          "end_s": 66.92,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 66.92,
+      "end_s": 67.92,
+      "words": [
+        {
+          "text": "a",
+          "start_s": 66.92,
+          "end_s": 66.98,
+          "emphasize": false
+        },
+        {
+          "text": "steep",
+          "start_s": 66.98,
+          "end_s": 67.18,
+          "emphasize": false
+        },
+        {
+          "text": "angle",
+          "start_s": 67.18,
+          "end_s": 67.6,
+          "emphasize": false
+        },
+        {
+          "text": "and",
+          "start_s": 67.6,
+          "end_s": 67.92,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 67.92,
+      "end_s": 68.7,
+      "words": [
+        {
+          "text": "breaches",
+          "start_s": 67.92,
+          "end_s": 68.1,
+          "emphasize": false
+        },
+        {
+          "text": "clear",
+          "start_s": 68.1,
+          "end_s": 68.46,
+          "emphasize": false
+        },
+        {
+          "text": "of",
+          "start_s": 68.46,
+          "end_s": 68.62,
+          "emphasize": false
+        },
+        {
+          "text": "the",
+          "start_s": 68.62,
+          "end_s": 68.7,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 68.7,
+      "end_s": 69.58,
+      "words": [
+        {
+          "text": "waves",
+          "start_s": 68.7,
+          "end_s": 68.82,
+          "emphasize": false
+        },
+        {
+          "text": "—",
+          "start_s": 68.82,
+          "end_s": 69.58,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 69.58,
+      "end_s": 70.04,
+      "words": [
+        {
+          "text": "nice",
+          "start_s": 69.58,
+          "end_s": 69.62,
+          "emphasize": false
+        },
+        {
+          "text": "landing,",
+          "start_s": 69.62,
+          "end_s": 69.88,
+          "emphasize": false
+        },
+        {
+          "text": "Bolt!",
+          "start_s": 69.88,
+          "end_s": 70.04,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 70.72,
+      "end_s": 71.38,
+      "words": [
+        {
+          "text": "Would",
+          "start_s": 70.72,
+          "end_s": 70.78,
+          "emphasize": false
+        },
+        {
+          "text": "you",
+          "start_s": 70.78,
+          "end_s": 70.94,
+          "emphasize": false
+        },
+        {
+          "text": "ride",
+          "start_s": 70.94,
+          "end_s": 71.14,
+          "emphasize": false
+        },
+        {
+          "text": "inside",
+          "start_s": 71.14,
+          "end_s": 71.38,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 71.38,
+      "end_s": 72.08,
+      "words": [
+        {
+          "text": "an",
+          "start_s": 71.38,
+          "end_s": 71.56,
+          "emphasize": false
+        },
+        {
+          "text": "emergency",
+          "start_s": 71.56,
+          "end_s": 71.84,
+          "emphasize": false
+        },
+        {
+          "text": "blow?",
+          "start_s": 71.84,
+          "end_s": 72.08,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 73.16,
+      "end_s": 74.18,
+      "words": [
+        {
+          "text": "Follow",
+          "start_s": 73.16,
+          "end_s": 73.2,
+          "emphasize": false
+        },
+        {
+          "text": "FailSafe",
+          "start_s": 73.2,
+          "end_s": 73.68,
+          "emphasize": false
+        },
+        {
+          "text": "Lab",
+          "start_s": 73.68,
+          "end_s": 73.86,
+          "emphasize": false
+        },
+        {
+          "text": "before",
+          "start_s": 73.86,
+          "end_s": 74.18,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 74.18,
+      "end_s": 74.92,
+      "words": [
+        {
+          "text": "the",
+          "start_s": 74.18,
+          "end_s": 74.3,
+          "emphasize": false
+        },
+        {
+          "text": "next",
+          "start_s": 74.3,
+          "end_s": 74.4,
+          "emphasize": false
+        },
+        {
+          "text": "machine",
+          "start_s": 74.4,
+          "end_s": 74.6,
+          "emphasize": false
+        },
+        {
+          "text": "breaks",
+          "start_s": 74.6,
+          "end_s": 74.92,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 74.92,
+      "end_s": 75.92,
+      "words": [
+        {
+          "text": "—",
+          "start_s": 74.92,
+          "end_s": 75.0,
+          "emphasize": false
+        },
+        {
+          "text": "and",
+          "start_s": 75.0,
+          "end_s": 75.48,
+          "emphasize": false
+        },
+        {
+          "text": "comment",
+          "start_s": 75.48,
+          "end_s": 75.72,
+          "emphasize": false
+        },
+        {
+          "text": "YES",
+          "start_s": 75.72,
+          "end_s": 75.92,
+          "emphasize": true
+        }
+      ]
+    },
+    {
+      "start_s": 75.92,
+      "end_s": 76.3,
+      "words": [
+        {
+          "text": "or",
+          "start_s": 75.92,
+          "end_s": 76.14,
+          "emphasize": false
+        },
+        {
+          "text": "NO.",
+          "start_s": 76.14,
+          "end_s": 76.3,
+          "emphasize": true
+        }
+      ]
+    }
+  ]
+}

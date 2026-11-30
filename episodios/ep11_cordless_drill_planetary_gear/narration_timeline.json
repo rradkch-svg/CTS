@@ -1,0 +1,93 @@
+{
+  "total_duration_s": 77.5548,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook",
+      "start_s": 0.05,
+      "end_s": 5.4128,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b01_hook_74cb4d8d59a6.wav",
+      "narration_text": "Your cordless drill motor spins at fifteen thousand three hundred RPM — faster than a Formula One engine."
+    },
+    {
+      "id": "b02_slow_ramp_bolt",
+      "start_s": 5.5928,
+      "end_s": 12.5152,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b02_slow_ramp_bolt_6f50ca8d7206.wav",
+      "narration_text": "Hold tight, Bolt — at two hundred fifty-six turns a second, it is way too fast to see. Let us slow time a thousand times."
+    },
+    {
+      "id": "b03_brushless_coils",
+      "start_s": 12.7352,
+      "end_s": 19.2952,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b03_brushless_coils_13ccd1567272.wav",
+      "narration_text": "Step one: what spins it? Copper coils fire pulsing magnetic fields that chase a central magnet around the shaft."
+    },
+    {
+      "id": "b04_fast_but_weak",
+      "start_s": 19.5152,
+      "end_s": 24.7802,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b04_fast_but_weak_9bcd4e9c89ca.wav",
+      "narration_text": "That tiny motor spins wildly fast, yet has barely enough muscle to drive a screw into soft pine."
+    },
+    {
+      "id": "b05_planetary_gears",
+      "start_s": 25.0002,
+      "end_s": 31.3415,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b05_planetary_gears_1fd3ab84fee2.wav",
+      "narration_text": "Step two: why the gears? The shaft turns a central sun gear surrounded by three planet gears inside a toothed ring."
+    },
+    {
+      "id": "b06_torque_16x",
+      "start_s": 31.5815,
+      "end_s": 38.3484,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b06_torque_16x_02f5625a459c.wav",
+      "narration_text": "Stack two planetary stages together and speed drops sixteen times — trading excess RPM for sixteen times the twisting torque."
+    },
+    {
+      "id": "b07_clutch_numbers",
+      "start_s": 38.5884,
+      "end_s": 45.8028,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b07_clutch_numbers_d772792c8b07.wav",
+      "narration_text": "Step three: why those numbered rings? Twisting the collar compresses stiff steel springs pressing tiny ball bearings against the ring gear."
+    },
+    {
+      "id": "b08_clutch_slip_save",
+      "start_s": 46.0428,
+      "end_s": 51.6697,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b08_clutch_slip_save_ce8142f09a9c.wav",
+      "narration_text": "When the screw bottoms out, Bolt, torque overcomes the springs — the balls pop over the bumps and the clutch clicks harmlessly."
+    },
+    {
+      "id": "b09_chuck_jaws",
+      "start_s": 51.9097,
+      "end_s": 58.2449,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b09_chuck_jaws_43c4257210ab.wav",
+      "narration_text": "Step four: what grips the bit? Three angled steel jaws ride helical threads inside the chuck, clamping dead center."
+    },
+    {
+      "id": "b10_battery_chip",
+      "start_s": 58.4849,
+      "end_s": 64.2444,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b10_battery_chip_af4ea9640881.wav",
+      "narration_text": "Step five: an eighteen-volt lithium pack feeds a trigger microchip pulsing power thousands of times every second."
+    },
+    {
+      "id": "b11_back_to_real_speed",
+      "start_s": 64.4844,
+      "end_s": 70.8868,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b11_back_to_real_speed_7bb4efcf75a5.wav",
+      "narration_text": "Ramp back to real speed, Bolt — fifteen thousand RPM, planetary torque, and one click saving your wrist every single time."
+    },
+    {
+      "id": "b12_cta",
+      "start_s": 71.1068,
+      "end_s": 76.4548,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b12_cta_14c71ac4314b.wav",
+      "narration_text": "Did you know what those dial numbers did? Follow FailSafe Lab before the next machine breaks — and comment YES or NO."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/narration_envelope.npy"
+}

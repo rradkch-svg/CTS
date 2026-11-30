@@ -1,0 +1,93 @@
+{
+  "total_duration_s": 77.55,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook",
+      "start_s": 0.05,
+      "end_s": 6.42,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep14_bullet_train_nose_boom/cache/tts/b01_hook_a70ea61dc75f.wav",
+      "narration_text": "When Japan's bullet trains hit two hundred miles per hour into tunnels, they fired literal sonic booms out the far end."
+    },
+    {
+      "id": "b02_bolt_ears_cover",
+      "start_s": 6.6,
+      "end_s": 13.17,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep14_bullet_train_nose_boom/cache/tts/b02_bolt_ears_cover_7484b2ab5edf.wav",
+      "narration_text": "Cover your ears, Bolt — residents a quarter mile away heard thunderous blasts every time a train exited. Why?"
+    },
+    {
+      "id": "b03_piston_air_wave",
+      "start_s": 13.39,
+      "end_s": 20.19,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep14_bullet_train_nose_boom/cache/tts/b03_piston_air_wave_b09967b0b55a.wav",
+      "narration_text": "Step one: inside a tight concrete tunnel, a blunt train nose acts like a giant syringe plunger shoving air ahead of it."
+    },
+    {
+      "id": "b04_pressure_wall_builds",
+      "start_s": 20.41,
+      "end_s": 25.35,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep14_bullet_train_nose_boom/cache/tts/b04_pressure_wall_builds_9ba6144591e0.wav",
+      "narration_text": "That compressed air wave races ahead at sound speed, piling steeper until it bursts out like a cannon."
+    },
+    {
+      "id": "b05_engineers_stuck",
+      "start_s": 25.51,
+      "end_s": 30.81,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep14_bullet_train_nose_boom/cache/tts/b05_engineers_stuck_2da4df79b904.wav",
+      "narration_text": "Japan capped tunnel exit noise at seventy decibels — threatening to slow the entire rail network down."
+    },
+    {
+      "id": "b06_kingfisher_inspiration",
+      "start_s": 30.97,
+      "end_s": 37.75,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep14_bullet_train_nose_boom/cache/tts/b06_kingfisher_inspiration_6f8767066da1.wav",
+      "narration_text": "Step two: chief engineer Eiji Nakatsu was a birdwatcher who spotted one tiny hunter solving the exact same problem."
+    },
+    {
+      "id": "b07_beak_slices_water",
+      "start_s": 37.91,
+      "end_s": 44.7,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep14_bullet_train_nose_boom/cache/tts/b07_beak_slices_water_37d9c87e61f3.wav",
+      "narration_text": "A kingfisher dives into water at twenty-five miles per hour with barely a splash because its wedge beak parts fluid smoothly."
+    },
+    {
+      "id": "b08_morph_50ft_nose",
+      "start_s": 44.86,
+      "end_s": 51.5,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep14_bullet_train_nose_boom/cache/tts/b08_morph_50ft_nose_8e4f7023c47d.wav",
+      "narration_text": "Step three: Nakatsu sculpted a fifty-foot tapered steel nose onto the five-hundred-series Shinkansen copying that curve."
+    },
+    {
+      "id": "b09_smooth_airflow_tunnel",
+      "start_s": 51.66,
+      "end_s": 57.8,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep14_bullet_train_nose_boom/cache/tts/b09_smooth_airflow_tunnel_623209abbea5.wav",
+      "narration_text": "Watch now, Bolt — instead of slamming a flat wall into tunnel air, the beak nose smoothly slides air around the train."
+    },
+    {
+      "id": "b10_performance_comparison",
+      "start_s": 57.96,
+      "end_s": 63.77,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep14_bullet_train_nose_boom/cache/tts/b10_performance_comparison_ea19efd047ed.wav",
+      "narration_text": "The results were huge: thirty percent less air pressure, fifteen percent less electricity, and ten percent more speed."
+    },
+    {
+      "id": "b11_bolt_quiet_portal",
+      "start_s": 63.93,
+      "end_s": 69.37,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep14_bullet_train_nose_boom/cache/tts/b11_bolt_quiet_portal_3c20b6516652.wav",
+      "narration_text": "Right on the meter, Bolt — whisper quiet under seventy decibels at two hundred miles per hour, straight from nature."
+    },
+    {
+      "id": "b12_cta",
+      "start_s": 69.53,
+      "end_s": 76.45,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep14_bullet_train_nose_boom/cache/tts/b12_cta_ce222a271f3e.wav",
+      "narration_text": "Would you ride a two-hundred-mile-per-hour bird-nose train? Follow FailSafe Lab before the next machine breaks — and comment YES or NO."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep14_bullet_train_nose_boom/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep14_bullet_train_nose_boom/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep14_bullet_train_nose_boom/narration_envelope.npy"
+}

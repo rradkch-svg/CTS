@@ -1,0 +1,93 @@
+{
+  "total_duration_s": 77.5366,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook",
+      "start_s": 0.05,
+      "end_s": 6.5831,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep15_skyscraper_mass_damper/cache/tts/b01_hook_b2b9d8430900.wav",
+      "narration_text": "Hanging one thousand feet in the air inside this skyscraper is a seven-hundred-thirty-ton solid steel ball."
+    },
+    {
+      "id": "b02_bolt_swaying_floor",
+      "start_s": 6.7631,
+      "end_s": 13.8688,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep15_skyscraper_mass_damper/cache/tts/b02_bolt_swaying_floor_2a986897ad28.wav",
+      "narration_text": "Whoa, hang on, Bolt — in a one-hundred-thirty-mile-per-hour typhoon, a supertall tower sways like a giant fishing rod."
+    },
+    {
+      "id": "b03_why_not_stiffer",
+      "start_s": 14.0888,
+      "end_s": 20.2586,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep15_skyscraper_mass_damper/cache/tts/b03_why_not_stiffer_6378cb09d18f.wav",
+      "narration_text": "Step one: why not just pour more concrete? Making a tall tower stiffer makes it brittle — earthquakes would snap it."
+    },
+    {
+      "id": "b04_41_welded_plates",
+      "start_s": 20.4786,
+      "end_s": 28.1634,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep15_skyscraper_mass_damper/cache/tts/b04_41_welded_plates_3e9224edbcd4.wav",
+      "narration_text": "Step two: instead, engineers welded forty-one thick circular steel plates on site into an eighteen-foot golden sphere."
+    },
+    {
+      "id": "b05_eight_steel_cables",
+      "start_s": 28.4034,
+      "end_s": 34.0234,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep15_skyscraper_mass_damper/cache/tts/b05_eight_steel_cables_31d1141a7a8f.wav",
+      "narration_text": "They suspended all seven hundred thirty tons from eight massive steel cables spanning floors eighty-seven to ninety-two."
+    },
+    {
+      "id": "b06_tuned_frequency",
+      "start_s": 34.2634,
+      "end_s": 39.8252,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep15_skyscraper_mass_damper/cache/tts/b06_tuned_frequency_d0f6c78c8052.wav",
+      "narration_text": "Step three: the cable length is tuned to match the exact natural sway rhythm of the entire skyscraper."
+    },
+    {
+      "id": "b07_out_of_phase_counter",
+      "start_s": 40.0652,
+      "end_s": 45.8929,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep15_skyscraper_mass_damper/cache/tts/b07_out_of_phase_counter_2f863be85ede.wav",
+      "narration_text": "When typhoon wind pushes the tower right, inertia holds the heavy sphere left — pulling the building straight back toward center."
+    },
+    {
+      "id": "b08_eight_hydraulic_pistons",
+      "start_s": 46.1329,
+      "end_s": 53.8003,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep15_skyscraper_mass_damper/cache/tts/b08_eight_hydraulic_pistons_4f1b6eaaaddf.wav",
+      "narration_text": "Step four: eight huge hydraulic shock absorbers underneath squeeze thick oil as the ball moves, turning violent sway energy into harmless heat."
+    },
+    {
+      "id": "b09_zero_power_blackout",
+      "start_s": 54.0403,
+      "end_s": 59.6564,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep15_skyscraper_mass_damper/cache/tts/b09_zero_power_blackout_684d0a7eaea4.wav",
+      "narration_text": "Even if a super-typhoon knocks out the entire city power grid, gravity and oil keep working with zero electricity."
+    },
+    {
+      "id": "b10_sway_cut_40pct",
+      "start_s": 59.8964,
+      "end_s": 65.5403,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep15_skyscraper_mass_damper/cache/tts/b10_sway_cut_40pct_7a0c43620834.wav",
+      "narration_text": "In real super-typhoons, that swinging golden sphere moved over three feet and cut tower sway by forty percent."
+    },
+    {
+      "id": "b11_bolt_steady_coffee",
+      "start_s": 65.7803,
+      "end_s": 70.6822,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep15_skyscraper_mass_damper/cache/tts/b11_bolt_steady_coffee_4458e0a7f916.wav",
+      "narration_text": "Not even a ripple in your cup, Bolt — seven hundred thirty tons of pure physics keeping the sky rock steady."
+    },
+    {
+      "id": "b12_cta",
+      "start_s": 70.9022,
+      "end_s": 76.4366,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep15_skyscraper_mass_damper/cache/tts/b12_cta_7b4fd226fd93.wav",
+      "narration_text": "Would you stand next to it in a typhoon? Follow FailSafe Lab before the next machine breaks — and comment YES or NO."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep15_skyscraper_mass_damper/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep15_skyscraper_mass_damper/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep15_skyscraper_mass_damper/narration_envelope.npy"
+}

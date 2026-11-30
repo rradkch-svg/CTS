@@ -1,0 +1,26 @@
+{
+  "episode_id": "ep12",
+  "slug": "ep12_car_airbag_explosion",
+  "channel_name": "FailSafe Lab",
+  "handle": "@FailSafeLab",
+  "language": "en-US",
+  "youtube_title": "An Airbag EXPLODES Faster Than You Blink",
+  "youtube_title_length": 40,
+  "youtube_description": "",
+  "ig_tiktok_caption": "A blink takes 150 milliseconds — your car's airbag detects a crash, fires a solid chemical propellant, inflates at 200 mph, and starts deflating through hidden vents in just 30 milliseconds. Did you know an airbag is actually a timed explosion? Comment YES or NO.",
+  "hashtags": [
+    "#engineering",
+    "#carsafety",
+    "#airbag",
+    "#howitworks",
+    "#physics",
+    "#failsafelab"
+  ],
+  "pinned_comment": "Wait — knowing there is a literal solid-propellant charge inside your steering wheel, did you expect it to deflate BEFORE you even stop moving? Comment YES or NO",
+  "related_video_slot": "ep13_nuclear_submarine_ballast",
+  "schedule_hour": "12:00",
+  "ai_disclosure": false,
+  "never_delete_stalled_shorts": true,
+  "review_metrics_after_hours": 48,
+  "stayed_to_watch_target_pct": 75.0
+}

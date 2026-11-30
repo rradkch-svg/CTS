@@ -17,15 +17,25 @@ from cts_factory.episodes.ep07_jet_engine_bird_strike import JetEngineBirdStrike
 from cts_factory.episodes.ep08_dam_spillway_cavitation import DamSpillwayCavitationScene
 from cts_factory.episodes.ep09_spacecraft_heat_shield import SpacecraftHeatShieldScene
 from cts_factory.episodes.ep10_roller_coaster_rollback import RollerCoasterRollbackScene
+from cts_factory.episodes.ep11_cordless_drill_planetary_gear import CordlessDrillPlanetaryGearScene
+from cts_factory.episodes.ep12_car_airbag_explosion import CarAirbagExplosionScene
+from cts_factory.episodes.ep13_nuclear_submarine_ballast import NuclearSubmarineBallastScene
+from cts_factory.episodes.ep14_bullet_train_nose_boom import BulletTrainNoseBoomScene
+from cts_factory.episodes.ep15_skyscraper_mass_damper import SkyscraperMassDamperScene
 
 __all__ = [
     "BankVaultLockScene",
+    "BulletTrainNoseBoomScene",
+    "CarAirbagExplosionScene",
     "CarDifferentialGearScene",
+    "CordlessDrillPlanetaryGearScene",
     "DamSpillwayCavitationScene",
     "ElevatorSafetyBrakeScene",
     "EpisodeScene",
     "JetEngineBirdStrikeScene",
+    "NuclearSubmarineBallastScene",
     "RollerCoasterRollbackScene",
+    "SkyscraperMassDamperScene",
     "SkywalkBoltLoadScene",
     "SpacecraftHeatShieldScene",
     "SubmersibleImplosionScene",

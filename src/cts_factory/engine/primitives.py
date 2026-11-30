@@ -568,3 +568,187 @@ def draw_brand_header(
     draw.text((x, y), tag, font=f, fill=(166, 188, 214))
     draw.line([(x - 36, y + 14), (x - 12, y + 14)], fill=palette.cyan, width=3)
     draw.line([(x + tw + 12, y + 14), (x + tw + 36, y + 14)], fill=palette.cyan, width=3)
+
+
+def draw_telemetry_speed_bar(
+    draw: ImageDraw.ImageDraw,
+    speed_label: str,
+    progress_0_to_1: float,
+    metric_label: str,
+    metric_value: str,
+    palette: Palette,
+    font_bold: str,
+    font_black: str,
+    y0: int = 166,
+    is_slowmo: bool = False,
+) -> None:
+    """Persistent 3-module top CAD telemetry strip strictly inside x=64..852 (zero Reels/TikTok right-UI overlap)."""
+    y1 = y0 + 54
+    p = clamp(progress_0_to_1)
+
+    # 1. Left pill: speed ramp indicator (x=64..286)
+    spd_accent = palette.cyan if is_slowmo else palette.amber
+    draw.rounded_rectangle([64, y0, 286, y1], radius=12, fill=palette.surface_panel, outline=spd_accent, width=3)
+    f_spd = load_font(font_black, 22)
+    spd_txt = speed_label.upper()
+    sb = draw.textbbox((0, 0), spd_txt, font=f_spd)
+    while (sb[2] - sb[0]) > 202 and f_spd.size > 14:
+        f_spd = load_font(font_black, f_spd.size - 2)
+        sb = draw.textbbox((0, 0), spd_txt, font=f_spd)
+    draw.text(
+        (64 + (222 - (sb[2] - sb[0])) // 2 - sb[0], y0 + (54 - (sb[3] - sb[1])) // 2 - sb[1]),
+        spd_txt,
+        font=f_spd,
+        fill=spd_accent,
+    )
+
+    # 2. Center module: 10-step ascending mechanical progress bar (x=296..546)
+    draw.rounded_rectangle([296, y0, 546, y1], radius=12, fill=(10, 18, 30), outline=palette.steel_dark, width=2)
+    num_bars = 10
+    filled_bars = max(1, int(round(p * num_bars)))
+    bar_w = 14
+    gap = 7
+    bx_start = 314
+    for i in range(num_bars):
+        bh = 12 + int(24 * (i / float(num_bars - 1)))
+        bx0 = bx_start + i * (bar_w + gap)
+        by1 = y1 - 9
+        by0 = by1 - bh
+        is_lit = i < filled_bars
+        col = (palette.emerald if p > 0.85 else (palette.cyan if is_slowmo else palette.text_highlight)) if is_lit else palette.steel_dark
+        draw.rounded_rectangle([bx0, by0, bx0 + bar_w, by1], radius=3, fill=col)
+
+    # 3. Right LCD readout: metric label + digital value (x=556..852 <= 855!)
+    draw.rounded_rectangle([556, y0, 852, y1], radius=12, fill=palette.surface_panel, outline=palette.steel_light, width=2)
+    f_lbl = load_font(font_bold, 16)
+    lbl_txt = metric_label.upper()
+    lb = draw.textbbox((0, 0), lbl_txt, font=f_lbl)
+    draw.text((568, y0 + (54 - (lb[3] - lb[1])) // 2 - lb[1]), lbl_txt, font=f_lbl, fill=palette.steel_light)
+
+    lcd_x0 = max(638, 568 + (lb[2] - lb[0]) + 10)
+    lcd_x1 = 842
+    draw.rounded_rectangle([lcd_x0, y0 + 7, lcd_x1, y1 - 7], radius=8, fill=(8, 28, 26), outline=palette.emerald, width=2)
+    f_val = load_font(font_black, 22)
+    val_txt = metric_value.upper()
+    vb = draw.textbbox((0, 0), val_txt, font=f_val)
+    max_lcd_w = max(60, (lcd_x1 - lcd_x0) - 12)
+    while (vb[2] - vb[0]) > max_lcd_w and f_val.size > 13:
+        f_val = load_font(font_black, f_val.size - 2)
+        vb = draw.textbbox((0, 0), val_txt, font=f_val)
+    draw.text(
+        (lcd_x0 + ((lcd_x1 - lcd_x0) - (vb[2] - vb[0])) // 2 - vb[0], y0 + (54 - (vb[3] - vb[1])) // 2 - vb[1]),
+        val_txt,
+        font=f_val,
+        fill=palette.emerald,
+    )
+
+
+def draw_chapter_plaque(
+    draw: ImageDraw.ImageDraw,
+    title: str,
+    palette: Palette,
+    font_black: str,
+    step_num: int | None = None,
+    y0: int = 242,
+    accent: tuple[int, int, int] | None = None,
+) -> None:
+    """Industrial hazard-stripe chapter plaque centered inside x=110..845 (strictly clear of right UI)."""
+    acc = accent or palette.amber
+    f_txt = load_font(font_black, 30)
+    txt = title.upper()
+    tb = draw.textbbox((0, 0), txt, font=f_txt)
+    while (tb[2] - tb[0]) > 560 and f_txt.size > 18:
+        f_txt = load_font(font_black, f_txt.size - 2)
+        tb = draw.textbbox((0, 0), txt, font=f_txt)
+
+    plaque_w = min(720, max(320, (tb[2] - tb[0]) + 116))
+    plaque_h = 62
+    cx = 478  # centered cleanly inside 110..846
+    x0 = max(110, cx - plaque_w // 2)
+    x1 = min(846, x0 + plaque_w)
+    y1 = y0 + plaque_h
+
+    # Shadow + body
+    draw.rounded_rectangle([x0 + 4, y0 + 5, x1 + 4, y1 + 5], radius=12, fill=(4, 7, 14))
+    draw.rounded_rectangle([x0, y0, x1, y1], radius=12, fill=palette.surface_panel, outline=acc, width=3)
+
+    # Diagonal hazard stripes on left & right endcaps
+    stripe_w = 22
+    for sx0 in (x0 + 4, x1 - stripe_w - 4):
+        draw.rectangle([sx0, y0 + 4, sx0 + stripe_w, y1 - 4], fill=acc)
+        for sy in range(y0 + 4, y1 - 4, 14):
+            draw.polygon(
+                [(sx0, sy), (sx0 + stripe_w, sy + 7), (sx0 + stripe_w, min(y1 - 4, sy + 13)), (sx0, min(y1 - 4, sy + 6))],
+                fill=palette.ink,
+            )
+
+    draw.text(
+        (x0 + ((x1 - x0) - (tb[2] - tb[0])) // 2 - tb[0], y0 + (plaque_h - (tb[3] - tb[1])) // 2 - tb[1]),
+        txt,
+        font=f_txt,
+        fill=palette.text_primary,
+    )
+
+    if step_num is not None:
+        r = 22
+        bx, by = x0 + 6, y0 + 6
+        draw.ellipse([bx - r, by - r, bx + r, by + r], fill=palette.danger, outline=palette.text_primary, width=3)
+        f_num = load_font(font_black, 24)
+        ns = str(step_num)
+        nb = draw.textbbox((0, 0), ns, font=f_num)
+        draw.text((bx - (nb[2] - nb[0]) // 2 - nb[0], by - (nb[3] - nb[1]) // 2 - nb[1]), ns, font=f_num, fill=palette.text_primary)
+
+
+def draw_diegetic_follow_sign(
+    draw: ImageDraw.ImageDraw,
+    t: float,
+    palette: Palette,
+    font_black: str,
+    font_bold: str,
+    x0: int = 410,
+    y0: int = 620,
+    width: int = 435,
+    height: int = 410,
+) -> None:
+    """Riveted industrial CAD 'FOLLOW FAILSAFE LAB' sign panel with live spinning gears (clamped x <= 852)."""
+    x1 = min(852, x0 + width)
+    x0 = max(90, x1 - width)
+    y1 = y0 + height
+
+    # Outer brass/amber bolted industrial frame
+    draw.rounded_rectangle([x0 + 6, y0 + 8, x1 + 6, y1 + 8], radius=18, fill=(4, 7, 14))
+    draw.rounded_rectangle([x0, y0, x1, y1], radius=18, fill=palette.brass, outline=palette.ink, width=4)
+    draw.rounded_rectangle([x0 + 12, y0 + 12, x1 - 12, y1 - 12], radius=12, fill=(11, 20, 36), outline=palette.amber, width=3)
+
+    # Corner hex bolts
+    for bx, by in ((x0 + 22, y0 + 22), (x1 - 22, y0 + 22), (x0 + 22, y1 - 22), (x1 - 22, y1 - 22)):
+        draw.ellipse([bx - 6, by - 6, bx + 6, by + 6], fill=palette.steel_light, outline=palette.ink, width=2)
+
+    cx = (x0 + x1) // 2
+    f_big = load_font(font_black, 50)
+    b1 = draw.textbbox((0, 0), "FOLLOW", font=f_big)
+    draw.text((cx - (b1[2] - b1[0]) // 2 - b1[0], y0 + 30 - b1[1]), "FOLLOW", font=f_big, fill=palette.text_highlight)
+
+    # Red/cyan ribbon: FAILSAFE LAB
+    rib_w = min(width - 56, 330)
+    ry0, ry1 = y0 + 96, y0 + 144
+    draw.rounded_rectangle([cx - rib_w // 2, ry0, cx + rib_w // 2, ry1], radius=10, fill=palette.danger, outline=palette.ink, width=3)
+    f_rib = load_font(font_black, 28)
+    rb = draw.textbbox((0, 0), "FAILSAFE LAB", font=f_rib)
+    draw.text((cx - (rb[2] - rb[0]) // 2 - rb[0], ry0 + (48 - (rb[3] - rb[1])) // 2 - rb[1]), "FAILSAFE LAB", font=f_rib, fill=palette.text_primary)
+
+    # Tagline
+    f_sub = load_font(font_bold, 22)
+    for idx, line in enumerate(("BEFORE THE NEXT", "MACHINE BREAKS")):
+        sb = draw.textbbox((0, 0), line, font=f_sub)
+        draw.text((cx - (sb[2] - sb[0]) // 2 - sb[0], y0 + 162 + idx * 28 - sb[1]), line, font=f_sub, fill=palette.steel_light)
+
+    # Spinning interlocking CAD gears emblem
+    gy = y0 + 292
+    draw_gear_25d(draw, cx - 34, gy, 42, 10, t * 2.2, palette.cyan, scale_rgb(palette.cyan, 0.55), depth_px=6)
+    draw_gear_25d(draw, cx + 36, gy + 6, 34, 8, -t * 2.75 + 0.3, palette.amber, scale_rgb(palette.amber, 0.55), depth_px=6)
+
+    # Handle footer
+    f_h = load_font(font_bold, 20)
+    hb = draw.textbbox((0, 0), "@FAILSAFELAB", font=f_h)
+    draw.text((cx - (hb[2] - hb[0]) // 2 - hb[0], y1 - 44 - hb[1]), "@FAILSAFELAB", font=f_h, fill=palette.cyan)

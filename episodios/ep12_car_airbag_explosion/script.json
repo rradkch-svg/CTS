@@ -1,0 +1,198 @@
+{
+  "episode_id": "ep12",
+  "slug": "ep12_car_airbag_explosion",
+  "title": "An Airbag EXPLODES Faster Than You Blink",
+  "hook_text": "200 MPH EXPLOSION IN 30 MS",
+  "cta_text": "Comment YES or NO",
+  "bpm": 116,
+  "cover_headline": [
+    "200 MPH BLAST.",
+    "SAVES IN 30 MS."
+  ],
+  "publish_meta": {
+    "youtube_title": "An Airbag EXPLODES Faster Than You Blink",
+    "youtube_description": "",
+    "ig_tiktok_caption": "A blink takes 150 milliseconds — your car's airbag detects a crash, fires a solid chemical propellant, inflates at 200 mph, and starts deflating through hidden vents in just 30 milliseconds. Did you know an airbag is actually a timed explosion? Comment YES or NO.",
+    "hashtags": [
+      "#engineering",
+      "#carsafety",
+      "#airbag",
+      "#howitworks",
+      "#physics",
+      "#failsafelab"
+    ],
+    "pinned_comment": "Wait — knowing there is a literal solid-propellant charge inside your steering wheel, did you expect it to deflate BEFORE you even stop moving? Comment YES or NO",
+    "related_video_slot": "ep13_nuclear_submarine_ballast",
+    "schedule_hour": "12:00",
+    "ai_disclosure": false
+  },
+  "beats": [
+    {
+      "id": "b01_hook",
+      "act": "hook",
+      "narration_text": "A human blink takes one hundred fifty milliseconds — your car airbag explodes and saves your face in thirty.",
+      "voice_direction": "Urgent gripping hook at 1.04x pace; punch on explodes and thirty.",
+      "camera_preset": "FRAME0_HERO",
+      "scene_key": "airbag_impact_hero",
+      "sfx_cues": [
+        { "name": "wedge_lock_slam", "offset_s": 0.2, "gain_db": -3.5, "pan": 0.0 },
+        { "name": "alarm_ping", "offset_s": 1.3, "gain_db": -8.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.18
+    },
+    {
+      "id": "b02_bolt_cockpit_slow",
+      "act": "hook",
+      "narration_text": "Brace yourself, Bolt — sixty miles per hour straight into a test wall. Let us slow time one thousand times.",
+      "voice_direction": "Playful intense cue to Bolt; crisp drop into 1000x slow motion.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "bolt_crash_slowdown",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.0, "gain_db": -8.5, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.0, "gain_db": -10.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "TIME SCALE", "value": "1000X SLOW" },
+      "pause_after_s": 0.22
+    },
+    {
+      "id": "b03_mems_sensor",
+      "act": "mechanism",
+      "narration_text": "Step one: at millisecond three, a microscopic silicon chip senses sudden deceleration as a tiny suspended mass slides forward.",
+      "voice_direction": "Sharp engineering clarity on microscopic silicon chip and suspended mass.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "mems_accelerometer_chip",
+      "sfx_cues": [
+        { "name": "ui_tick", "offset_s": 0.3, "gain_db": -9.5, "pan": 0.0 },
+        { "name": "servo_hum", "offset_s": 1.4, "gain_db": -11.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "STEP 1 — 3 MS", "value": "MEMS CHIP" },
+      "pause_after_s": 0.22
+    },
+    {
+      "id": "b04_pothole_filter",
+      "act": "mechanism",
+      "narration_text": "Hit a deep pothole and the chip ignores it — only a violent G-force curve triggers the firing circuit.",
+      "voice_direction": "Reassuring precision on violent G-force curve.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "gforce_threshold_check",
+      "sfx_cues": [
+        { "name": "ui_tick", "offset_s": 0.5, "gain_db": -10.5, "pan": 0.0 },
+        { "name": "alarm_ping", "offset_s": 2.2, "gain_db": -9.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "THRESHOLD", "value": "25G TRIGGER" },
+      "pause_after_s": 0.22
+    },
+    {
+      "id": "b05_solid_propellant",
+      "act": "escalation",
+      "narration_text": "Step two: there is no compressed air tank inside your steering wheel. Instead, an electric spark ignites solid chemical pellets.",
+      "voice_direction": "Dramatic surprise reveal on solid chemical pellets.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "inflator_pellet_ignition",
+      "sfx_cues": [
+        { "name": "cable_snap", "offset_s": 1.8, "gain_db": -4.0, "pan": 0.0 },
+        { "name": "implosion_thud", "offset_s": 2.4, "gain_db": -5.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "STEP 2 — 10 MS", "value": "IGNITION" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b06_nitrogen_gas_blast",
+      "act": "escalation",
+      "narration_text": "In ten milliseconds, burning propellant floods the nylon bag with sixty liters of harmless nitrogen gas through a cooling metal mesh.",
+      "voice_direction": "Fast crisp pacing on sixty liters of harmless nitrogen gas.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "nitrogen_mesh_filter",
+      "sfx_cues": [
+        { "name": "hydraulic_hiss", "offset_s": 0.4, "gain_db": -6.0, "pan": 0.0 },
+        { "name": "pressure_rumble", "offset_s": 1.4, "gain_db": -7.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "GAS EXPANSION", "value": "200 MPH BLAST" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b07_cover_tear_seam",
+      "act": "escalation",
+      "narration_text": "The expanding bag rips straight through pre-scored tear seams hidden behind the horn logo at two hundred miles per hour.",
+      "voice_direction": "Punchy visual energy on rips straight through.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "wheel_seam_burst",
+      "sfx_cues": [
+        { "name": "cable_snap", "offset_s": 0.6, "gain_db": -4.5, "pan": 0.0 },
+        { "name": "whoosh_cut", "offset_s": 1.5, "gain_db": -5.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "STEP 3 — 20 MS", "value": "EXPLOSION" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b08_hard_balloon_danger",
+      "act": "escalation",
+      "narration_text": "Wait, Bolt — if that bag stayed rock-hard like a brick, bouncing off it would still injure your neck.",
+      "voice_direction": "Sharp tension twist to Bolt on rock-hard like a brick.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "sealed_bag_rebound_risk",
+      "sfx_cues": [
+        { "name": "alarm_ping", "offset_s": 0.4, "gain_db": -8.0, "pan": 0.0 },
+        { "name": "metal_clank", "offset_s": 2.0, "gain_db": -6.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "SEALED BAG", "value": "FAILURE RISK" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b09_hidden_back_vents",
+      "act": "climax",
+      "narration_text": "Step four: the genius secret is hidden rear vent holes that bleed nitrogen out the exact millisecond your head makes contact.",
+      "voice_direction": "Triumphant 'aha!' clarity on hidden rear vent holes.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "airbag_vent_holes_cutaway",
+      "sfx_cues": [
+        { "name": "hydraulic_hiss", "offset_s": 0.5, "gain_db": -6.5, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.4, "gain_db": -10.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "STEP 4 — 30 MS", "value": "VENTED CUSHION" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b10_stopping_distance",
+      "act": "climax",
+      "narration_text": "Instead of stopping instantaneously against steel, controlled venting stretches deceleration and slashes peak impact force on Bolt by eighty percent.",
+      "voice_direction": "Authoritative physics payoff on slashes peak impact force by eighty percent.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "force_reduction_bars",
+      "sfx_cues": [
+        { "name": "hydraulic_hiss", "offset_s": 0.3, "gain_db": -8.0, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.5, "gain_db": -10.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "PEAK FORCE", "value": "SAFE CUSHION" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b11_bolt_safe_deflate",
+      "act": "climax",
+      "narration_text": "By millisecond one hundred, the bag is already deflating so Bolt can see clearly and breathe — all before one blink finishes.",
+      "voice_direction": "Warm celebratory relief on all before one blink finishes.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "bolt_safe_cockpit_finish",
+      "sfx_cues": [
+        { "name": "hydraulic_hiss", "offset_s": 0.2, "gain_db": -9.5, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.2, "gain_db": -10.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "100 MS TOTAL", "value": "BOLT SAFE" },
+      "pause_after_s": 0.22
+    },
+    {
+      "id": "b12_cta",
+      "act": "cta",
+      "narration_text": "Did you know an airbag is a timed chemical blast? Follow FailSafe Lab before the next machine breaks — and comment YES or NO.",
+      "voice_direction": "Snappy warm close; crisp emphasis on Follow FailSafe Lab and YES or NO.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "verdict_cta_card",
+      "sfx_cues": [
+        { "name": "ui_tick", "offset_s": 0.1, "gain_db": -10.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "YOUR CALL", "value": "YES OR NO" },
+      "pause_after_s": 0.35
+    }
+  ]
+}

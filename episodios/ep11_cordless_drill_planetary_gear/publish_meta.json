@@ -1,0 +1,26 @@
+{
+  "episode_id": "ep11",
+  "slug": "ep11_cordless_drill_planetary_gear",
+  "channel_name": "FailSafe Lab",
+  "handle": "@FailSafeLab",
+  "language": "en-US",
+  "youtube_title": "How a Drill Spins FASTER Than a Race Car",
+  "youtube_title_length": 40,
+  "youtube_description": "",
+  "ig_tiktok_caption": "Your cordless drill motor spins at 15,360 RPM — faster than a modern Formula 1 engine! Inside sits a 2-stage planetary gearbox that multiplies torque 16x and a spring-ball clutch that slips before snapping your wrist. Did you know what those dial numbers really did? Comment YES or NO.",
+  "hashtags": [
+    "#engineering",
+    "#howitworks",
+    "#powertools",
+    "#mechanicalengineering",
+    "#gears",
+    "#failsafelab"
+  ],
+  "pinned_comment": "Be honest — before watching this, did you know what the numbered clutch ring on a drill actually does inside? Comment YES or NO",
+  "related_video_slot": "ep12_car_airbag_explosion",
+  "schedule_hour": "12:00",
+  "ai_disclosure": false,
+  "never_delete_stalled_shorts": true,
+  "review_metrics_after_hours": 48,
+  "stayed_to_watch_target_pct": 75.0
+}
