@@ -261,44 +261,69 @@ def _draw_textured_quad(
         canvas[y0:y1, x0:x1] = out.astype(np.uint8)
 
 
-_GRAIN_CACHE: dict[tuple[int, int], np.ndarray] = {}
+_GRAIN_CACHE: dict[tuple[int, int], tuple[np.ndarray, np.ndarray]] = {}
+_SCURVE_LUT: np.ndarray = np.clip(
+    np.round(
+        (
+            np.linspace(0.0, 1.0, 256, dtype=np.float32)
+            + 0.14
+            * (np.linspace(0.0, 1.0, 256, dtype=np.float32) - 0.5)
+            * (1.0 - np.abs(np.linspace(0.0, 1.0, 256, dtype=np.float32) - 0.5) * 2.0)
+        )
+        * 255.0
+    ),
+    0,
+    255,
+).astype(np.uint8)
+_SAT_MAT: np.ndarray = np.array(
+    [
+        [1.0 + 0.10 * (2.0 / 3.0), -0.10 / 3.0, -0.10 / 3.0],
+        [-0.10 / 3.0, 1.0 + 0.10 * (2.0 / 3.0), -0.10 / 3.0],
+        [-0.10 / 3.0, -0.10 / 3.0, 1.0 + 0.10 * (2.0 / 3.0)],
+    ],
+    dtype=np.float32,
+)
 
 
 def _polish_frame(canvas: np.ndarray, fg_mask: np.ndarray) -> np.ndarray:
-    """Cheap studio finish (no ray tracing): soft drop-shadow/AO halo, gentle unsharp, S-curve grade, static grain."""
+    """Fast studio finish (no ray tracing): soft drop-shadow/AO halo, gentle unsharp, S-curve LUT, sat lift, static grain."""
     H, W = canvas.shape[:2]
     qh, qw = max(1, H // 4), max(1, W // 4)
-    m_small = cv2.resize(fg_mask, (qw, qh), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
-    # Soft drop shadow: shifted down/right + tight AO halo hugging the silhouette
+    m_small = cv2.resize(fg_mask, (qw, qh), interpolation=cv2.INTER_AREA).astype(np.float32) * (1.0 / 255.0)
+    # Soft drop shadow: shifted down/right + tight AO halo hugging the silhouette (all at 1/4 res)
     M = np.float32([[1, 0, 5], [0, 1, 9]])
     shifted = cv2.warpAffine(m_small, M, (qw, qh))
     drop = cv2.GaussianBlur(shifted, (0, 0), 7.0)
     halo = cv2.GaussianBlur(m_small, (0, 0), 3.0)
-    sh = np.clip(drop * 0.50 + halo * 0.22, 0.0, 0.62)
-    sh_full = cv2.resize(sh, (W, H), interpolation=cv2.INTER_LINEAR)
-    m_full = cv2.GaussianBlur(fg_mask.astype(np.float32) / 255.0, (0, 0), 1.2)
-    shade = 1.0 - sh_full * (1.0 - m_full)
-    out = canvas.astype(np.float32) * shade[:, :, None]
+    sh_q = np.clip(drop * 0.50 + halo * 0.22, 0.0, 0.62)
+    # Apply silhouette exclusion in quarter-res then refine crisp foreground with uint8 mask
+    shade_q = np.clip((1.0 - sh_q * (1.0 - m_small)) * 255.0, 0, 255).astype(np.uint8)
+    shade_u8 = cv2.resize(shade_q, (W, H), interpolation=cv2.INTER_LINEAR)
+    # Keep opaque foreground strictly unshaded by its own drop shadow
+    cv2.bitwise_or(shade_u8, fg_mask, dst=shade_u8)
+    out = cv2.multiply(canvas, cv2.merge([shade_u8, shade_u8, shade_u8]), scale=1.0 / 255.0, dtype=cv2.CV_8U)
 
-    # Gentle unsharp mask: crisper edges and machined-metal detail
-    blur = cv2.GaussianBlur(out, (0, 0), 1.6)
-    out = out + (out - blur) * 0.38
+    # Gentle unsharp mask in uint8 SIMD: out = 1.38*out - 0.38*blur
+    blur = cv2.GaussianBlur(out, (7, 7), 1.6)
+    out = cv2.addWeighted(out, 1.38, blur, -0.38, 0.0)
 
-    # Soft S-curve contrast + slight saturation lift
-    x = np.clip(out / 255.0, 0.0, 1.0)
-    x = x + 0.14 * (x - 0.5) * (1.0 - np.abs(x - 0.5) * 2.0)
-    gray = x.mean(axis=2, keepdims=True)
-    x = np.clip(gray + (x - gray) * 1.10, 0.0, 1.0)
-    out = x * 255.0
+    # Soft S-curve contrast via 256-entry LUT + 1.10x saturation lift via 3x3 matrix
+    out = cv2.LUT(out, _SCURVE_LUT)
+    out = cv2.transform(out, _SAT_MAT)
 
-    # Static grain (same every frame: hides banding without temporal noise that bloats the encode)
-    g = _GRAIN_CACHE.get((H, W))
-    if g is None:
+    # Static grain (same every frame: hides banding without temporal noise)
+    pair = _GRAIN_CACHE.get((H, W))
+    if pair is None:
         rng = np.random.default_rng(7)
-        g = rng.normal(0.0, 1.5, (H, W, 1)).astype(np.float32)
-        _GRAIN_CACHE[(H, W)] = g
-    out = out + g
-    return np.clip(out, 0, 255).astype(np.uint8)
+        g = np.round(rng.normal(0.0, 1.5, (H, W))).astype(np.int16)
+        gp = np.repeat(np.clip(g, 0, 12).astype(np.uint8)[:, :, None], 3, axis=2)
+        gn = np.repeat(np.clip(-g, 0, 12).astype(np.uint8)[:, :, None], 3, axis=2)
+        pair = (gp, gn)
+        _GRAIN_CACHE[(H, W)] = pair
+    gp, gn = pair
+    out = cv2.add(out, gp)
+    out = cv2.subtract(out, gn)
+    return out
 
 
 @dataclass
