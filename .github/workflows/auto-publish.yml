@@ -2,10 +2,9 @@ name: Auto-Publish Shorts (YouTube + TikTok + Reels)
 
 on:
   schedule:
-    # Warm-up cadence: 1 video/day at 17:17 UTC (14:17 BRT / 12:17 EST) while YouTube & TikTok exit new-account warm-up.
-    # Once YT & TikTok receive steady impressions, uncomment the 2nd slot (2/day = Buffer's daily YouTube ceiling):
-    - cron: "17 17 * * *"
-    # - cron: "17 22 * * *"  # 22:17 UTC (19:17 BRT / 17:17 EST)
+    # Post-warm-up cadence: 2 videos/day spaced 5h apart (exact Buffer daily cap for YouTube = 2/day):
+    - cron: "17 17 * * *"  # 17:17 UTC (14:17 BRT / 12:17 EST)
+    - cron: "17 22 * * *"  # 22:17 UTC (19:17 BRT / 17:17 EST)
   workflow_dispatch:
     inputs:
       count:
