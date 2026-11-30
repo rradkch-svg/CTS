@@ -626,6 +626,8 @@ def draw_telemetry_speed_bar(
     y1 = y0 + h_bar
     p = clamp(progress_0_to_1)
     val_col = semantic_color(status)
+    # Progress is NOT a status: always info-cyan (REVIEW_ep11 F05: red 2/3 bar on a risk beat misled).
+    prog_col = SEMANTIC_TOKENS["info"]
 
     # 1. Left pill: speed ramp indicator (x=48..252, >=30px!)
     spd_accent = SEMANTIC_TOKENS["danger"] if status == "danger" else (SEMANTIC_TOKENS["info"] if is_slowmo else SEMANTIC_TOKENS["attn"])
@@ -653,13 +655,13 @@ def draw_telemetry_speed_bar(
         f_st = load_font(font_black, 30)
         stb = draw.textbbox((0, 0), label_str, font=f_st)
         st_w = stb[2] - stb[0]
-        draw.text((474 - pad_x - st_w - stb[0], y0 + (h_bar - (stb[3] - stb[1])) // 2 - stb[1]), label_str, font=f_st, fill=val_col if cur > 0 else palette.steel_light)
+        draw.text((474 - pad_x - st_w - stb[0], y0 + (h_bar - (stb[3] - stb[1])) // 2 - stb[1]), label_str, font=f_st, fill=prog_col if cur > 0 else palette.steel_light)
         avail_w = (474 - pad_x - st_w - 10) - (262 + pad_x)
         seg_w = max(16, (avail_w - seg_gap * (total_steps - 1)) // total_steps)
         for i in range(total_steps):
             sx0 = 262 + pad_x + i * (seg_w + seg_gap)
             is_lit = i < cur
-            col = val_col if is_lit else palette.steel_dark
+            col = prog_col if is_lit else palette.steel_dark
             draw.rounded_rectangle([sx0, y0 + 20, sx0 + seg_w, y1 - 20], radius=6, fill=col)
     else:
         num_bars = 6
@@ -673,7 +675,7 @@ def draw_telemetry_speed_bar(
             by1 = y1 - 12
             by0 = by1 - bh
             is_lit = i < filled_bars
-            col = val_col if is_lit else palette.steel_dark
+            col = prog_col if is_lit else palette.steel_dark
             draw.rounded_rectangle([bx0, by0, bx0 + bar_w, by1], radius=4, fill=col)
 
     # 3. Right LCD readout: semantic-colored readout >=30px (x=484..852 <= 855!)

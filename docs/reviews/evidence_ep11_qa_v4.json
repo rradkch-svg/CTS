@@ -1,0 +1,36 @@
+{
+ "mp4_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/ep11_cordless_drill_planetary_gear.mp4",
+ "passed": true,
+ "violations": [],
+ "ffprobe": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "video_codec": "h264",
+  "pix_fmt": "yuv420p",
+  "audio_codec": "aac",
+  "audio_sample_rate": 48000,
+  "audio_channels": 2,
+  "duration_s": 68.767,
+  "size_bytes": 16095601
+ },
+ "ebur128": {
+  "integrated_lufs": -14.5,
+  "lra_lu": 2.2,
+  "true_peak_dbtp": -1.3
+ },
+ "rms_scan": {
+  "min_rms_db": -31.69,
+  "median_rms_db": -17.61,
+  "silence_gap_timestamps_s": [],
+  "silence_gap_count": 0
+ },
+ "visual_standards": {
+  "cover_size": [
+   1080,
+   1920
+  ],
+  "cover_1x1_std": 58.73,
+  "script_format_clean": true
+ }
+}
