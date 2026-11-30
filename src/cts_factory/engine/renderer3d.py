@@ -689,14 +689,31 @@ class Scene3D:
                 mg = int(3.4 * sig) + 8  # margin >= 3 sigma so the blurred pool never shows a clipped rectangle edge
                 x0, x1 = max(0, _u - _rx - mg), min(Ww, _u + _rx + mg)
                 y0, y1 = max(0, _v - _ry - mg), min(Hh, _v + _ry + mg)
-                if x1 - x0 < 8 or y1 - y0 < 8:
+                rw, rh = x1 - x0, y1 - y0
+                if rw < 8 or rh < 8:
                     return
-                buf = np.zeros((y1 - y0, x1 - x0), dtype=np.float32)
-                cv2.ellipse(buf, (_u - x0, _v - y0), (_rx, _ry), 0, 0, 360, 1.0, -1, lineType=cv2.LINE_AA)
-                buf = cv2.GaussianBlur(buf, (0, 0), sig)
-                tint = np.array([200.0, 150.0, 70.0], dtype=np.float32)  # BGR light-pool tint (cool cyan-blue)
-                roi = c[y0:y1, x0:x1].astype(np.float32)
-                c[y0:y1, x0:x1] = np.clip(roi + buf[:, :, None] * tint[None, None, :] * 0.20, 0, 255).astype(np.uint8)
+                # Compute large-sigma radial light pool at 1/8 resolution (visually identical, ~400x faster)
+                ds = 8
+                sw, sh = max(4, rw // ds), max(4, rh // ds)
+                sx, sy = sw / float(rw), sh / float(rh)
+                buf = np.zeros((sh, sw), dtype=np.float32)
+                cv2.ellipse(
+                    buf,
+                    (int(round((_u - x0) * sx)), int(round((_v - y0) * sy))),
+                    (max(1, int(round(_rx * sx))), max(1, int(round(_ry * sy)))),
+                    0,
+                    0,
+                    360,
+                    1.0,
+                    -1,
+                    lineType=cv2.LINE_AA,
+                )
+                buf = cv2.GaussianBlur(buf, (0, 0), max(1.0, sig * sy))
+                # BGR light-pool tint (cool cyan-blue) scaled to uint8 additive layer
+                tint = np.array([40.0, 30.0, 14.0], dtype=np.float32)
+                add_small = np.clip(buf[:, :, None] * tint[None, None, :], 0, 255).astype(np.uint8)
+                add_full = cv2.resize(add_small, (rw, rh), interpolation=cv2.INTER_LINEAR)
+                cv2.add(c[y0:y1, x0:x1], add_full, dst=c[y0:y1, x0:x1])
 
             self._items.append(_RenderItem(pz + 60.0, "custom", (_pool,)))
 

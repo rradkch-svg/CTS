@@ -1,4 +1,4 @@
-"""Episode 12: An Airbag EXPLODES Faster Than You Blink — True 3D Cockpit, MEMS Accelerometer, Solid Propellant Ignition & Vented Nylon Cushion."""
+"""Episode 12 (v2): An Airbag EXPLODES Faster Than You Blink — Exploded Steering Hub, Animated MEMS Comb Sensor, Solid Propellant + Mesh Inflator, Tear-Seam Burst & Rear-Vented Cushion."""
 
 from __future__ import annotations
 
@@ -12,33 +12,40 @@ from cts_factory.config import AudioTimeline, BrandConfig, EpisodeScript
 from cts_factory.engine.dummy import add_crash_test_dummy
 from cts_factory.engine.materials import Palette, build_stage_background
 from cts_factory.engine.primitives import (
+    SEMANTIC_TOKENS,
+    draw_anchored_label,
     draw_chapter_plaque,
+    draw_comment_prompt_card,
     draw_comparison_bars,
-    draw_cta_buttons,
     draw_diegetic_follow_sign,
-    draw_pressure_gauge,
     draw_sparks,
     draw_telemetry_speed_bar,
+    load_font,
 )
 from cts_factory.engine.projection import clamp, ease_out_cubic
 from cts_factory.engine.renderer3d import Camera3D, Scene3D
 from cts_factory.episodes.base import EpisodeScene, register_scene
 
-CAR_NAVY = (28, 42, 66)
-DASH_DARK = (38, 50, 72)
-STEEL_LIGHT = (202, 218, 236)
-STEEL_MID = (120, 140, 168)
-GOLD = (238, 186, 62)
-NYLON_BAG = (232, 238, 248)
+CAR_NAVY = (32, 46, 72)
+DASH_DARK = (40, 54, 78)
+TRIM_DARK = (24, 34, 52)
+STEEL_LIGHT = (206, 222, 240)
+STEEL_MID = (122, 144, 174)
+STEEL_DARK = (52, 66, 88)
+GOLD = (240, 188, 62)
+COPPER = (224, 122, 54)
+NYLON_BAG = (226, 234, 246)
+NYLON_FOLD = (182, 196, 218)
 AMBER = (255, 148, 28)
 CYAN = (0, 212, 255)
 EMERALD = (46, 229, 139)
 DANGER = (255, 46, 76)
+CONCRETE = (128, 138, 152)
 
 
 @register_scene("ep12_car_airbag_explosion")
 class CarAirbagExplosionScene(EpisodeScene):
-    """Articulated 12-beat True 3D Car Airbag 30ms Deployment, MEMS Chip, Propellant Ignition & Rear Vent Holes."""
+    """Articulated 12-beat True 3D Car Airbag 30ms Deployment: Exploded Hub, MEMS Comb, Inflator Mesh, Tear Seam & Rear Vents."""
 
     slug = "ep12_car_airbag_explosion"
     episode_id = "ep12"
@@ -90,82 +97,284 @@ class CarAirbagExplosionScene(EpisodeScene):
         bolt_lean: float = 0.0,
         with_wall: bool = False,
         rigid_danger: bool = False,
-    ) -> None:
-        """Open side cutaway of driver cockpit with steering column, airbag & BOLT (show_legs=False!)."""
-        # Cockpit chassis floor & dashboard bulkhead
-        sc.add_box((0.0, -2.05, 0.0), (4.6, 0.34, 1.8), CAR_NAVY, metallic=0.45)
-        sc.add_box((1.35, -0.75, 0.0), (0.75, 2.25, 1.75), DASH_DARK, metallic=0.38)
-        # Windshield pillar
-        sc.add_cylinder((1.45, 0.35, -0.75), (0.35, 1.55, -0.75), 0.10, 0.10, STEEL_MID, segments=12, metallic=0.75)
-        # Steering column & wheel rim
-        sc.add_cylinder((1.30, -0.55, 0.0), (0.45, -0.15, 0.0), 0.11, 0.11, STEEL_LIGHT, segments=14, metallic=0.85)
-        sc.add_cylinder((0.40, -0.18, 0.0), (0.52, -0.12, 0.0), 0.56, 0.56, DASH_DARK, segments=22, metallic=0.45)
-        # Driver seat back & cushion + BOLT seated safely (show_legs=False per QUALITY_STANDARDS!)
-        sc.add_box((-1.45, -0.85, 0.0), (0.36, 2.1, 1.15), DASH_DARK, rot=(0.0, 0.0, 0.14), metallic=0.25)
-        sc.add_box((-0.88, -1.68, 0.0), (1.28, 0.34, 1.15), DASH_DARK, metallic=0.25)
-        bx = -0.85 + bolt_lean * 0.65
-        pose = "brace_impact" if bolt_lean > 0.25 else ("relief_wave" if venting > 0.5 else "pilot_sub")
-        emotion = "shock" if bolt_lean > 0.25 else ("relief" if venting > 0.5 else "engineer")
-        add_crash_test_dummy(sc, pos=(bx, -1.25, 0.0), scale=0.86, yaw=1.35, pose=pose, emotion=emotion, show_legs=False)
+        deflate: float = 0.0,
+        t: float = 0.0,
+    ) -> dict[str, tuple[float, float, float]]:
+        """Polished side cutaway cockpit: bucket seat, grounded BOLT (show_legs=False), 3-spoke wheel, cleanly positioned airbag, safe-zone wall."""
+        # Floor pan + side sill rail
+        sc.add_box((-0.25, -1.98, 0.0), (4.15, 0.30, 1.75), CAR_NAVY, metallic=0.42, texture=None)
+        sc.add_box((-0.25, -1.80, 0.78), (4.05, 0.14, 0.16), STEEL_DARK, metallic=0.55, texture=None)
+        # Sculpted dashboard + instrument cowl + firewall
+        sc.add_box((1.12, -0.82, 0.0), (0.76, 2.02, 1.65), DASH_DARK, metallic=0.35, texture=None)
+        sc.add_box((0.86, 0.14, 0.0), (0.58, 0.24, 1.50), TRIM_DARK, rot=(0.0, 0.0, 0.24), metallic=0.30, texture=None)
+        # Windshield A-pillar
+        sc.add_cylinder((1.24, 0.22, -0.72), (0.22, 1.48, -0.72), 0.095, 0.085, STEEL_MID, segments=14, metallic=0.78)
+        # Steering column + 3-spoke steering wheel hub
+        sc.add_cylinder((1.12, -0.52, 0.0), (0.48, -0.14, 0.0), 0.105, 0.105, STEEL_LIGHT, segments=16, metallic=0.86)
+        sc.add_cylinder((0.40, -0.10, 0.0), (0.52, -0.16, 0.0), 0.50, 0.50, TRIM_DARK, segments=26, metallic=0.40)
+        sc.add_cylinder((0.36, -0.08, 0.0), (0.44, -0.12, 0.0), 0.20, 0.20, STEEL_DARK, segments=18, metallic=0.65)
+        # Contoured bucket seat + headrest (flush contact for BOLT)
+        sc.add_box((-1.58, -0.88, 0.0), (0.34, 1.88, 1.12), DASH_DARK, rot=(0.0, 0.0, 0.14), metallic=0.22, texture=None)
+        sc.add_box((-1.68, 0.22, 0.0), (0.28, 0.44, 0.62), TRIM_DARK, rot=(0.0, 0.0, 0.14), metallic=0.22, texture=None)
+        sc.add_box((-1.02, -1.66, 0.0), (1.24, 0.34, 1.12), DASH_DARK, metallic=0.22, texture=None)
+        # Diagonal seat belt strap
+        sc.add_cylinder((-1.42, -0.35, 0.36), (-0.75, -1.35, 0.42), 0.045, 0.045, (28, 36, 52), segments=8, metallic=0.20)
+
+        # BOLT seated flush on cushion (never floating, never swallowed by airbag!)
+        bx = -1.04 + bolt_lean * 0.36
+        pose = "panic_freefall" if rigid_danger else ("relief_wave" if (venting > 0.55 or deflate > 0.4) else "pilot_sub")
+        emotion = "shock" if (bolt_lean > 0.25 or rigid_danger) else ("relief" if (venting > 0.55 or deflate > 0.4) else "engineer")
+        add_crash_test_dummy(sc, pos=(bx, -1.42, 0.05), scale=0.80, yaw=1.18, pose=pose, emotion=emotion, show_legs=False, t=t)
+
+        anchors: dict[str, tuple[float, float, float]] = {
+            "bolt_head": (bx, -0.10, 0.10),
+            "wheel": (0.42, -0.10, 0.0),
+        }
 
         if inflate > 0.02:
-            r = 0.22 + 0.72 * ease_out_cubic(clamp(inflate)) - 0.16 * venting
+            e_inf = ease_out_cubic(clamp(inflate))
+            # Cushion emerges forward from the steering hub, never clipping behind wheel or swallowing BOLT!
+            r = (0.16 + 0.48 * e_inf) * (1.0 - 0.14 * venting) * (1.0 - 0.38 * deflate)
+            bag_x = 0.26 - 0.30 * e_inf + 0.10 * deflate
+            bag_y = -0.06 - 0.36 * deflate
             bag_col = DANGER if rigid_danger else NYLON_BAG
-            sc.add_sphere((0.18 - 0.30 * inflate, -0.08, 0.0), r, bag_col, metallic=0.12, emissive=0.25 if rigid_danger else 0.06)
-            if venting > 0.05:
-                # Rear vent gas jets bleeding nitrogen cleanly
-                sc.add_arrow_3d((0.28, 0.45, 0.22), (0.78, 0.92, 0.35), CYAN, shaft_r=0.055, head_r=0.14)
-                sc.add_arrow_3d((0.28, -0.55, 0.22), (0.82, -0.95, 0.35), CYAN, shaft_r=0.055, head_r=0.14)
+            sc.add_sphere((bag_x, bag_y, 0.0), r, bag_col, metallic=0.10, emissive=0.28 if rigid_danger else 0.03)
+            # Subtle stitched center tether seam so it reads as a woven nylon cushion, not a glowing orb
+            if not rigid_danger and r > 0.30:
+                sc.add_cylinder((bag_x - 0.03, bag_y, r * 0.88), (bag_x + 0.03, bag_y, r * 0.90), r * 0.28, r * 0.28, NYLON_FOLD, segments=20, metallic=0.05)
+            anchors["bag"] = (bag_x, bag_y + r * 0.85, 0.0)
+            if venting > 0.08:
+                # Dark visible rear vent ports on wheel-facing side of cushion
+                for vy in (0.28, -0.34):
+                    sc.add_sphere((bag_x + r * 0.72, bag_y + vy * 0.85, 0.28), 0.10, (16, 22, 34), metallic=0.1)
+                sc.add_arrow_3d((bag_x + r * 0.76, bag_y + 0.24, 0.30), (bag_x + r * 0.76 + 0.46, bag_y + 0.64, 0.36), CYAN, shaft_r=0.045, head_r=0.12)
+                sc.add_arrow_3d((bag_x + r * 0.76, bag_y - 0.28, 0.30), (bag_x + r * 0.76 + 0.46, bag_y - 0.68, 0.36), CYAN, shaft_r=0.045, head_r=0.12)
+                anchors["vent"] = (bag_x + r * 0.76 + 0.40, bag_y + 0.66, 0.36)
+            if rigid_danger:
+                sc.add_arrow_3d((bx + 0.22, 0.18, 0.35), (bx - 0.68, 0.48, 0.35), DANGER, shaft_r=0.065, head_r=0.16)
+                anchors["rebound"] = (bx - 0.22, 0.56, 0.35)
 
         if with_wall:
-            sc.add_box((2.35, -0.25, 0.0), (0.55, 3.6, 2.2), (138, 146, 158), texture="concrete", metallic=0.05)
+            # Concrete barrier strictly inside safe zone (x <= 850) with matte concrete texture
+            sc.add_box((1.92, -0.30, 0.0), (0.48, 3.10, 1.85), CONCRETE, texture="concrete", metallic=0.05)
+            sc.add_box((1.66, -0.30, 0.0), (0.06, 3.10, 1.85), AMBER, metallic=0.15, texture=None)
+            anchors["wall"] = (1.72, 1.05, 0.0)
+        return anchors
 
-    def _add_mems_chip_macro(self, sc: Scene3D, shift: float) -> None:
-        """Giant 3D silicon MEMS accelerometer chip with gold proof-mass sliding between spring fingers."""
-        sc.add_box((0.0, -0.1, -0.35), (3.1, 2.2, 0.32), (24, 52, 48), metallic=0.35)
-        # Copper pins along top & bottom edges
+    def _add_exploded_airbag_module(self, sc: Scene3D, explode_u: float, t: float) -> list[tuple[str, tuple[float, float, float]]]:
+        """Vertical exploded view of the steering-wheel airbag assembly (top -> bottom along dashed center axis)."""
+        cx = -0.58
+        # Vertical offsets along the deployment axis (top = Horn Cover, bottom = MEMS Crash Sensor)
+        y_cover = 0.55 + 1.12 * explode_u
+        y_bag = 0.20 + 0.56 * explode_u
+        y_mesh = -0.10 - 0.04 * explode_u
+        y_prop = -0.45 - 0.64 * explode_u
+        y_mems = -0.82 - 1.24 * explode_u
+
+        # Dashed cyan assembly axis connecting all 5 sub-assemblies
+        if explode_u > 0.15:
+            steps = 15
+            for i in range(0, steps, 2):
+                ya = y_mems + (y_cover - y_mems) * (i / steps)
+                yb = y_mems + (y_cover - y_mems) * (min(steps, i + 1) / steps)
+                sc.add_cylinder((cx, ya, -0.05), (cx, yb, -0.05), 0.032, 0.032, CYAN, segments=8, metallic=0.2, emissive=0.5)
+
+        # 1. Horn cover with pre-scored H-seam
+        sc.add_cylinder((cx, y_cover - 0.10, 0.0), (cx, y_cover + 0.10, 0.0), 0.72, 0.66, DASH_DARK, segments=26, metallic=0.38)
+        sc.add_box((cx, y_cover + 0.11, 0.0), (0.92, 0.03, 0.06), AMBER, metallic=0.2, emissive=0.35, texture=None)
+
+        # 2. Folded pleated nylon cushion pack
+        for k in range(3):
+            sc.add_cylinder((cx, y_bag - 0.16 + k * 0.13, 0.0), (cx, y_bag - 0.06 + k * 0.13, 0.0), 0.62 - k * 0.04, 0.62 - k * 0.04, NYLON_BAG if k % 2 == 0 else NYLON_FOLD, segments=24, metallic=0.08)
+
+        # 3. Multi-ring stainless cooling mesh filter
+        sc.add_cylinder((cx, y_mesh - 0.14, 0.0), (cx, y_mesh + 0.14, 0.0), 0.60, 0.60, STEEL_LIGHT, segments=24, metallic=0.86)
+        for mi in range(8):
+            ang = mi * (math.pi / 4.0) + t * 0.25
+            sc.add_box((cx + 0.56 * math.cos(ang), y_mesh, 0.56 * math.sin(ang)), (0.08, 0.24, 0.08), STEEL_DARK, metallic=0.5, texture=None)
+
+        # 4. Steel inflator canister + solid propellant pellets + brass squib
+        sc.add_cylinder((cx, y_prop - 0.22, 0.0), (cx, y_prop + 0.22, 0.0), 0.56, 0.56, STEEL_MID, segments=22, metallic=0.72, alpha=0.46)
+        sc.add_cylinder((cx, y_prop - 0.18, 0.0), (cx, y_prop + 0.14, 0.0), 0.14, 0.14, GOLD, segments=14, metallic=0.85, emissive=0.3)
+        for pi in range(6):
+            ang = pi * (math.pi / 3.0)
+            sc.add_cylinder((cx + 0.34 * math.cos(ang), y_prop - 0.10, 0.34 * math.sin(ang)), (cx + 0.34 * math.cos(ang), y_prop + 0.08, 0.34 * math.sin(ang)), 0.10, 0.10, AMBER, segments=10, metallic=0.25)
+
+        # 5. Silicon MEMS crash sensor chip
+        sc.add_box((cx, y_mems, 0.0), (0.96, 0.26, 0.68), (22, 54, 48), metallic=0.40, texture=None)
+        sc.add_box((cx, y_mems + 0.14, 0.0), (0.42, 0.08, 0.34), GOLD, metallic=0.88, texture=None)
+
+        return [
+            ("HORN COVER", (cx + 0.68, y_cover, 0.0)),
+            ("NYLON CUSHION", (cx + 0.62, y_bag, 0.0)),
+            ("COOLING MESH", (cx + 0.60, y_mesh, 0.0)),
+            ("PROPELLANT", (cx + 0.56, y_prop, 0.0)),
+            ("MEMS SENSOR", (cx + 0.52, y_mems, 0.0)),
+        ]
+
+    def _add_mems_chip_macro(self, sc: Scene3D, shift: float, fire: bool) -> dict[str, tuple[float, float, float]]:
+        """Polished 3D silicon MEMS accelerometer chip with interdigitated comb capacitor fingers & sliding gold proof-mass."""
+        # Dark ceramic package + beveled silicon cavity
+        sc.add_box((0.0, 0.10, -0.38), (3.15, 2.05, 0.28), (20, 48, 46), metallic=0.38, texture=None)
+        sc.add_box((0.0, 0.10, -0.22), (2.78, 1.66, 0.10), (14, 30, 36), metallic=0.28, texture=None)
+        # Gold IC leads top & bottom
         for i in range(6):
-            px = -1.25 + i * 0.50
-            sc.add_box((px, 1.15, -0.30), (0.18, 0.36, 0.16), GOLD, metallic=0.85)
-            sc.add_box((px, -1.35, -0.30), (0.18, 0.36, 0.16), GOLD, metallic=0.85)
-        # Fixed comb electrodes
-        for k in (-0.62, 0.62):
-            sc.add_box((-0.95, k, 0.05), (0.65, 0.16, 0.22), CYAN, metallic=0.72)
-            sc.add_box((0.95, k, 0.05), (0.65, 0.16, 0.22), CYAN, metallic=0.72)
-        # Suspended proof-mass + real coil springs
-        mx = 0.52 * shift
-        sc.add_coil_spring((-1.22, -0.1, 0.08), (mx - 0.55, -0.1, 0.08), coil_radius=0.12, wire_radius=0.028, turns=4, rgb=STEEL_LIGHT)
-        sc.add_coil_spring((mx + 0.55, -0.1, 0.08), (1.22, -0.1, 0.08), coil_radius=0.12, wire_radius=0.028, turns=4, rgb=STEEL_LIGHT)
-        sc.add_box((mx, -0.1, 0.08), (1.05, 0.92, 0.28), GOLD, metallic=0.86, emissive=0.35 if shift > 0.6 else 0.0)
-        if shift > 0.3:
-            sc.add_arrow_3d((-0.4, 0.72, 0.4), (0.85, 0.72, 0.4), DANGER if shift > 0.65 else AMBER)
+            px = -1.20 + i * 0.48
+            sc.add_box((px, 1.24, -0.32), (0.17, 0.30, 0.14), GOLD, metallic=0.86, texture=None)
+            sc.add_box((px, -1.04, -0.32), (0.17, 0.30, 0.14), GOLD, metallic=0.86, texture=None)
+        # Fixed cyan comb electrodes (3 fingers each side)
+        for side in (-1.0, 1.0):
+            sc.add_box((side * 1.15, 0.10, 0.02), (0.20, 1.25, 0.20), CYAN, metallic=0.72, emissive=0.35 if fire else 0.12, texture=None)
+            for fy in (-0.36, 0.10, 0.56):
+                sc.add_box((side * 0.88, fy, 0.04), (0.38, 0.10, 0.18), CYAN, metallic=0.72, emissive=0.45 if fire else 0.15, texture=None)
+        # Sliding gold proof mass + moving comb fingers + twin suspension springs
+        mx = 0.44 * shift
+        sc.add_coil_spring((-1.25, 0.10, 0.06), (mx - 0.50, 0.10, 0.06), coil_radius=0.11, wire_radius=0.028, turns=5, rgb=STEEL_LIGHT)
+        sc.add_coil_spring((mx + 0.50, 0.10, 0.06), (1.25, 0.10, 0.06), coil_radius=0.11, wire_radius=0.028, turns=5, rgb=STEEL_LIGHT)
+        sc.add_box((mx, 0.10, 0.08), (0.96, 0.96, 0.26), GOLD, metallic=0.88, emissive=0.45 if fire else 0.08, texture=None)
+        for fy in (-0.13, 0.33):
+            sc.add_box((mx + 0.62, fy, 0.06), (0.32, 0.09, 0.16), GOLD, metallic=0.88, texture=None)
+            sc.add_box((mx - 0.62, fy, 0.06), (0.32, 0.09, 0.16), GOLD, metallic=0.88, texture=None)
+        if shift > 0.28:
+            sc.add_arrow_3d((-0.45, 0.86, 0.38), (0.78, 0.86, 0.38), DANGER if fire else AMBER, shaft_r=0.065, head_r=0.16)
+        return {
+            "mass": (mx, 0.10, 0.20),
+            "spring": (-0.88, 0.10, 0.14),
+            "comb": (1.10, 0.56, 0.16),
+            "arrow": (0.18, 0.92, 0.38),
+        }
 
-    def _add_inflator_cutaway(self, sc: Scene3D, burn: float) -> None:
-        """Open cutaway steel inflator canister with igniter spark, solid chemical pellets & cooling metal mesh."""
-        sc.add_cylinder((0.0, -1.25, 0.0), (0.0, 0.85, 0.0), 1.25, 1.25, STEEL_MID, segments=26, metallic=0.78, alpha=0.36)
-        # Central igniter squib
-        sc.add_cylinder((0.0, -1.15, 0.0), (0.0, -0.15, 0.0), 0.24, 0.24, GOLD, segments=16, metallic=0.85, emissive=0.75 * burn)
-        # Solid chemical propellant pellets glowing as they ignite
-        for i in range(10):
-            ang = i * (2.0 * math.pi / 10.0)
-            px = math.cos(ang) * 0.65
-            pz = math.sin(ang) * 0.45
-            py = -0.55 + (i % 3) * 0.24
-            col = AMBER if burn > 0.35 else (210, 214, 224)
-            sc.add_cylinder((px, py - 0.07, pz), (px, py + 0.07, pz), 0.14, 0.14, col, segments=10, metallic=0.25, emissive=0.65 * burn)
-        # Cooling steel filter screen collar at top
-        sc.add_cylinder((0.0, 0.35, 0.0), (0.0, 0.75, 0.0), 1.08, 1.08, STEEL_LIGHT, segments=22, metallic=0.88)
-        if burn > 0.2:
-            for ang in (-0.65, 0.0, 0.65):
-                sc.add_arrow_3d((math.sin(ang) * 0.3, 0.65, 0.2), (math.sin(ang) * 1.45, 1.65, 0.3), CYAN)
+    def _add_inflator_cutaway(self, sc: Scene3D, burn: float, gas_flow: float) -> dict[str, tuple[float, float, float]]:
+        """Detailed steel inflator canister cutaway: firing leads, glowing squib, packed solid pellets, multi-layer perforated cooling mesh & gas jets."""
+        # Machined steel baseplate + half-cutaway pressure vessel wall
+        sc.add_cylinder((0.0, -1.35, 0.0), (0.0, -1.12, 0.0), 1.24, 1.24, STEEL_DARK, segments=28, metallic=0.82)
+        sc.add_cylinder((0.0, -1.12, 0.0), (0.0, 0.72, 0.0), 1.18, 1.18, STEEL_MID, segments=28, metallic=0.78, alpha=0.34)
+        sc.add_cylinder((0.0, 0.70, 0.0), (0.0, 0.88, 0.0), 1.24, 1.18, STEEL_DARK, segments=28, metallic=0.84)
+        # Firing leads entering bottom + brass squib igniter
+        sc.add_cylinder((-0.18, -1.80, 0.10), (-0.12, -1.12, 0.10), 0.045, 0.045, COPPER, segments=8, metallic=0.75, emissive=0.5 * burn)
+        sc.add_cylinder((0.18, -1.80, 0.10), (0.12, -1.12, 0.10), 0.045, 0.045, CYAN, segments=8, metallic=0.75, emissive=0.5 * burn)
+        sc.add_cylinder((0.0, -1.12, 0.0), (0.0, -0.08, 0.0), 0.24, 0.22, GOLD, segments=18, metallic=0.88, emissive=0.85 * burn)
+        # Dense layered bed of solid chemical propellant pellets igniting outward from the squib
+        for row in range(3):
+            py = -0.92 + row * 0.30
+            for k in range(7):
+                ang = k * (2.0 * math.pi / 7.0) + row * 0.45
+                rad = 0.62 if (k % 2 == 0) else 0.48
+                px, pz = math.cos(ang) * rad, math.sin(ang) * rad * 0.72
+                lit = clamp(burn * 1.4 - row * 0.18)
+                col = AMBER if lit > 0.35 else (208, 214, 226)
+                sc.add_cylinder((px, py - 0.08, pz), (px, py + 0.08, pz), 0.135, 0.135, col, segments=12, metallic=0.20, emissive=0.72 * lit)
+        # Multi-layer perforated stainless cooling mesh filter (distinct ribbed filter rings, not a solid block!)
+        for ly in (0.14, 0.34, 0.54):
+            sc.add_cylinder((0.0, ly - 0.055, 0.0), (0.0, ly + 0.055, 0.0), 1.06, 1.06, STEEL_LIGHT, segments=26, metallic=0.90)
+            for mi in range(10):
+                ma = mi * (math.pi / 5.0) + ly * 2.0
+                sc.add_box((1.03 * math.cos(ma), ly, 1.03 * math.sin(ma)), (0.09, 0.09, 0.09), (18, 26, 40), metallic=0.1, texture=None)
+        # Expanding nitrogen jets streaming out top ports
+        if gas_flow > 0.12:
+            reach = 0.45 + 0.85 * ease_out_cubic(gas_flow)
+            for ang in (-0.58, 0.0, 0.58):
+                p0 = (math.sin(ang) * 0.32, 0.78, 0.20)
+                p1 = (math.sin(ang) * (0.45 + 1.10 * reach), 0.85 + 1.05 * reach, 0.25)
+                sc.add_arrow_3d(p0, p1, CYAN, shaft_r=0.06, head_r=0.15)
+        return {
+            "squib": (0.0, -0.58, 0.22),
+            "pellets": (-0.62, -0.62, 0.35),
+            "mesh": (1.02, 0.34, 0.20),
+            "gas": (0.0, 1.55, 0.25),
+        }
+
+    def _add_tear_seam_closeup(self, sc: Scene3D, open_u: float) -> dict[str, tuple[float, float, float]]:
+        """Animated 3/4 macro close-up of the steering wheel horn pad ripping open along pre-scored H-shaped tear seams."""
+        # Steering wheel outer rim (continuous 28-segment ring) + 3 spokes
+        R_rim = 1.68
+        segs = 28
+        for i in range(segs):
+            a0 = i * (2.0 * math.pi / segs)
+            a1 = (i + 1) * (2.0 * math.pi / segs)
+            sc.add_cylinder((R_rim * math.cos(a0), R_rim * math.sin(a0), -0.35), (R_rim * math.cos(a1), R_rim * math.sin(a1), -0.35), 0.14, 0.14, TRIM_DARK, segments=10, metallic=0.40)
+        for sa in (-0.25, math.pi + 0.25, -math.pi * 0.5):
+            sc.add_cylinder((0.72 * math.cos(sa), 0.72 * math.sin(sa), -0.35), (1.58 * math.cos(sa), 1.58 * math.sin(sa), -0.35), 0.12, 0.10, STEEL_MID, segments=10, metallic=0.72)
+        # Recessed hub housing behind horn flaps
+        sc.add_box((0.0, 0.0, -0.46), (1.62, 1.24, 0.32), STEEL_DARK, metallic=0.60, texture=None)
+
+        # Pre-scored horn cover split into UPPER and LOWER flaps that hinge violently open!
+        flap_ang = 1.18 * ease_out_cubic(clamp(open_u))
+        # Upper flap hinges around y = +0.62
+        uy = 0.62 - 0.26 * math.cos(flap_ang)
+        uz = -0.14 + 0.34 * math.sin(flap_ang)
+        sc.add_box((0.0, uy + 0.22 * math.sin(flap_ang), uz), (1.52, 0.56, 0.11), DASH_DARK, rot=(flap_ang, 0.0, 0.0), metallic=0.35, texture=None)
+        sc.add_box((0.0, uy + 0.22 * math.sin(flap_ang) - 0.24 * math.cos(flap_ang), uz + 0.24 * math.sin(flap_ang)), (1.50, 0.05, 0.12), AMBER, rot=(flap_ang, 0.0, 0.0), metallic=0.2, emissive=0.55, texture=None)
+        # Lower flap hinges around y = -0.62
+        ly = -0.62 + 0.26 * math.cos(flap_ang)
+        lz = -0.14 + 0.34 * math.sin(flap_ang)
+        sc.add_box((0.0, ly - 0.22 * math.sin(flap_ang), lz), (1.52, 0.56, 0.11), DASH_DARK, rot=(-flap_ang, 0.0, 0.0), metallic=0.35, texture=None)
+        sc.add_box((0.0, ly - 0.22 * math.sin(flap_ang) + 0.24 * math.cos(flap_ang), lz + 0.24 * math.sin(flap_ang)), (1.50, 0.05, 0.12), AMBER, rot=(-flap_ang, 0.0, 0.0), metallic=0.2, emissive=0.55, texture=None)
+        # Glowing pre-scored H-seam strip right before & during split
+        if open_u < 0.45:
+            sc.add_box((0.0, 0.0, -0.08), (1.42, 0.05, 0.04), AMBER, metallic=0.2, emissive=0.75, texture=None)
+
+        # Expanding nylon cushion bursting forward straight through the ripped seam!
+        if open_u > 0.08:
+            b_u = ease_out_cubic(clamp((open_u - 0.08) / 0.85))
+            r_bag = 0.22 + 0.68 * b_u
+            sc.add_sphere((0.0, 0.0, -0.12 + 0.88 * b_u), r_bag, NYLON_BAG, metallic=0.08, emissive=0.04)
+            sc.add_arrow_3d((0.0, 0.20, 0.42 + 0.42 * b_u), (0.0, 0.62, 1.28 + 0.36 * b_u), AMBER, shaft_r=0.06, head_r=0.16)
+        return {
+            "seam": (0.62, uy + 0.24, uz + 0.10),
+            "bag": (0.0, 0.0, 0.65),
+            "rim": (-1.42, 0.88, -0.35),
+        }
+
+    def _add_vented_cushion_closeup(self, sc: Scene3D, vent_u: float, t: float) -> dict[str, tuple[float, float, float]]:
+        """Dedicated animated cutaway of the airbag cushion compressing under BOLT's helmet while bleeding nitrogen through TWO dark rear vent holes."""
+        ev = ease_out_cubic(clamp(vent_u))
+        # Steering wheel hub on the right
+        sc.add_cylinder((1.42, -0.15, 0.0), (1.92, -0.35, 0.0), 0.14, 0.14, STEEL_LIGHT, segments=16, metallic=0.85)
+        sc.add_cylinder((1.22, -0.05, 0.0), (1.38, -0.12, 0.0), 0.88, 0.88, TRIM_DARK, segments=28, metallic=0.40)
+
+        # Yielding nylon cushion (softly compresses along X as BOLT's head contacts it!)
+        r_bag = 1.12 - 0.16 * ev
+        bag_cx = 0.22 + 0.14 * ev
+        sc.add_sphere((bag_cx, 0.02, 0.0), r_bag, NYLON_BAG, metallic=0.08, emissive=0.02)
+        # Woven perimeter seam ring
+        sc.add_cylinder((bag_cx - 0.04, 0.02, r_bag * 0.92), (bag_cx + 0.04, 0.02, r_bag * 0.94), r_bag * 0.34, r_bag * 0.34, NYLON_FOLD, segments=24, metallic=0.05)
+
+        # TWO EXPLICIT DARK REAR VENT PORTS with reinforced rings on the back face of the cushion!
+        v_top = (bag_cx + r_bag * 0.68, 0.56, 0.42)
+        v_bot = (bag_cx + r_bag * 0.68, -0.52, 0.42)
+        for vp in (v_top, v_bot):
+            sc.add_sphere(vp, 0.19, STEEL_DARK, metallic=0.30)
+            sc.add_sphere((vp[0] + 0.04, vp[1], vp[2] + 0.05), 0.135, (10, 14, 24), metallic=0.05)
+
+        # Animated segmented nitrogen gas plumes bleeding straight out of BOTH rear vent holes!
+        if vent_u > 0.08:
+            pulse = (t * 2.8) % 1.0
+            for vp, dy in ((v_top, 0.58), (v_bot, -0.58)):
+                p_end = (vp[0] + 0.82 * ev, vp[1] + dy * ev, vp[2] + 0.12)
+                sc.add_arrow_3d((vp[0] + 0.08, vp[1], vp[2]), p_end, CYAN, shaft_r=0.06, head_r=0.15)
+                for k in range(3):
+                    u_puff = (pulse + k / 3.0) % 1.0
+                    px = vp[0] + 0.12 + (p_end[0] - vp[0]) * u_puff
+                    py = vp[1] + (p_end[1] - vp[1]) * u_puff
+                    sc.add_sphere((px, py, vp[2] + 0.06), 0.095 * (1.0 - 0.35 * u_puff), CYAN, metallic=0.05, emissive=0.55)
+
+        # BOLT leaning softly into the yielding cushion from the left
+        add_crash_test_dummy(sc, pos=(-1.28 + 0.32 * ev, -1.25, 0.15), scale=0.88, yaw=1.22, pose="relief_wave" if ev > 0.65 else "pilot_sub", emotion="relief" if ev > 0.55 else "engineer", show_legs=False, t=t)
+
+        return {
+            "vent_top": v_top,
+            "gas_top": (v_top[0] + 0.68, v_top[1] + 0.48, v_top[2] + 0.10),
+            "cushion": (bag_cx - 0.15, r_bag * 0.88, 0.10),
+        }
 
     def render_cover_hero(self, img: Image.Image, draw: ImageDraw.ImageDraw, is_cover: bool = True) -> None:
         assert self.palette is not None and self.bg_alert_bgr is not None
-        target_y = 0.45 if is_cover else -0.45
-        cam = Camera3D(eye=(0.0, 0.45, 7.8), target=(0.0, target_y, 0.0), fov_deg=42.0)
+        # Dedicated 1:1 safe-crop framing: cockpit + BOLT + airbag + barrier strictly clear of headline (y<=636) and pill (y>=1424)
+        cam = Camera3D(eye=(-0.15, 0.42, 8.8 if is_cover else 8.0), target=(0.05, 0.20 if is_cover else -0.35, 0.0), fov_deg=42.0)
         sc = Scene3D(cam)
-        sc.add_floor_grid(y_level=-2.25, span=8.0, t=0.4)
-        self._add_cockpit_and_airbag(sc, inflate=0.92, venting=0.3, bolt_lean=0.45, with_wall=True)
+        sc.add_floor_grid(y_level=-2.15, span=8.0, t=0.4)
+        self._add_cockpit_and_airbag(sc, inflate=0.92, venting=0.0, bolt_lean=0.35, with_wall=True, t=0.4)
         img.paste(Image.fromarray(cv2.cvtColor(sc.render_to_bgr(self.bg_alert_bgr), cv2.COLOR_BGR2RGB)))
 
     def render_frame(
@@ -185,90 +394,256 @@ class CarAirbagExplosionScene(EpisodeScene):
         b_idx = self.beat_index.get(beat_id, 0)
         overall_progress = (b_idx + beat_progress) / max(1.0, float(len(self.beat_index)))
 
-        telemetry_cfg: dict[str, tuple[str, str, str, bool, int | None, str | None]] = {
-            "airbag_impact_hero": ("REAL SPEED", "TIME", "030 MS", False, None, None),
-            "bolt_crash_slowdown": ("1000X SLOW", "TIME", "001 MS", True, None, "60 MPH CRASH TEST"),
-            "mems_accelerometer_chip": ("1000X SLOW", "TIME", "003 MS", True, 1, "THE CRASH SENSOR"),
-            "gforce_threshold_check": ("1000X SLOW", "LOAD", "25 G+", True, 1, "POTHOLE VS CRASH"),
-            "inflator_pellet_ignition": ("500X SLOW", "TIME", "010 MS", True, 2, "SOLID PROPELLANT"),
-            "nitrogen_mesh_filter": ("500X SLOW", "GAS", "60 LITERS", True, 2, "NITROGEN BLAST"),
-            "wheel_seam_burst": ("250X SLOW", "TIME", "020 MS", True, 3, "200 MPH TEAR SEAM"),
-            "sealed_bag_rebound_risk": ("250X SLOW", "PRESS", "TOO HARD", True, None, "WHY NOT SEALED?"),
-            "airbag_vent_holes_cutaway": ("100X SLOW", "TIME", "030 MS", True, 4, "HIDDEN REAR VENTS"),
-            "force_reduction_bars": ("50X SLOW", "FORCE", "-80% PEAK", True, 4, "SOFT DECELERATION"),
-            "bolt_safe_cockpit_finish": ("REAL SPEED", "TIME", "100 MS", False, None, "FASTER THAN A BLINK"),
-            "verdict_cta_card": ("REAL SPEED", "TIME", "030 MS", False, None, None),
+        # Sprint 1 telemetry cfg: (speed_lbl, metric_lbl, metric_val, is_slow, hud_status, plaque_status, step_num, plaque_txt)
+        # Numeric readings always stay cyan ("info"); risk/safe semantics tint only the chapter plaque or non-numeric status!
+        telemetry_cfg: dict[str, tuple[str, str, str, bool, str, str, int, str | None]] = {
+            "airbag_impact_hero": ("1X REAL", "TIME", "030 MS", False, "info", "danger", 0, None),
+            "bolt_crash_slowdown": ("1000X", "TIME", "001 MS", True, "info", "info", 0, "WHAT'S INSIDE?"),
+            "mems_accelerometer_chip": ("1000X", "TIME", "003 MS", True, "info", "info", 1, "THE CRASH SENSOR"),
+            "gforce_threshold_check": ("1000X", "LOAD", "25 G+", True, "info", "info", 1, "POTHOLE VS CRASH"),
+            "inflator_pellet_ignition": ("500X", "TIME", "010 MS", True, "info", "info", 2, "SOLID PROPELLANT"),
+            "nitrogen_mesh_filter": ("500X", "GAS", "60 LITERS", True, "info", "info", 2, "NITROGEN BLAST"),
+            "wheel_seam_burst": ("250X", "TIME", "020 MS", True, "info", "info", 3, "200 MPH TEAR SEAM"),
+            "sealed_bag_rebound_risk": ("ALERT!", "RISK", "NECK SNAP", False, "danger", "danger", 3, "WHY NOT SEALED?"),
+            "airbag_vent_holes_cutaway": ("100X", "TIME", "030 MS", True, "info", "safe", 4, "HIDDEN REAR VENTS"),
+            "force_reduction_bars": ("50X", "FORCE", "-80% PEAK", True, "info", "safe", 4, "SOFT DECELERATION"),
+            "bolt_safe_cockpit_finish": ("1X REAL", "TIME", "100 MS", False, "info", "safe", 4, "FASTER THAN A BLINK"),
+            "verdict_cta_card": ("1X REAL", "TIME", "030 MS", False, "safe", "safe", 4, None),
         }
-        spd_lbl, m_lbl, m_val, is_slow, step_num, plaque_txt = telemetry_cfg.get(
-            scene_key, ("REAL SPEED", "TIME", "030 MS", False, None, None)
+        spd_lbl, m_lbl, m_val, is_slow, hud_status, plaque_status, step_num, plaque_txt = telemetry_cfg.get(
+            scene_key, ("1X REAL", "TIME", "030 MS", False, "info", "info", 0, None)
         )
 
         bg = self.bg_studio_bgr
-        if scene_key in ("airbag_impact_hero", "inflator_pellet_ignition", "wheel_seam_burst", "sealed_bag_rebound_risk"):
+        if scene_key in ("airbag_impact_hero", "sealed_bag_rebound_risk"):
             bg = self.bg_alert_bgr
         elif scene_key in ("airbag_vent_holes_cutaway", "force_reduction_bars", "bolt_safe_cockpit_finish", "verdict_cta_card"):
             bg = self.bg_safe_bgr
 
-        cam = Camera3D(eye=(0.2 * math.sin(t * 0.6), 0.45, 7.6), target=(0.0, -0.45, 0.0), fov_deg=42.0)
+        cam = Camera3D(eye=(-0.15 + 0.16 * math.sin(t * 0.6), 0.42, 8.4), target=(0.05, -0.35, 0.0), fov_deg=42.0)
         sc = Scene3D(cam)
-        sc.add_floor_grid(y_level=-2.25, span=8.0, t=t)
+        sc.add_floor_grid(y_level=-2.15, span=8.0, t=t)
+
+        anchors: dict[str, tuple[float, float, float]] = {}
+        exploded_tags: list[tuple[str, tuple[float, float, float]]] = []
+        pothole_fire = False
 
         if scene_key == "airbag_impact_hero":
-            self._add_cockpit_and_airbag(sc, inflate=0.2 + 0.8 * ease_out_cubic(beat_progress), venting=0.15, bolt_lean=0.4, with_wall=True)
+            anchors = self._add_cockpit_and_airbag(sc, inflate=0.25 + 0.75 * ease_out_cubic(beat_progress), venting=0.0, bolt_lean=0.35, with_wall=True, t=t)
+
         elif scene_key == "bolt_crash_slowdown":
-            self._add_cockpit_and_airbag(sc, inflate=0.0, bolt_lean=0.25 * beat_progress, with_wall=True)
+            # Vertical exploded view of steering-wheel airbag assembly (plaque = "WHAT'S INSIDE?", never "EXPLODED VIEW")
+            cam = Camera3D(eye=(0.0, 0.18, 7.7), target=(0.0, -0.30, 0.0), fov_deg=41.0)
+            sc = Scene3D(cam)
+            sc.add_floor_grid(y_level=-2.55, span=8.0, t=t)
+            ex_u = ease_out_cubic(clamp(beat_progress / 0.45))
+            exploded_tags = self._add_exploded_airbag_module(sc, ex_u, t)
+            add_crash_test_dummy(sc, pos=(-1.72, -1.98, 0.85), scale=0.60, yaw=0.45, pose="explain", emotion="engineer", t=t)
+
         elif scene_key in ("mems_accelerometer_chip", "gforce_threshold_check"):
-            cam = Camera3D(eye=(0.3 * math.sin(t), 0.35, 5.4), target=(0.0, -0.1, 0.0), fov_deg=42.0)
-            sc = Scene3D(cam)
-            sc.add_floor_grid(y_level=-2.4, span=8.0, t=t)
-            shift = ease_out_cubic(beat_progress) if scene_key == "mems_accelerometer_chip" else (0.25 if beat_progress < 0.45 else 0.95)
-            self._add_mems_chip_macro(sc, shift=shift)
-        elif scene_key in ("inflator_pellet_ignition", "nitrogen_mesh_filter"):
-            cam = Camera3D(eye=(0.35 * math.sin(t), 0.55, 5.6), target=(0.0, 0.0, 0.0), fov_deg=42.0)
-            sc = Scene3D(cam)
-            sc.add_floor_grid(y_level=-2.4, span=8.0, t=t)
-            self._add_inflator_cutaway(sc, burn=ease_out_cubic(beat_progress) if scene_key == "inflator_pellet_ignition" else 1.0)
-        elif scene_key == "wheel_seam_burst":
-            self._add_cockpit_and_airbag(sc, inflate=ease_out_cubic(beat_progress), bolt_lean=0.35, with_wall=True)
-        elif scene_key == "sealed_bag_rebound_risk":
-            self._add_cockpit_and_airbag(sc, inflate=1.0, bolt_lean=0.65 - 0.35 * abs(math.sin(beat_progress * 4.0)), rigid_danger=True)
-        elif scene_key in ("airbag_vent_holes_cutaway", "force_reduction_bars"):
-            self._add_cockpit_and_airbag(sc, inflate=1.0, venting=ease_out_cubic(beat_progress), bolt_lean=0.55 * ease_out_cubic(beat_progress))
-        elif scene_key == "bolt_safe_cockpit_finish":
-            self._add_cockpit_and_airbag(sc, inflate=0.85, venting=0.95, bolt_lean=0.1)
-        elif scene_key == "verdict_cta_card":
-            cam = Camera3D(eye=(0.0, 0.4, 7.6), target=(0.0, -0.5, 0.0), fov_deg=42.0)
+            is_thresh = scene_key == "gforce_threshold_check"
+            cam = Camera3D(eye=(0.18 * math.sin(t * 0.8), 0.25, 6.2 if is_thresh else 5.6), target=(0.0, -0.52 if is_thresh else -0.05, 0.0), fov_deg=41.0)
             sc = Scene3D(cam)
             sc.add_floor_grid(y_level=-2.45, span=8.0, t=t)
-            add_crash_test_dummy(sc, pos=(-1.45, -1.35, 0.5), scale=0.95, yaw=0.38, pose="relief_wave", emotion="relief", t=t)
+            if not is_thresh:
+                shift = ease_out_cubic(beat_progress)
+                pothole_fire = shift > 0.65
+            else:
+                # First half = small pothole bounce (ignored); second half = violent crash slam (25G+ FIRE!)
+                if beat_progress < 0.46:
+                    shift = 0.20 * abs(math.sin(beat_progress * 10.0))
+                    pothole_fire = False
+                else:
+                    shift = ease_out_cubic(clamp((beat_progress - 0.46) / 0.35))
+                    pothole_fire = shift > 0.60
+            anchors = self._add_mems_chip_macro(sc, shift=shift, fire=pothole_fire)
+
+        elif scene_key in ("inflator_pellet_ignition", "nitrogen_mesh_filter"):
+            cam = Camera3D(eye=(0.25 * math.sin(t * 0.7), 0.45, 6.1), target=(0.0, 0.05, 0.0), fov_deg=41.0)
+            sc = Scene3D(cam)
+            sc.add_floor_grid(y_level=-2.40, span=8.0, t=t)
+            burn = ease_out_cubic(beat_progress) if scene_key == "inflator_pellet_ignition" else 1.0
+            gas_flow = 0.0 if scene_key == "inflator_pellet_ignition" else ease_out_cubic(beat_progress)
+            anchors = self._add_inflator_cutaway(sc, burn=burn, gas_flow=gas_flow)
+
+        elif scene_key == "wheel_seam_burst":
+            cam = Camera3D(eye=(0.55, 0.35, 6.2), target=(0.0, -0.10, 0.0), fov_deg=41.0)
+            sc = Scene3D(cam)
+            sc.add_floor_grid(y_level=-2.45, span=8.0, t=t)
+            anchors = self._add_tear_seam_closeup(sc, open_u=beat_progress)
+
+        elif scene_key == "sealed_bag_rebound_risk":
+            anchors = self._add_cockpit_and_airbag(sc, inflate=1.0, bolt_lean=0.45 - 0.45 * abs(math.sin(beat_progress * 5.0)), rigid_danger=True, t=t)
+
+        elif scene_key == "airbag_vent_holes_cutaway":
+            cam = Camera3D(eye=(0.25, 0.25, 6.1), target=(0.0, -0.18, 0.0), fov_deg=41.0)
+            sc = Scene3D(cam)
+            sc.add_floor_grid(y_level=-2.35, span=8.0, t=t)
+            anchors = self._add_vented_cushion_closeup(sc, vent_u=beat_progress, t=t)
+
+        elif scene_key == "force_reduction_bars":
+            # Frame cockpit strictly in the upper half so delayed comparison bars sit cleanly below (ZERO overlap!)
+            cam = Camera3D(eye=(-0.15, 0.42, 8.8), target=(0.05, -1.10, 0.0), fov_deg=42.0)
+            sc = Scene3D(cam)
+            sc.add_floor_grid(y_level=-2.15, span=8.0, t=t)
+            anchors = self._add_cockpit_and_airbag(sc, inflate=1.0, venting=ease_out_cubic(beat_progress), bolt_lean=0.38, t=t)
+
+        elif scene_key == "bolt_safe_cockpit_finish":
+            anchors = self._add_cockpit_and_airbag(sc, inflate=0.90, venting=0.85, deflate=0.72 * ease_out_cubic(beat_progress), bolt_lean=0.05, t=t)
+
+        elif scene_key == "verdict_cta_card":
+            cam = Camera3D(eye=(0.0, 0.35, 7.8), target=(0.0, -0.50, 0.0), fov_deg=42.0)
+            sc = Scene3D(cam)
+            sc.add_floor_grid(y_level=-2.45, span=8.0, t=t)
+            add_crash_test_dummy(sc, pos=(-1.62, -1.40, 0.5), scale=0.88, yaw=0.42, pose="relief_wave", emotion="relief", t=t)
 
         bgr = sc.render_to_bgr(bg)
         img.paste(Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)))
 
-        if scene_key in ("inflator_pellet_ignition", "wheel_seam_burst"):
-            draw_sparks(draw, 540, 960, t, 18, 200, 180, p, seed=12)
-        if b_idx >= 1:
-            draw_telemetry_speed_bar(draw, spd_lbl, overall_progress, m_lbl, m_val, p, self.font_bold, self.font_black, is_slowmo=is_slow)
-        if plaque_txt:
-            draw_chapter_plaque(draw, plaque_txt, p, self.font_black, step_num=step_num)
+        # Targeted sparks on ignition / tear-seam burst
+        if scene_key == "inflator_pellet_ignition" and beat_progress >= 0.15:
+            su, sv, _, _ = cam.project_point((0.0, -0.45, 0.25))
+            draw_sparks(draw, int(su), int(sv), t, 14, 140, 120, p, seed=12)
+        elif scene_key == "wheel_seam_burst" and 0.12 <= beat_progress <= 0.72:
+            draw_sparks(draw, 540, 920, t, 14, 170, 140, p, seed=122)
 
-        if scene_key == "force_reduction_bars":
+        # --- Anchored 2D labels (fixed non-overlapping Y lanes, strictly x <= 852) ---
+        if scene_key == "bolt_crash_slowdown" and beat_progress >= 0.36:
+            for ti, (tname, pt3) in enumerate(exploded_tags):
+                if beat_progress < 0.36 + 0.07 * ti:
+                    continue
+                tu, tv, _, _ = cam.project_point(pt3)
+                draw_anchored_label(draw, tname, 675, int(tv), CYAN, self.font_black, size=32, anchor_pt=(int(tu), int(tv)))
+
+        elif scene_key == "mems_accelerometer_chip":
+            if beat_progress >= 0.12:
+                au, av, _, _ = cam.project_point(anchors["arrow"])
+                draw_anchored_label(draw, "DECELERATION", 460, 560, AMBER if not pothole_fire else DANGER, self.font_black, size=34, anchor_pt=(int(au), int(av)))
+            if beat_progress >= 0.25:
+                mu, mv, _, _ = cam.project_point(anchors["mass"])
+                draw_anchored_label(draw, "PROOF MASS", 240, 1180, GOLD, self.font_black, size=32, anchor_pt=(int(mu), int(mv)))
+                cu, cv_, _, _ = cam.project_point(anchors["comb"])
+                draw_anchored_label(draw, "CAPACITOR COMBS", 675, 1180, CYAN, self.font_black, size=30, anchor_pt=(int(cu), int(cv_)))
+
+        elif scene_key == "gforce_threshold_check":
+            if pothole_fire:
+                au, av, _, _ = cam.project_point(anchors["arrow"])
+                draw_anchored_label(draw, "25G+ IMPACT", 460, 485, DANGER, self.font_black, size=32, anchor_pt=(int(au), int(av)))
+            # Clean lower keep-out G-force curve card: POTHOLE (4G IGNORED) vs CRASH (25G+ FIRE!)
+            x0, y0, x1, y1 = 64, 1055, 852, 1300
+            draw.rounded_rectangle([x0 + 4, y0 + 5, x1 + 4, y1 + 5], radius=16, fill=(4, 7, 14))
+            draw.rounded_rectangle([x0, y0, x1, y1], radius=16, fill=(14, 20, 34), outline=DANGER if pothole_fire else CYAN, width=3)
+            # Dashed 25G firing threshold line
+            thresh_y = y0 + 88
+            for dx in range(x0 + 24, x1 - 24, 24):
+                draw.line([(dx, thresh_y), (min(x1 - 24, dx + 12), thresh_y)], fill=DANGER, width=3)
+            f_sm = load_font(self.font_black, 25)
+            draw.text((x0 + 24, y0 + 18), "25G FIRING THRESHOLD", font=f_sm, fill=DANGER)
+            # Left bump: Pothole (short 4G spike below threshold)
+            base_y = y1 - 46
+            pot_pts = [(x0 + 36, base_y), (x0 + 125, base_y), (x0 + 170, base_y - 54), (x0 + 215, base_y), (x0 + 335, base_y)]
+            draw.line(pot_pts, fill=AMBER, width=6)
+            draw.text((x0 + 26, y1 - 36), "POTHOLE 4G: IGNORED", font=f_sm, fill=AMBER)
+            # Right curve: Crash (sustained 25G+ curve crossing threshold!)
+            cr_u = clamp((beat_progress - 0.42) / 0.38)
+            if cr_u > 0.02:
+                peak_h = int(152 * ease_out_cubic(cr_u))
+                cr_pts = [(x0 + 430, base_y), (x0 + 510, base_y - int(peak_h * 0.72)), (x0 + 600, base_y - peak_h), (x0 + 695, base_y - int(peak_h * 0.85)), (x0 + 755, base_y)]
+                draw.line(cr_pts, fill=DANGER, width=6)
+                draw.text((x0 + 468, y1 - 36), "CRASH 25G+: FIRE!", font=f_sm, fill=DANGER)
+
+        elif scene_key == "inflator_pellet_ignition":
+            su, sv, _, _ = cam.project_point(anchors["squib"])
+            pu, pv, _, _ = cam.project_point(anchors["pellets"])
+            draw_anchored_label(draw, "ELECTRIC IGNITER", 665, 1185, GOLD, self.font_black, size=32, anchor_pt=(int(su), int(sv)))
+            draw_anchored_label(draw, "SOLID PELLETS", 225, 1185, AMBER, self.font_black, size=32, anchor_pt=(int(pu), int(pv)))
+            draw_anchored_label(draw, "NO COMPRESSED AIR TANK", 455, 515, CYAN, self.font_black, size=32)
+
+        elif scene_key == "nitrogen_mesh_filter":
+            mu, mv, _, _ = cam.project_point(anchors["mesh"])
+            gu, gv, _, _ = cam.project_point(anchors["gas"])
+            draw_anchored_label(draw, "60L NITROGEN GAS", 455, 495, CYAN, self.font_black, size=34, anchor_pt=(int(gu), int(gv)))
+            draw_anchored_label(draw, "COOLING METAL MESH", 645, 860, STEEL_LIGHT, self.font_black, size=30, anchor_pt=(int(mu), int(mv)))
+
+        elif scene_key == "wheel_seam_burst":
+            su, sv, _, _ = cam.project_point(anchors["seam"])
+            draw_anchored_label(draw, "PRE-SCORED TEAR SEAM", 455, 515, AMBER, self.font_black, size=34, anchor_pt=(int(su), int(sv)))
+            if beat_progress >= 0.30:
+                draw_anchored_label(draw, "200 MPH DEPLOYMENT", 455, 1215, CYAN, self.font_black, size=34)
+
+        elif scene_key == "sealed_bag_rebound_risk":
+            if "rebound" in anchors:
+                ru, rv, _, _ = cam.project_point(anchors["rebound"])
+                draw_anchored_label(draw, "NECK REBOUND", int(ru), int(rv) - 55, DANGER, self.font_black, size=34, anchor_pt=(int(ru), int(rv)))
+            if "bag" in anchors:
+                bu, bv, _, _ = cam.project_point(anchors["bag"])
+                draw_anchored_label(draw, "SEALED = ROCK HARD", 615, 545, DANGER, self.font_black, size=32, anchor_pt=(int(bu), int(bv)))
+
+        elif scene_key == "airbag_vent_holes_cutaway":
+            vu, vv, _, _ = cam.project_point(anchors["vent_top"])
+            gu, gv, _, _ = cam.project_point(anchors["gas_top"])
+            draw_anchored_label(draw, "REAR VENT HOLES", 240, 520, EMERALD, self.font_black, size=32, anchor_pt=(int(vu), int(vv)))
+            draw_anchored_label(draw, "NITROGEN BLEED", 680, 520, CYAN, self.font_black, size=32, anchor_pt=(int(gu), int(gv)))
+            draw_anchored_label(draw, "SOFT CUSHION ON CONTACT", 585, 1235, EMERALD, self.font_black, size=30)
+
+        elif scene_key == "bolt_safe_cockpit_finish" and beat_progress >= 0.25:
+            draw_anchored_label(draw, "100 MS: DEFLATED & CLEAR", 455, 520, EMERALD, self.font_black, size=34)
+
+        # --- Sprint 1 Telemetry HUD (NEVER on end-card!) ---
+        if b_idx >= 1 and scene_key != "verdict_cta_card":
+            draw_telemetry_speed_bar(
+                draw,
+                spd_lbl,
+                overall_progress,
+                m_lbl,
+                m_val,
+                p,
+                self.font_bold,
+                self.font_black,
+                is_slowmo=is_slow,
+                status=hud_status,
+                current_step=step_num,
+                total_steps=4,
+            )
+        if plaque_txt:
+            draw_chapter_plaque(
+                draw,
+                plaque_txt,
+                p,
+                self.font_black,
+                step_num=step_num if step_num > 0 else None,
+                accent=SEMANTIC_TOKENS[plaque_status],
+            )
+
+        # Delayed Q->A comparison bars strictly in lower keep-out zone
+        if scene_key == "force_reduction_bars" and beat_progress >= 0.20:
+            reveal_p = clamp((beat_progress - 0.20) / 0.45)
             draw_comparison_bars(
                 draw,
-                x0=96,
-                y0=1025,
-                width=745,
-                height=245,
+                x0=72,
+                y0=1090,
+                width=776,
+                height=225,
                 items=[
-                    ("HARD STEEL IMPACT", "100% PEAK G", 1.0, p.danger),
-                    ("VENTED AIRBAG", "20% PEAK G", 0.20, p.emerald),
+                    ("HARD STEEL IMPACT", "100% PEAK G", 1.0, SEMANTIC_TOKENS["danger"]),
+                    ("VENTED AIRBAG", "20% PEAK G (-80%)", 0.20, SEMANTIC_TOKENS["info"]),
                 ],
-                progress=ease_out_cubic(beat_progress),
+                progress=reveal_p,
                 palette=p,
                 font_path=self.font_black,
             )
-        elif scene_key == "gforce_threshold_check":
-            draw_pressure_gauge(draw, 735, 1080, 96, 0.86, "G-SENSOR", "25G FIRE", p, self.font_black)
+
+        # Clean Sprint 1 end-card: zero HUD, zero fake buttons, clear of BOLT!
         elif scene_key == "verdict_cta_card":
-            draw_diegetic_follow_sign(draw, t, p, self.font_black, self.font_bold, x0=415, y0=605, width=435, height=410)
-            draw_cta_buttons(draw, t, p, self.font_black, by=1135)
+            draw_diegetic_follow_sign(draw, t, p, self.font_black, self.font_bold, x0=380, y0=415, width=470, height=465)
+            draw_comment_prompt_card(
+                draw,
+                question="TIMED CHEMICAL BLAST?",
+                palette=p,
+                font_black=self.font_black,
+                font_bold=self.font_bold,
+                y0=945,
+                prompt="ANSWER IN THE COMMENTS",
+                x0=365,
+                x1=852,
+            )

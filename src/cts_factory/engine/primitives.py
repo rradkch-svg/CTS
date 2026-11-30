@@ -827,9 +827,12 @@ def draw_comment_prompt_card(
     font_bold: str,
     y0: int = 1015,
     prompt: str = 'COMMENT "YES" OR "NO" BELOW',
+    x0: int = 64,
+    x1: int = 852,
 ) -> None:
     """Honest non-clickable comment prompt end-card strictly inside x=64..852 (Sprint 1: E6 — zero fake tap buttons!)."""
-    x0, x1 = 64, 852
+    x0 = max(56, x0)
+    x1 = min(852, x1)
     h_card = 176
     y1 = y0 + h_card
     draw.rounded_rectangle([x0 + 5, y0 + 6, x1 + 5, y1 + 6], radius=18, fill=(4, 7, 14))
@@ -856,3 +859,43 @@ def draw_comment_prompt_card(
         fp = load_font(font_bold, fp.size - 2)
         pb = draw.textbbox((0, 0), p_txt, font=fp)
     draw.text((cx - (pb[2] - pb[0]) // 2 - pb[0], y0 + 114 - pb[1]), p_txt, font=fp, fill=SEMANTIC_TOKENS["info"])
+
+
+def draw_anchored_label(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    cx: int,
+    cy: int,
+    color: tuple[int, int, int],
+    font_path: str,
+    size: int = 34,
+    anchor_pt: tuple[int, int] | None = None,
+    min_x: int = 48,
+    max_x: int = 852,
+) -> tuple[int, int, int, int]:
+    """High-contrast 2D callout plate strictly clamped inside safe zone x=48..852, with optional leader line to 3D point."""
+    f = load_font(font_path, size)
+    txt = text.strip().upper()
+    bb = draw.textbbox((0, 0), txt, font=f)
+    tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    pad_x, pad_y = 14, 9
+    w_box = tw + 2 * pad_x
+    h_box = th + 2 * pad_y
+    x0 = int(max(min_x, min(cx - w_box // 2, max_x - w_box)))
+    y0 = int(max(240, min(cy - h_box // 2, 1340 - h_box)))
+    x1, y1 = x0 + w_box, y0 + h_box
+    bcx, bcy = (x0 + x1) // 2, (y0 + y1) // 2
+
+    if anchor_pt is not None:
+        ax, ay = int(anchor_pt[0]), int(anchor_pt[1])
+        # Connect leader line from nearest box edge to 3D anchor dot
+        ex = x0 if ax < x0 else (x1 if ax > x1 else bcx)
+        ey = y0 if ay < y0 else (y1 if ay > y1 else bcy)
+        draw.line([(ax, ay), (ex, ey)], fill=color, width=3)
+        draw.ellipse([ax - 7, ay - 7, ax + 7, ay + 7], fill=color, outline=(10, 14, 24), width=2)
+
+    draw.rounded_rectangle([x0 + 3, y0 + 4, x1 + 3, y1 + 4], radius=10, fill=(4, 7, 14))
+    draw.rounded_rectangle([x0, y0, x1, y1], radius=10, fill=(14, 20, 34), outline=color, width=3)
+    draw.text((x0 + pad_x - bb[0], y0 + pad_y - bb[1]), txt, font=f, fill=color)
+    return (x0, y0, x1, y1)
+
