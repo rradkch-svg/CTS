@@ -5,7 +5,7 @@ Pipeline automatizado de ponta a ponta para produzir, auditar visualmente, empac
 - **Formato otimizado para monetização (`en-US`):** `1080×1920` (9:16), `30 fps`, **`66–79 s`** (>61 s elegível ao *TikTok Creator Rewards*), áudio masterizado em `-14.5 LUFS` (`True Peak <= -1.0 dBTP`, `0` lacunas de silêncio), legendas palavra por palavra sincronizadas via `faster-whisper`, capas `cover.png` + `cover.jpg` validadas para recorte `1:1` e grade `3:4`.
 - **Engine 3D polida e rápida (`~4–5.4 fps`, ~7 min/episódio):** pós-processamento uint8 SIMD (`_polish_frame` com sombra/AO suave, curva S, unsharp e grão estático), piscina de luz 1/8-res no piso, vistas explodidas verticais e close-ups animados em corte lateral de cada mecanismo interno.
 - **Padrão de qualidade travado por código (`shorts-factory` v2.0.0 + `53` testes):** todo episódio passa pelo gate obrigatório de [`QUALITY_STANDARDS.md`](QUALITY_STANDARDS.md), [`.agents/skills/shorts-factory/SKILL.md`](.agents/skills/shorts-factory/SKILL.md) e pela suíte `pytest` (`53 passed`, cobrindo safe zones, HUD ciano, end-card honesta sem botões falsos, rótulos ancorados em setas 3D, trilha `0.0` vazia, capas e conectores).
-- **Publicação 100% na nuvem e gratuita:** GitHub Actions (`.github/workflows/auto-publish.yml`) em cadência de warm-up (**1 vídeo/dia às 14:17 BRT**, com 2º slot às 19:17 BRT pronto para ativar), zero dependências externas (`Python 3.12 stdlib`), fila idempotente ([`publish_queue.json`](publish_queue.json)) e conectores plugáveis (**Buffer Free GraphQL API**, **Make.com Webhook**, **YouTube/Instagram Direct API**, **Upload-Post**, **Postiz** e **Ayrshare**).
+- **Publicação 100% na nuvem e gratuita:** GitHub Actions (`.github/workflows/auto-publish.yml`) publica **2× por dia** em horários espaçados (**14:17 BRT** e **19:17 BRT** — respeitando o teto diário de 2 posts/dia do Buffer no YouTube), com zero dependências externas (`Python 3.12 stdlib`), fila idempotente ([`publish_queue.json`](publish_queue.json)) e conectores plugáveis (**Buffer Free GraphQL API**, **Make.com Webhook**, **YouTube/Instagram Direct API**, **Upload-Post**, **Postiz** e **Ayrshare**).
 
 ---
 
@@ -46,7 +46,7 @@ Pipeline automatizado de ponta a ponta para produzir, auditar visualmente, empac
 │   ├── shorts-factory/SKILL.md    # Playbook v2.0.0 (Regras Duras + Diretrizes + Changelog)
 │   └── reel-watch/                # Auditoria independente por vídeo/frames (Gemini + fallback local)
 ├── .github/workflows/
-│   └── auto-publish.yml           # Cron na nuvem (warm-up 14:17 BRT) + disparo manual
+│   └── auto-publish.yml           # Cron na nuvem (2×/dia: 14:17 e 19:17 BRT) + disparo manual
 ├── src/cts_factory/
 │   ├── cli.py                     # CLI principal (build-all, render, package, qa, publish)
 │   ├── engine/                    # Renderizador 3D/2.5D polido, câmera, BOLT, HUD & primitives
@@ -78,7 +78,7 @@ Pipeline automatizado de ponta a ponta para produzir, auditar visualmente, empac
 
 ## Publicação Automática na Nuvem (`YouTube Shorts` + `TikTok` + `Instagram Reels`)
 
-O workflow [`.github/workflows/auto-publish.yml`](.github/workflows/auto-publish.yml) roda automaticamente em cadência de warm-up (**1×/dia às 14:17 BRT / `17 17 * * *` UTC**, com um 2º slot às 19:17 BRT pronto para descomentar após o aquecimento das contas), sem instalar nenhum pacote `pip`:
+O workflow [`.github/workflows/auto-publish.yml`](.github/workflows/auto-publish.yml) roda automaticamente **2× por dia** em horários espaçados (**14:17 BRT** / `17 17 * * *` UTC e **19:17 BRT** / `17 22 * * *` UTC — exatamente no teto diário de 2 posts/dia do Buffer para YouTube), sem instalar nenhum pacote `pip`:
 
 1. **Recomendado (100% grátis nos 3 canais):** `PUBLISH_PROVIDER = buffer` + `PUBLISH_API_KEY` (Buffer Free inclui 3 canais — YouTube Shorts, TikTok e Instagram Reels — via API GraphQL oficial).
 2. **Alternativas suportadas:** `webhook` (Make.com/n8n), `direct` (YouTube Data API v3 + Instagram Graph API), `upload_post`, `postiz` e `ayrshare`.
