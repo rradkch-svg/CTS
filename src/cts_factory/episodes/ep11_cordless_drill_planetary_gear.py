@@ -1,4 +1,4 @@
-"""Episode 11: How a Drill Spins FASTER Than a Race Car — True 3D Brushless Motor, Exploded Planetary Gearbox, Spring-Ball Torque Clutch & 3-Jaw Chuck."""
+"""Episode 11 (v2): Why a 15,360 RPM Drill Doesn't Snap Your Wrist — True 3D Motor (15,360 RPM), 16:1 Planetary Gearbox (960 Bit RPM), NO-Clutch Kickback vs. Spring-Ball Failsafe Slip."""
 
 from __future__ import annotations
 
@@ -21,27 +21,27 @@ from cts_factory.engine.primitives import (
     draw_telemetry_speed_bar,
 )
 from cts_factory.engine.projection import clamp, ease_out_cubic
-from cts_factory.engine.renderer3d import Camera3D, Scene3D, rot_matrix
+from cts_factory.engine.renderer3d import Camera3D, Scene3D
 from cts_factory.episodes.base import EpisodeScene, register_scene
 
-DRILL_YELLOW = (252, 198, 28)
-DRILL_GRIP = (34, 44, 62)
-STEEL_LIGHT = (202, 218, 236)
-STEEL_MID = (122, 142, 170)
-STEEL_DARK = (46, 60, 84)
-BRASS = (228, 176, 66)
-COPPER = (224, 118, 56)
-MAG_N = (248, 58, 78)
-MAG_S = (38, 156, 245)
-AMBER = (255, 148, 28)
+DRILL_YELLOW = (242, 184, 34)
+DRILL_GRIP = (32, 42, 58)
+STEEL_LIGHT = (196, 212, 232)
+STEEL_MID = (120, 138, 166)
+STEEL_DARK = (46, 58, 76)
+COPPER = (224, 120, 56)
+BRASS = (228, 174, 62)
+MAG_N = (232, 54, 72)
+MAG_S = (38, 148, 240)
 CYAN = (0, 212, 255)
 EMERALD = (46, 229, 139)
 DANGER = (255, 46, 76)
+AMBER = (255, 176, 32)
 
 
 @register_scene("ep11_cordless_drill_planetary_gear")
 class CordlessDrillPlanetaryGearScene(EpisodeScene):
-    """Articulated 12-beat True 3D Cordless Drill with 15,360 RPM Speed-Ramp Telemetry, Planetary Gearbox & Clutch."""
+    """Articulated 10-beat True 3D Cordless Drill: 15,360 Motor RPM -> 960 Bit RPM (16x Torque), NO-Clutch Wrist Kickback vs. Clutch Failsafe."""
 
     slug = "ep11_cordless_drill_planetary_gear"
     episode_id = "ep11"
@@ -93,115 +93,104 @@ class CordlessDrillPlanetaryGearScene(EpisodeScene):
         explode: float = 0.0,
         cutaway: bool = False,
         clutch_slip: float = 0.0,
-        show_power_flow: bool = False,
+        kick_tilt_z: float = 0.0,
         scale: float = 1.0,
         show_clutch_springs: bool = True,
     ) -> None:
-        """Full 3D 18V cordless drill with brushless coils, planetary gears, clutch springs/balls & 3-jaw chuck."""
+        """Full 3D 18V cordless drill with kickback tilt support, brushless coils, planetary stage, clutch springs/balls & 3-jaw chuck."""
         cx, cy, cz = center
         s = scale
+        ck, sk = math.cos(kick_tilt_z), math.sin(kick_tilt_z)
+
+        def _p(dx: float, dy: float, dz: float = 0.0) -> tuple[float, float, float]:
+            # Rotate local coordinates around chuck axis pivot when drill kicks backwards!
+            px = dx * ck - dy * sk
+            py = dx * sk + dy * ck
+            return (cx + px * s, cy + py * s, cz + dz * s)
 
         # 1. Battery pack (18V base) & pistol grip handle
-        batt_y = cy - 1.55 * s
-        sc.add_box((cx - 0.55 * s, batt_y, cz), (1.35 * s, 0.52 * s, 0.78 * s), DRILL_GRIP, metallic=0.35, texture=None)
-        sc.add_box((cx - 0.55 * s, batt_y - 0.04 * s, cz + 0.40 * s), (1.02 * s, 0.30 * s, 0.04 * s), DRILL_YELLOW, metallic=0.25, texture=None)
+        sc.add_box(_p(-0.55, -1.55, 0.0), (1.35 * s, 0.52 * s, 0.78 * s), DRILL_GRIP, rot=(0.0, 0.0, kick_tilt_z), metallic=0.35, texture=None)
+        sc.add_box(_p(-0.55, -1.59, 0.40), (1.02 * s, 0.30 * s, 0.04 * s), DRILL_YELLOW, rot=(0.0, 0.0, kick_tilt_z), metallic=0.25, texture=None)
         # Handle + red trigger
-        sc.add_box((cx - 0.55 * s, cy - 0.80 * s, cz), (0.48 * s, 1.15 * s, 0.52 * s), DRILL_YELLOW, rot=(0.0, 0.0, 0.14), metallic=0.28, texture=None)
-        sc.add_box((cx - 0.62 * s, cy - 0.80 * s, cz), (0.28 * s, 0.96 * s, 0.55 * s), DRILL_GRIP, rot=(0.0, 0.0, 0.14), metallic=0.22, texture=None)
-        sc.add_box((cx - 0.24 * s, cy - 0.46 * s, cz), (0.20 * s, 0.28 * s, 0.24 * s), DANGER, metallic=0.25, emissive=0.25 if show_power_flow else 0.0, texture=None)
-
-        if show_power_flow:
-            # Glowing lithium power conduit from 18V pack -> trigger chip -> motor coils
-            sc.add_box((cx - 0.46 * s, cy - 0.62 * s, cz + 0.14 * s), (0.24 * s, 0.24 * s, 0.10 * s), EMERALD, emissive=0.65, texture=None)
-            sc.add_arrow_3d((cx - 0.52 * s, batt_y + 0.30 * s, cz + 0.26 * s), (cx - 0.44 * s, cy - 0.60 * s, cz + 0.26 * s), CYAN, shaft_r=0.045 * s, head_r=0.11 * s)
-            sc.add_arrow_3d((cx - 0.44 * s, cy - 0.50 * s, cz + 0.26 * s), (cx - 0.55 * s, cy + 0.05 * s, cz + 0.26 * s), EMERALD, shaft_r=0.045 * s, head_r=0.11 * s)
+        sc.add_box(_p(-0.55, -0.80, 0.0), (0.48 * s, 1.15 * s, 0.52 * s), DRILL_YELLOW, rot=(0.0, 0.0, 0.14 + kick_tilt_z), metallic=0.28, texture=None)
+        sc.add_box(_p(-0.62, -0.80, 0.0), (0.28 * s, 0.96 * s, 0.55 * s), DRILL_GRIP, rot=(0.0, 0.0, 0.14 + kick_tilt_z), metallic=0.22, texture=None)
+        sc.add_box(_p(-0.24, -0.46, 0.0), (0.20 * s, 0.28 * s, 0.24 * s), DANGER, rot=(0.0, 0.0, kick_tilt_z), metallic=0.25, texture=None)
 
         # 2. Motor housing (rear drum: cutaway reveals copper stator coils + N/S rotor magnet!)
-        mx = cx - 0.62 * s
+        mx = -0.62
         if not cutaway:
-            sc.add_cylinder((mx - 0.62 * s, cy, cz), (mx + 0.48 * s, cy, cz), 0.56 * s, 0.54 * s, DRILL_YELLOW, segments=16, metallic=0.32)
-            sc.add_cylinder((mx - 0.66 * s, cy, cz), (mx - 0.54 * s, cy, cz), 0.52 * s, 0.56 * s, DRILL_GRIP, segments=14, metallic=0.45)
+            sc.add_cylinder(_p(mx - 0.62, 0.0), _p(mx + 0.48, 0.0), 0.56 * s, 0.54 * s, DRILL_YELLOW, segments=16, metallic=0.32)
+            sc.add_cylinder(_p(mx - 0.66, 0.0), _p(mx - 0.54, 0.0), 0.52 * s, 0.56 * s, DRILL_GRIP, segments=14, metallic=0.45)
         else:
-            # Rear open shell backing
-            sc.add_box((mx - 0.08 * s, cy, cz - 0.46 * s), (1.05 * s, 1.05 * s, 0.14 * s), DRILL_YELLOW, metallic=0.30, texture=None)
-            # 4 copper electromagnetic stator coils around the rotor
+            sc.add_box(_p(mx - 0.08, 0.0, -0.46), (1.05 * s, 1.05 * s, 0.14 * s), DRILL_YELLOW, rot=(0.0, 0.0, kick_tilt_z), metallic=0.30, texture=None)
             for i in range(4):
                 ang = i * (math.pi * 0.5) + math.pi * 0.25
-                cy_c = cy + math.sin(ang) * 0.42 * s
-                cz_c = cz + math.cos(ang) * 0.34 * s
-                em = 0.45 * (0.5 + 0.5 * math.sin(spin_angle * 2.0 + i * 1.57))
-                sc.add_cylinder((mx - 0.42 * s, cy_c, cz_c), (mx + 0.32 * s, cy_c, cz_c), 0.14 * s, 0.14 * s, COPPER, segments=8, metallic=0.72, emissive=em)
-            # Central spinning N/S permanent magnet rotor
-            sc.add_box((mx - 0.05 * s, cy, cz), (0.68 * s, 0.24 * s, 0.22 * s), MAG_N, rot=(spin_angle, 0.0, 0.0), metallic=0.55, texture=None)
-            sc.add_box((mx - 0.05 * s, cy, cz), (0.66 * s, 0.22 * s, 0.24 * s), MAG_S, rot=(spin_angle + math.pi * 0.5, 0.0, 0.0), metallic=0.55, texture=None)
+                cy_c = math.sin(ang) * 0.42
+                cz_c = math.cos(ang) * 0.34
+                em = 0.48 * (0.5 + 0.5 * math.sin(spin_angle * 2.0 + i * 1.57))
+                sc.add_cylinder(_p(mx - 0.42, cy_c, cz_c), _p(mx + 0.32, cy_c, cz_c), 0.14 * s, 0.14 * s, COPPER, segments=8, metallic=0.72, emissive=em)
+            sc.add_box(_p(mx - 0.05, 0.0, 0.0), (0.68 * s, 0.24 * s, 0.22 * s), MAG_N, rot=(spin_angle, 0.0, kick_tilt_z), metallic=0.55, texture=None)
+            sc.add_box(_p(mx - 0.05, 0.0, 0.0), (0.66 * s, 0.22 * s, 0.24 * s), MAG_S, rot=(spin_angle + math.pi * 0.5, 0.0, kick_tilt_z), metallic=0.55, texture=None)
 
         # Central motor drive shaft
-        shaft_end = cx + (1.75 + explode * 1.45) * s
-        sc.add_cylinder((mx - 0.30 * s, cy, cz), (shaft_end, cy, cz), 0.08 * s, 0.08 * s, STEEL_LIGHT, segments=8, metallic=0.88)
+        shaft_end = 1.75 + explode * 1.45
+        sc.add_cylinder(_p(mx - 0.30, 0.0), _p(shaft_end, 0.0), 0.08 * s, 0.08 * s, STEEL_LIGHT, segments=8, metallic=0.88)
 
         # 3. Planetary gearbox stage (exploded along +X)
-        gx = cx + (0.28 + explode * 0.55) * s
-        # Outer ring gear collar (translucent when cutaway)
-        sc.add_cylinder((gx - 0.18 * s, cy, cz), (gx + 0.18 * s, cy, cz), 0.54 * s, 0.54 * s, STEEL_DARK, segments=8, metallic=0.65, alpha=0.42 if cutaway else 1.0)
+        gx = 0.28 + explode * 0.55
+        sc.add_cylinder(_p(gx - 0.18, 0.0), _p(gx + 0.18, 0.0), 0.54 * s, 0.54 * s, STEEL_DARK, segments=8, metallic=0.65, alpha=0.42 if cutaway else 1.0)
         if cutaway or explode > 0.10:
-            # Central brass sun gear + 3 orbiting planet gears (sleek side-view hubs)
-            sc.add_cylinder((gx - 0.11 * s, cy, cz), (gx + 0.11 * s, cy, cz), 0.21 * s, 0.21 * s, BRASS, segments=10, metallic=0.84)
-            carrier_ang = spin_angle * 0.25
+            sc.add_cylinder(_p(gx - 0.11, 0.0), _p(gx + 0.11, 0.0), 0.21 * s, 0.21 * s, BRASS, segments=10, metallic=0.84)
+            carrier_ang = spin_angle * 0.0625  # exact 16:1 reduction!
             for k in range(3):
                 pa = carrier_ang + k * (2.0 * math.pi / 3.0)
-                py = cy + math.sin(pa) * 0.33 * s
-                pz = cz + math.cos(pa) * 0.33 * s
-                sc.add_cylinder((gx - 0.10 * s, py, pz), (gx + 0.10 * s, py, pz), 0.16 * s, 0.16 * s, STEEL_LIGHT, segments=8, metallic=0.84)
+                py = math.sin(pa) * 0.33
+                pz = math.cos(pa) * 0.33
+                sc.add_cylinder(_p(gx - 0.10, py, pz), _p(gx + 0.10, py, pz), 0.16 * s, 0.16 * s, STEEL_LIGHT, segments=8, metallic=0.84)
 
         # 4. Torque clutch collar + helical compression springs + ball bearings
-        clx = cx + (0.82 + explode * 1.05) * s
-        sc.add_cylinder((clx - 0.18 * s, cy, cz), (clx + 0.20 * s, cy, cz), 0.50 * s, 0.48 * s, DRILL_GRIP, segments=8, metallic=0.45, alpha=0.40 if cutaway else 1.0)
-        sc.add_cylinder((clx + 0.04 * s, cy, cz), (clx + 0.18 * s, cy, cz), 0.51 * s, 0.51 * s, DRILL_YELLOW, segments=8, metallic=0.35, alpha=0.48 if cutaway else 1.0)
+        clx = 0.82 + explode * 1.05
+        sc.add_cylinder(_p(clx - 0.18, 0.0), _p(clx + 0.20, 0.0), 0.50 * s, 0.48 * s, DRILL_GRIP, segments=8, metallic=0.45, alpha=0.40 if cutaway else 1.0)
+        sc.add_cylinder(_p(clx + 0.04, 0.0), _p(clx + 0.18, 0.0), 0.51 * s, 0.51 * s, DRILL_YELLOW, segments=8, metallic=0.35, alpha=0.48 if cutaway else 1.0)
         if show_clutch_springs and (cutaway or explode > 0.15):
             for k in range(3):
                 ca = k * (2.0 * math.pi / 3.0) + 0.4
-                by = cy + math.sin(ca) * 0.34 * s
-                bz = cz + math.cos(ca) * 0.34 * s
-                hop = 0.08 * s * abs(math.sin(clutch_slip * 18.0 + k)) if clutch_slip > 0.0 else 0.0
-                sc.add_coil_spring((clx - 0.26 * s, by, bz), (clx + 0.04 * s - hop, by, bz), coil_radius=0.065 * s, wire_radius=0.018 * s, turns=2, rgb=STEEL_LIGHT)
-                sc.add_sphere((clx + 0.10 * s - hop, by, bz), 0.068 * s, AMBER if clutch_slip > 0.0 else STEEL_LIGHT, metallic=0.90)
+                by = math.sin(ca) * 0.34
+                bz = math.cos(ca) * 0.34
+                hop = 0.10 * abs(math.sin(clutch_slip * 20.0 + k)) if clutch_slip > 0.0 else 0.0
+                sc.add_coil_spring(_p(clx - 0.26, by, bz), _p(clx + 0.04 - hop, by, bz), coil_radius=0.065 * s, wire_radius=0.018 * s, turns=2, rgb=STEEL_LIGHT)
+                sc.add_sphere(_p(clx + 0.10 - hop, by, bz), 0.072 * s, EMERALD if clutch_slip > 0.0 else STEEL_LIGHT, metallic=0.90)
 
         # 5. 3-Jaw Chuck + Hex Screwdriver Bit
-        chkx = cx + (1.40 + explode * 1.45) * s
-        sc.add_cylinder((chkx - 0.26 * s, cy, cz), (chkx + 0.34 * s, cy, cz), 0.40 * s, 0.30 * s, STEEL_DARK, segments=10, metallic=0.72, alpha=0.38 if cutaway else 1.0)
+        chkx = 1.40 + explode * 1.45
+        sc.add_cylinder(_p(chkx - 0.26, 0.0), _p(chkx + 0.34, 0.0), 0.40 * s, 0.30 * s, STEEL_DARK, segments=10, metallic=0.72, alpha=0.38 if cutaway else 1.0)
         for k in range(3):
-            ja = spin_angle * 0.18 + k * (2.0 * math.pi / 3.0)
-            p_in = (chkx + 0.36 * s, cy + math.sin(ja) * 0.10 * s, cz + math.cos(ja) * 0.10 * s)
-            p_out = (chkx - 0.18 * s, cy + math.sin(ja) * 0.24 * s, cz + math.cos(ja) * 0.24 * s)
+            ja = spin_angle * 0.0625 + k * (2.0 * math.pi / 3.0)
+            p_in = _p(chkx + 0.36, math.sin(ja) * 0.10, math.cos(ja) * 0.10)
+            p_out = _p(chkx - 0.18, math.sin(ja) * 0.24, math.cos(ja) * 0.24)
             sc.add_cylinder(p_out, p_in, 0.065 * s, 0.055 * s, STEEL_LIGHT, segments=8, metallic=0.86)
-        # Hex screwdriver bit
-        sc.add_cylinder((chkx + 0.26 * s, cy, cz), (chkx + 1.15 * s, cy, cz), 0.072 * s, 0.055 * s, STEEL_LIGHT, segments=6, metallic=0.92)
-        sc.add_cylinder((chkx + 1.15 * s, cy, cz), (chkx + 1.32 * s, cy, cz), 0.055 * s, 0.015 * s, STEEL_MID, segments=4, metallic=0.90)
+        sc.add_cylinder(_p(chkx + 0.26, 0.0), _p(chkx + 1.15, 0.0), 0.072 * s, 0.055 * s, STEEL_LIGHT, segments=6, metallic=0.92)
+        sc.add_cylinder(_p(chkx + 1.15, 0.0), _p(chkx + 1.32, 0.0), 0.055 * s, 0.015 * s, STEEL_MID, segments=4, metallic=0.90)
 
     def _add_planetary_closeup(self, sc: Scene3D, spin_angle: float) -> None:
-        """Giant macro 3D planetary gear cutaway: central brass sun gear + 3 steel planets + outer toothed ring."""
+        """Giant macro 3D planetary gear cutaway: fast brass sun gear + 3 steel planets + toothed outer ring."""
         rot_front = (0.0, 0.22, 0.0)
-        # Outer steel ring housing (open cutaway collar)
         for i in range(14):
             a = i * (2.0 * math.pi / 14.0)
             px = math.cos(a) * 1.62
             py = math.sin(a) * 1.62
             sc.add_box((px, py, 0.0), (0.30, 0.26, 0.56), STEEL_DARK, rot=(0.0, 0.0, a), metallic=0.72, texture=None)
-            # Internal ring teeth pointing inward
             tx = math.cos(a) * 1.40
             ty = math.sin(a) * 1.40
             sc.add_box((tx, ty, 0.0), (0.14, 0.12, 0.44), STEEL_MID, rot=(0.0, 0.0, a), metallic=0.80, texture=None)
 
-        # Central sun gear (fast brass)
         sc.add_gear_3d((0.0, 0.0, 0.08), 0.52, 0.46, 10, spin_angle, BRASS, rot=rot_front, metallic=0.86)
-        # 3 planet gears orbiting slowly on red carrier spider
         carrier_ang = spin_angle * 0.25
         for k in range(3):
             pa = carrier_ang + k * (2.0 * math.pi / 3.0)
             px = math.cos(pa) * 0.94
             py = math.sin(pa) * 0.94
             sc.add_gear_3d((px, py, 0.08), 0.44, 0.42, 9, -spin_angle * 0.75, STEEL_LIGHT, rot=rot_front, metallic=0.88)
-            # Carrier arm connecting center to planet hub
             sc.add_cylinder((0.0, 0.0, 0.36), (px, py, 0.36), 0.08, 0.08, DANGER, segments=10, metallic=0.45)
             sc.add_sphere((px, py, 0.38), 0.13, AMBER, metallic=0.72)
         sc.add_sphere((0.0, 0.0, 0.38), 0.16, DANGER, metallic=0.55)
@@ -213,7 +202,7 @@ class CordlessDrillPlanetaryGearScene(EpisodeScene):
         sc = Scene3D(cam)
         sc.add_floor_grid(y_level=-2.35, span=8.0, t=0.4)
         self._add_drill_assembly(sc, center=(-0.25, -0.35, 0.0), spin_angle=0.8, explode=0.42, cutaway=True, scale=1.06)
-        add_crash_test_dummy(sc, pos=(-2.20, -1.32, 0.8), scale=0.88, yaw=0.45, pose="point_right", emotion="engineer", t=0.4)
+        add_crash_test_dummy(sc, pos=(-2.20, -1.32, 0.8), scale=0.88, yaw=0.45, pose="brace_impact", emotion="shock", t=0.4)
         img.paste(Image.fromarray(cv2.cvtColor(sc.render_to_bgr(self.bg_studio_bgr), cv2.COLOR_BGR2RGB)))
 
     def render_frame(
@@ -229,93 +218,102 @@ class CordlessDrillPlanetaryGearScene(EpisodeScene):
         assert self.palette is not None and self.bg_studio_bgr is not None
         assert self.bg_alert_bgr is not None and self.bg_safe_bgr is not None
         p = self.palette
-        _, scene_key = self.beat_map.get(beat_id, ("ISO_WIDE", "drill_real_speed_hero"))
+        _, scene_key = self.beat_map.get(beat_id, ("ISO_WIDE", "drill_wrist_risk_hero"))
         b_idx = self.beat_index.get(beat_id, 0)
         overall_progress = (b_idx + beat_progress) / max(1.0, float(len(self.beat_index)))
 
-        # Speed-ramp telemetry parameters per beat (inspired by @engineeredwithin1 speed arc!)
+        # Technically exact dual-number telemetry: MOTOR 15,360 RPM vs BIT 960 RPM (16:1 reduction)!
         telemetry_cfg: dict[str, tuple[str, str, str, bool, int | None, str | None]] = {
-            "drill_real_speed_hero": ("REAL SPEED", "RPM", "15,360", False, None, None),
-            "bolt_drill_slowdown": ("1024X SLOW", "RPM", "00,015", True, None, "TOO FAST TO SEE"),
-            "motor_coils_magnet": ("512X SLOW", "RPM", "00,030", True, 1, "WHAT SPINS IT?"),
-            "motor_high_rpm_low_torque": ("256X SLOW", "RPM", "00,060", True, 1, "FAST BUT WEAK"),
-            "planetary_gear_exploded": ("128X SLOW", "RPM", "00,120", True, 2, "WHY GEARS?"),
-            "planetary_torque_16x": ("64X SLOW", "TORQUE", "16X GAIN", True, 2, "16X STRONGER"),
-            "clutch_springs_balls": ("32X SLOW", "CLUTCH", "FORCE 4", True, 3, "WHY THE NUMBERS?"),
-            "clutch_slip_click": ("16X SLOW", "CLUTCH", "SLIPPING!", True, 3, "TOO TIGHT? IT SLIPS"),
-            "chuck_three_jaws": ("16X SLOW", "CHUCK", "3 JAWS", True, 4, "WHAT HOLDS THE BIT?"),
-            "full_drill_power_flow": ("8X SLOW", "POWER", "18 VOLTS", True, 5, "WHAT POWERS IT?"),
-            "drill_real_speed_finish": ("REAL SPEED", "RPM", "15,360", False, None, "256 TURNS / SEC"),
-            "verdict_cta_card": ("REAL SPEED", "RPM", "15,360", False, None, None),
+            "drill_wrist_risk_hero": ("REAL SPEED", "MOTOR", "15,360 RPM", False, None, None),
+            "bolt_drill_slowdown": ("1024X SLOW", "MOTOR", "15,360 RPM", True, None, "TOO FAST TO SEE"),
+            "motor_coils_magnet": ("512X SLOW", "MOTOR", "15,360 RPM", True, 1, "FAST BUT WEAK"),
+            "planetary_gear_exploded": ("128X SLOW", "RATIO", "16:1 DROP", True, 2, "PLANETARY GEARS"),
+            "planetary_torque_16x": ("64X SLOW", "BIT", "960 RPM", True, 2, "16X MORE TORQUE"),
+            "no_clutch_wrist_snap": ("NO CLUTCH!", "KICKBACK", "16X TORQUE", False, None, "WITHOUT CLUTCH: SNAP!"),
+            "clutch_springs_balls": ("32X SLOW", "DIAL", "SETTING 4", True, 3, "WHY THE NUMBERS?"),
+            "clutch_slip_click": ("16X SLOW", "CLUTCH", "SLIP SAFE", True, 3, "WITH CLUTCH: SAVED!"),
+            "drill_real_speed_finish": ("REAL SPEED", "BIT", "960 RPM", False, None, "15,360 -> 960 RPM"),
+            "verdict_cta_card": ("REAL SPEED", "BIT", "960 RPM", False, None, None),
         }
         spd_lbl, m_lbl, m_val, is_slow, step_num, plaque_txt = telemetry_cfg.get(
-            scene_key, ("REAL SPEED", "RPM", "15,360", False, None, None)
+            scene_key, ("REAL SPEED", "BIT", "960 RPM", False, None, None)
         )
 
         bg = self.bg_studio_bgr
-        if scene_key in ("clutch_slip_click", "motor_high_rpm_low_torque"):
+        if scene_key in ("drill_wrist_risk_hero", "no_clutch_wrist_snap"):
             bg = self.bg_alert_bgr
-        elif scene_key in ("planetary_torque_16x", "drill_real_speed_finish", "verdict_cta_card"):
+        elif scene_key in ("clutch_slip_click", "drill_real_speed_finish", "verdict_cta_card"):
             bg = self.bg_safe_bgr
 
         cam = Camera3D(eye=(0.2 + 0.25 * math.sin(t * 0.7), 0.7, 7.6), target=(0.0, -0.35, 0.0), fov_deg=42.0)
         sc = Scene3D(cam)
         sc.add_floor_grid(y_level=-2.4, span=8.0, t=t)
 
-        if scene_key == "drill_real_speed_hero":
-            self._add_drill_assembly(sc, (-0.55, -0.15, 0.0), spin_angle=t * 28.0, explode=0.0, cutaway=False, scale=1.08)
-            # Gold frame & steel screw being driven on the right
-            sc.add_box((2.45, -0.20, 0.0), (0.65, 3.20, 0.85), BRASS, metallic=0.65)
-            screw_x = 2.02 + 0.14 * beat_progress
-            sc.add_cylinder((screw_x - 0.35, -0.15, 0.0), (screw_x + 0.20, -0.15, 0.0), 0.18, 0.12, STEEL_LIGHT, segments=6, metallic=0.90)
-            sc.add_arrow_3d((0.6, 0.75, 0.4), (1.7, 0.75, 0.4), AMBER)
+        if scene_key == "drill_wrist_risk_hero":
+            # Immediate conflict on Frame 0: drill straining against locked screw + BOLT bracing wrist!
+            strain = 0.14 * math.sin(t * 28.0) * beat_progress
+            self._add_drill_assembly(sc, (-0.15, -0.15, 0.0), spin_angle=t * 30.0, explode=0.0, cutaway=False, kick_tilt_z=strain, scale=1.04)
+            sc.add_box((2.55, -0.20, 0.0), (0.65, 3.20, 0.85), BRASS, metallic=0.65, texture=None)
+            sc.add_cylinder((2.05, -0.15, 0.0), (2.40, -0.15, 0.0), 0.18, 0.12, STEEL_LIGHT, segments=6, metallic=0.90)
+            sc.add_arrow_3d((0.65, 0.82, 0.45), (-0.45, 1.15, 0.45), DANGER, shaft_r=0.06, head_r=0.16)
+            add_crash_test_dummy(sc, pos=(-2.10, -1.40, 0.75), scale=0.86, yaw=0.55, pose="brace_impact", emotion="shock", t=t)
 
         elif scene_key == "bolt_drill_slowdown":
             slow_spin = t * (20.0 * (1.0 - 0.92 * ease_out_cubic(beat_progress)))
-            self._add_drill_assembly(sc, (0.35, -0.25, 0.0), spin_angle=slow_spin, explode=0.25 * ease_out_cubic(beat_progress), cutaway=True, scale=0.96)
-            add_crash_test_dummy(sc, pos=(-1.95, -1.40, 0.7), scale=0.86, yaw=0.5, pose="brace_impact", emotion="shock", t=t)
+            self._add_drill_assembly(sc, (0.35, -0.25, 0.0), spin_angle=slow_spin, explode=0.28 * ease_out_cubic(beat_progress), cutaway=True, scale=0.96)
+            add_crash_test_dummy(sc, pos=(-1.95, -1.40, 0.7), scale=0.86, yaw=0.5, pose="point_right", emotion="engineer", t=t)
 
-        elif scene_key in ("motor_coils_magnet", "motor_high_rpm_low_torque"):
-            cam = Camera3D(eye=(0.4, 0.5, 5.4), target=(-0.55, -0.15, 0.0), fov_deg=40.0)
+        elif scene_key == "motor_coils_magnet":
+            cam = Camera3D(eye=(0.35, 0.48, 5.4), target=(-0.55, -0.15, 0.0), fov_deg=40.0)
             sc = Scene3D(cam)
             sc.add_floor_grid(y_level=-2.4, span=8.0, t=t)
-            spin_rate = 3.2 if scene_key == "motor_coils_magnet" else 14.0
-            self._add_drill_assembly(sc, (0.0, -0.15, 0.0), spin_angle=t * spin_rate, explode=0.18, cutaway=True, scale=1.18, show_clutch_springs=False)
+            self._add_drill_assembly(sc, (0.0, -0.15, 0.0), spin_angle=t * 10.0, explode=0.18, cutaway=True, scale=1.18, show_clutch_springs=False)
             sc.add_arrow_3d((-1.45, 0.65, 0.45), (-0.75, 0.42, 0.35), CYAN)
             sc.add_arrow_3d((-0.15, -0.82, 0.45), (-0.62, -0.52, 0.35), MAG_N)
 
         elif scene_key in ("planetary_gear_exploded", "planetary_torque_16x"):
-            cam = Camera3D(eye=(0.6 * math.sin(beat_progress * 1.1), 0.35, 5.6), target=(0.0, 0.0, 0.0), fov_deg=42.0)
+            # Distinct zoom/angle between beat 4 and beat 5 so visuals evolve continuously!
+            z_cam = 5.6 if scene_key == "planetary_gear_exploded" else 4.95
+            cam = Camera3D(eye=(0.65 * math.sin(beat_progress * 1.4), 0.35, z_cam), target=(0.0, 0.0, 0.0), fov_deg=42.0)
             sc = Scene3D(cam)
             sc.add_floor_grid(y_level=-2.5, span=8.0, t=t)
-            self._add_planetary_closeup(sc, spin_angle=t * 3.8)
+            self._add_planetary_closeup(sc, spin_angle=t * (4.2 if scene_key == "planetary_gear_exploded" else 2.8))
             if scene_key == "planetary_torque_16x":
-                sc.add_arrow_3d((-1.85, 1.2, 0.5), (-0.9, 1.2, 0.5), EMERALD)
+                sc.add_arrow_3d((-1.85, 1.2, 0.5), (-0.85, 1.2, 0.5), EMERALD)
+
+        elif scene_key == "no_clutch_wrist_snap":
+            # CLIMAX A (FAILURE): Locked screw + NO CLUTCH -> violent counter-torque kickback twisting BOLT's wrist!
+            kick_u = ease_out_cubic(clamp((beat_progress - 0.18) / 0.55))
+            shake = 0.06 * math.sin(t * 42.0) * kick_u
+            cam = Camera3D(eye=(0.15 + shake, 0.62, 6.8), target=(-0.2, -0.25, 0.0), fov_deg=42.0)
+            sc = Scene3D(cam)
+            sc.add_floor_grid(y_level=-2.4, span=8.0, t=t)
+            kick_ang = 0.58 * kick_u  # Drill handle snaps sharply upward/backward!
+            self._add_drill_assembly(sc, (0.05, -0.20, 0.0), spin_angle=0.4, explode=0.0, cutaway=False, kick_tilt_z=kick_ang, scale=1.02)
+            # Locked screw block
+            sc.add_box((2.45, -0.20, 0.0), (0.65, 3.0, 0.85), BRASS, metallic=0.65, texture=None)
+            sc.add_cylinder((2.05, -0.20, 0.0), (2.35, -0.20, 0.0), 0.18, 0.12, DANGER, segments=6, metallic=0.85, emissive=0.55)
+            # Violent glowing red reverse kickback torque arrows
+            sc.add_arrow_3d((0.35, 0.85, 0.5), (-1.15, 1.35, 0.5), DANGER, shaft_r=0.075, head_r=0.19)
+            sc.add_arrow_3d((-0.65, -1.35, 0.5), (-1.55, -0.35, 0.5), DANGER, shaft_r=0.065, head_r=0.17)
+            # BOLT thrown back clutching wrist in panic!
+            add_crash_test_dummy(sc, pos=(-1.85 - 0.25 * kick_u, -1.38 + 0.12 * kick_u, 0.72), scale=0.88, yaw=0.62, pose="panic_freefall", emotion="shock", tilt_z=0.22 * kick_u, t=t)
 
         elif scene_key in ("clutch_springs_balls", "clutch_slip_click"):
-            cam = Camera3D(eye=(0.4, 0.55, 5.8), target=(0.85, -0.15, 0.0), fov_deg=40.0)
+            cam = Camera3D(eye=(0.35, 0.52, 5.8 if scene_key == "clutch_springs_balls" else 6.4), target=(0.65, -0.18, 0.0), fov_deg=40.0)
             sc = Scene3D(cam)
             sc.add_floor_grid(y_level=-2.4, span=8.0, t=t)
             slip_v = 1.0 if scene_key == "clutch_slip_click" else 0.0
-            self._add_drill_assembly(sc, (-0.2, -0.15, 0.0), spin_angle=t * 4.5, explode=0.45, cutaway=True, clutch_slip=slip_v, scale=1.12, show_clutch_springs=True)
+            self._add_drill_assembly(sc, (-0.2, -0.15, 0.0), spin_angle=t * 4.5, explode=0.45, cutaway=True, clutch_slip=slip_v, scale=1.10, show_clutch_springs=True)
             if slip_v > 0.0:
-                add_crash_test_dummy(sc, pos=(-1.85, -1.46, 0.9), scale=0.80, yaw=0.55, pose="relief_wave", emotion="relief", t=t)
-
-        elif scene_key == "chuck_three_jaws":
-            cam = Camera3D(eye=(0.3, 0.45, 5.4), target=(1.45, -0.15, 0.0), fov_deg=40.0)
-            sc = Scene3D(cam)
-            sc.add_floor_grid(y_level=-2.4, span=8.0, t=t)
-            self._add_drill_assembly(sc, (-0.35, -0.15, 0.0), spin_angle=t * 4.0, explode=0.32, cutaway=True, scale=1.18, show_clutch_springs=False)
-            sc.add_arrow_3d((1.65, 0.78, 0.4), (1.65, 0.28, 0.2), CYAN)
-            sc.add_arrow_3d((1.65, -0.98, 0.4), (1.65, -0.45, 0.2), CYAN)
-
-        elif scene_key == "full_drill_power_flow":
-            self._add_drill_assembly(sc, (0.0, -0.20, 0.0), spin_angle=t * 10.0, explode=0.28 * (1.0 - beat_progress), cutaway=True, show_power_flow=True, scale=1.08, show_clutch_springs=False)
+                # CLIMAX B (FAILSAFE): Drill body stays rock steady, emerald safe slip + BOLT cheering!
+                sc.add_arrow_3d((1.15, 0.78, 0.45), (1.15, 0.25, 0.45), EMERALD, shaft_r=0.055, head_r=0.14)
+                add_crash_test_dummy(sc, pos=(-1.75, -1.46, 0.85), scale=0.82, yaw=0.52, pose="relief_wave", emotion="relief", t=t)
 
         elif scene_key == "drill_real_speed_finish":
-            self._add_drill_assembly(sc, (-0.35, -0.20, 0.0), spin_angle=t * 28.0, explode=0.0, cutaway=False, scale=1.02)
-            sc.add_box((2.35, -0.20, 0.0), (0.55, 2.8, 0.8), BRASS, metallic=0.65)
-            add_crash_test_dummy(sc, pos=(-2.15, -1.40, 0.75), scale=0.86, yaw=0.45, pose="relief_wave", emotion="relief", t=t)
+            self._add_drill_assembly(sc, (-0.25, -0.20, 0.0), spin_angle=t * 28.0, explode=0.0, cutaway=False, scale=1.02)
+            sc.add_box((2.35, -0.20, 0.0), (0.55, 2.8, 0.8), BRASS, metallic=0.65, texture=None)
+            add_crash_test_dummy(sc, pos=(-2.10, -1.40, 0.75), scale=0.86, yaw=0.45, pose="relief_wave", emotion="relief", t=t)
 
         elif scene_key == "verdict_cta_card":
             cam = Camera3D(eye=(0.0, 0.4, 7.6), target=(0.0, -0.5, 0.0), fov_deg=42.0)
@@ -326,17 +324,19 @@ class CordlessDrillPlanetaryGearScene(EpisodeScene):
         bgr = sc.render_to_bgr(bg)
         img.paste(Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)))
 
-        # Sparks on real-speed screw driving & clutch click
-        if scene_key in ("drill_real_speed_hero", "drill_real_speed_finish"):
-            draw_sparks(draw, 815, 920, t, 14, 140, 140, p, seed=11)
+        # Sparks on hook strain, NO-CLUTCH jam, clutch slip clicks & real-speed finish
+        if scene_key in ("drill_wrist_risk_hero", "no_clutch_wrist_snap", "drill_real_speed_finish"):
+            draw_sparks(draw, 805, 920, t, 16, 150, 150, p, seed=11)
+        elif scene_key == "clutch_slip_click":
+            draw_sparks(draw, 585, 935, t, 12, 120, 120, p, seed=112)
 
-        # Persistent top CAD telemetry bar (Beats 2..12) + Chapter plaque
+        # Persistent top CAD telemetry bar (Beats 2..10, strictly y >= 228 clear of TikTok/Reels top UI!)
         if b_idx >= 1:
             draw_telemetry_speed_bar(draw, spd_lbl, overall_progress, m_lbl, m_val, p, self.font_bold, self.font_black, is_slowmo=is_slow)
         if plaque_txt:
-            draw_chapter_plaque(draw, plaque_txt, p, self.font_black, step_num=step_num)
+            p_acc = p.danger if scene_key == "no_clutch_wrist_snap" else (p.emerald if scene_key == "clutch_slip_click" else None)
+            draw_chapter_plaque(draw, plaque_txt, p, self.font_black, step_num=step_num, accent=p_acc)
 
-        # Comparison bars on torque 16x beat
         if scene_key == "planetary_torque_16x":
             draw_comparison_bars(
                 draw,
@@ -345,15 +345,22 @@ class CordlessDrillPlanetaryGearScene(EpisodeScene):
                 width=745,
                 height=245,
                 items=[
-                    ("RAW MOTOR", "1X TORQUE", 0.12, p.amber),
-                    ("2-STAGE PLANETARY", "16X TORQUE", 1.0, p.emerald),
+                    ("MOTOR: 15,360 RPM", "1X TORQUE", 0.12, p.amber),
+                    ("BIT: 960 RPM (16:1)", "16X TORQUE", 0.96, p.emerald),
                 ],
-                progress=ease_out_cubic(beat_progress),
+                progress=beat_progress,
                 palette=p,
                 font_path=self.font_black,
             )
         elif scene_key == "clutch_slip_click":
-            draw_pressure_gauge(draw, 735, 1080, 96, 0.88, "CLUTCH", "SLIP SAFE", p, self.font_black, invert_scale=True)
+            draw_pressure_gauge(draw, 735, 1085, 96, 0.85, "CLUTCH", "SLIP SAFE", p, self.font_black)
         elif scene_key == "verdict_cta_card":
-            draw_diegetic_follow_sign(draw, t, p, self.font_black, self.font_bold, x0=415, y0=605, width=435, height=410)
-            draw_cta_buttons(draw, t, p, self.font_black, by=1135)
+            draw_diegetic_follow_sign(draw, t, p, self.font_black, self.font_bold, x0=415, y0=565, width=435, height=405)
+            draw_cta_buttons(
+                draw,
+                t,
+                p,
+                self.font_black,
+                by=1145,
+                question="USE A DRILL WITH NO CLUTCH?",
+            )

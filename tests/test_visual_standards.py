@@ -68,21 +68,30 @@ def test_new_telemetry_and_follow_primitives_respect_right_safe_zone() -> None:
 
     img = Image.new("RGB", (1080, 1920), (0, 0, 0))
     draw = ImageDraw.Draw(img)
-    draw_telemetry_speed_bar(draw, "1024x SLOW", 0.65, "MOTOR RPM", "15,360", p, font_bold, font_black, is_slowmo=True)
-    draw_chapter_plaque(draw, "WHY PLANETARY GEARS?", p, font_black, step_num=2)
+    draw_telemetry_speed_bar(draw, "1024x SLOW", 0.65, "MOTOR", "15,360 RPM", p, font_bold, font_black, is_slowmo=True)
+    draw_chapter_plaque(draw, "WITHOUT CLUTCH: SNAP!", p, font_black, step_num=2)
     draw_diegetic_follow_sign(draw, t=1.2, palette=p, font_black=font_black, font_bold=font_bold, x0=520)
     arr = np.asarray(img)
     assert int(arr[:, 870:, :].max()) == 0, "New telemetry/plaque/follow primitives leaked into x >= 870!"
+    assert int(arr[:220, :, :].max()) == 0, "Telemetry bar leaked into TikTok/Reels top UI zone (y < 220)!"
 
 
 def test_ui_primitives_respect_right_safe_zone() -> None:
     """CTA buttons, comparison bars, and gauges MUST never draw pixels into x >= 870 (TikTok/Reels/Shorts UI)."""
     _, p, font_black = _load_brand_and_palette()
 
-    # 1. CTA buttons even when passed an unsafe right_bx
+    # 1. CTA buttons + visible question header even when passed an unsafe right_bx
     img = Image.new("RGB", (1080, 1920), (0, 0, 0))
     draw = ImageDraw.Draw(img)
-    draw_cta_buttons(draw, t=0.25, palette=p, font_path=font_black, by=1140, right_bx=920)
+    draw_cta_buttons(
+        draw,
+        t=0.25,
+        palette=p,
+        font_path=font_black,
+        by=1140,
+        right_bx=920,
+        question="USE A DRILL WITH NO CLUTCH?",
+    )
     arr = np.asarray(img)
     assert int(arr[:, 870:, :].max()) == 0, "draw_cta_buttons leaked into right UI dead zone (x >= 870)"
 

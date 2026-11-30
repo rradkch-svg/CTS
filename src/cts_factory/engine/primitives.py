@@ -421,8 +421,28 @@ def draw_cta_buttons(
     left_bx: int = 235,
     right_bx: int = 720,
     right_col: tuple[int, int, int] | None = None,
+    question: str | None = None,
 ) -> None:
-    """Draw YES / NO verdict pills strictly inside TikTok/Reels/Shorts safe zone (x <= 855)."""
+    """Draw YES / NO verdict pills (with optional visible question header) strictly inside x <= 855."""
+    if question:
+        q_txt = question.strip().upper()
+        qx0, qx1 = 76, 852
+        qy1 = by - 16
+        qy0 = qy1 - 62
+        draw.rounded_rectangle([qx0 + 4, qy0 + 4, qx1 + 4, qy1 + 4], radius=14, fill=(4, 7, 14))
+        draw.rounded_rectangle([qx0, qy0, qx1, qy1], radius=14, fill=palette.surface_panel, outline=palette.amber, width=3)
+        fq = load_font(font_path, 30)
+        qb = draw.textbbox((0, 0), q_txt, font=fq)
+        while (qb[2] - qb[0]) > (qx1 - qx0 - 32) and fq.size > 16:
+            fq = load_font(font_path, fq.size - 2)
+            qb = draw.textbbox((0, 0), q_txt, font=fq)
+        draw.text(
+            (qx0 + ((qx1 - qx0) - (qb[2] - qb[0])) // 2 - qb[0], qy0 + (62 - (qb[3] - qb[1])) // 2 - qb[1]),
+            q_txt,
+            font=fq,
+            fill=palette.text_highlight,
+        )
+
     pulse = 1.0 + 0.035 * math.sin(t * 7.0)
     bw = int(116 * pulse)
     bh = int(76 * pulse)
@@ -579,10 +599,10 @@ def draw_telemetry_speed_bar(
     palette: Palette,
     font_bold: str,
     font_black: str,
-    y0: int = 166,
+    y0: int = 228,
     is_slowmo: bool = False,
 ) -> None:
-    """Persistent 3-module top CAD telemetry strip strictly inside x=64..852 (zero Reels/TikTok right-UI overlap)."""
+    """Persistent 3-module top CAD telemetry strip strictly inside x=64..852, y>=228 (clear of TikTok/Reels top & right UI)."""
     y1 = y0 + 54
     p = clamp(progress_0_to_1)
 
@@ -649,7 +669,7 @@ def draw_chapter_plaque(
     palette: Palette,
     font_black: str,
     step_num: int | None = None,
-    y0: int = 242,
+    y0: int = 296,
     accent: tuple[int, int, int] | None = None,
 ) -> None:
     """Industrial hazard-stripe chapter plaque centered inside x=110..845 (strictly clear of right UI)."""
