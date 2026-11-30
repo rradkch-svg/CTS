@@ -8,8 +8,8 @@ This document defines the **mandatory minimum quality floor** for every current 
 
 1. **Right-Side UI Dead Zone (`x > 855`):**
    - TikTok, Instagram Reels, and YouTube Shorts overlay Like/Comment/Share buttons on the right margin.
-   - **ALL** interactive pills (`draw_cta_buttons`), comparison bar cards (`draw_comparison_bars`), circular gauges (`draw_pressure_gauge`), HUD callouts (`draw_hud_callout`), and in-scene 2D labels MUST stay strictly inside **`x <= 855`** (hard pixel ceiling `x < 870`).
-   - **NEVER** hand-roll raw `YES` / `NO` rectangles in episode files — always call [`draw_cta_buttons(...)`](src/cts_factory/engine/primitives.py).
+   - **ALL** end-card CTA cards (`draw_comment_prompt_card` for `ep11+`; legacy `draw_cta_buttons` for `ep01–ep10`), comparison bar cards (`draw_comparison_bars`), circular gauges (`draw_pressure_gauge`), HUD callouts (`draw_hud_callout`), telemetry bars, chapter plaques, and anchored 2D labels (`draw_anchored_label`) MUST stay strictly inside **`x <= 855`** (hard pixel ceiling `x < 870`).
+   - **NEVER** hand-roll raw `YES` / `NO` rectangles in episode files; for **`ep11+`**, use [`draw_comment_prompt_card(...)`](src/cts_factory/engine/primitives.py) with zero residual telemetry HUD (`SKILL.md` v2.0.0 Hard Rules `H-05`–`H-11`).
 2. **Lower Caption Safe Zone (`y <= 1418`, `x <= 875`):**
    - Captions MUST use generous word spacing (`>= 0.34 * font_size`), max font size `56`, bold ink stroke, and zero opaque backing boxes.
    - Position captions so they never collide with platform bottom metadata or cut across BOLT's face/torso.
