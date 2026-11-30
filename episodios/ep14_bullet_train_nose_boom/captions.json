@@ -1,0 +1,1834 @@
+{
+  "blocks": [
+    {
+      "start_s": 0.05,
+      "end_s": 1.06,
+      "words": [
+        {
+          "text": "When",
+          "start_s": 0.05,
+          "end_s": 0.12,
+          "emphasize": false
+        },
+        {
+          "text": "Japan's",
+          "start_s": 0.12,
+          "end_s": 0.56,
+          "emphasize": false
+        },
+        {
+          "text": "bullet",
+          "start_s": 0.56,
+          "end_s": 0.74,
+          "emphasize": false
+        },
+        {
+          "text": "trains",
+          "start_s": 0.74,
+          "end_s": 1.06,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 1.06,
+      "end_s": 2.2,
+      "words": [
+        {
+          "text": "hit",
+          "start_s": 1.06,
+          "end_s": 1.36,
+          "emphasize": false
+        },
+        {
+          "text": "two",
+          "start_s": 1.36,
+          "end_s": 1.55,
+          "emphasize": false
+        },
+        {
+          "text": "hundred",
+          "start_s": 1.55,
+          "end_s": 1.74,
+          "emphasize": true
+        },
+        {
+          "text": "miles",
+          "start_s": 1.74,
+          "end_s": 2.2,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 2.2,
+      "end_s": 3.2,
+      "words": [
+        {
+          "text": "per",
+          "start_s": 2.2,
+          "end_s": 2.44,
+          "emphasize": false
+        },
+        {
+          "text": "hour",
+          "start_s": 2.44,
+          "end_s": 2.66,
+          "emphasize": false
+        },
+        {
+          "text": "into",
+          "start_s": 2.66,
+          "end_s": 2.92,
+          "emphasize": false
+        },
+        {
+          "text": "tunnels,",
+          "start_s": 2.92,
+          "end_s": 3.2,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 3.58,
+      "end_s": 4.92,
+      "words": [
+        {
+          "text": "they",
+          "start_s": 3.58,
+          "end_s": 3.76,
+          "emphasize": false
+        },
+        {
+          "text": "fired",
+          "start_s": 3.76,
+          "end_s": 3.96,
+          "emphasize": false
+        },
+        {
+          "text": "literal",
+          "start_s": 3.96,
+          "end_s": 4.44,
+          "emphasize": false
+        },
+        {
+          "text": "sonic",
+          "start_s": 4.44,
+          "end_s": 4.92,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 4.92,
+      "end_s": 5.92,
+      "words": [
+        {
+          "text": "booms",
+          "start_s": 4.92,
+          "end_s": 5.52,
+          "emphasize": false
+        },
+        {
+          "text": "out",
+          "start_s": 5.52,
+          "end_s": 5.64,
+          "emphasize": false
+        },
+        {
+          "text": "the",
+          "start_s": 5.64,
+          "end_s": 5.78,
+          "emphasize": false
+        },
+        {
+          "text": "far",
+          "start_s": 5.78,
+          "end_s": 5.92,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 5.92,
+      "end_s": 6.18,
+      "words": [
+        {
+          "text": "end.",
+          "start_s": 5.92,
+          "end_s": 6.18,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 6.7,
+      "end_s": 7.18,
+      "words": [
+        {
+          "text": "Cover",
+          "start_s": 6.7,
+          "end_s": 6.84,
+          "emphasize": false
+        },
+        {
+          "text": "your",
+          "start_s": 6.84,
+          "end_s": 6.98,
+          "emphasize": false
+        },
+        {
+          "text": "ears,",
+          "start_s": 6.98,
+          "end_s": 7.18,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 7.28,
+      "end_s": 8.2,
+      "words": [
+        {
+          "text": "Bolt",
+          "start_s": 7.28,
+          "end_s": 7.4,
+          "emphasize": false
+        },
+        {
+          "text": "—",
+          "start_s": 7.4,
+          "end_s": 8.2,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 8.2,
+      "end_s": 9.1,
+      "words": [
+        {
+          "text": "residents",
+          "start_s": 8.2,
+          "end_s": 8.24,
+          "emphasize": false
+        },
+        {
+          "text": "a",
+          "start_s": 8.24,
+          "end_s": 8.54,
+          "emphasize": false
+        },
+        {
+          "text": "quarter",
+          "start_s": 8.54,
+          "end_s": 8.8,
+          "emphasize": false
+        },
+        {
+          "text": "mile",
+          "start_s": 8.8,
+          "end_s": 9.1,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 9.1,
+      "end_s": 10.62,
+      "words": [
+        {
+          "text": "away",
+          "start_s": 9.1,
+          "end_s": 9.38,
+          "emphasize": false
+        },
+        {
+          "text": "heard",
+          "start_s": 9.38,
+          "end_s": 9.66,
+          "emphasize": false
+        },
+        {
+          "text": "thunderous",
+          "start_s": 9.66,
+          "end_s": 10.4,
+          "emphasize": false
+        },
+        {
+          "text": "blasts",
+          "start_s": 10.4,
+          "end_s": 10.62,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 10.62,
+      "end_s": 11.76,
+      "words": [
+        {
+          "text": "every",
+          "start_s": 10.62,
+          "end_s": 11.12,
+          "emphasize": false
+        },
+        {
+          "text": "time",
+          "start_s": 11.12,
+          "end_s": 11.5,
+          "emphasize": false
+        },
+        {
+          "text": "a",
+          "start_s": 11.5,
+          "end_s": 11.62,
+          "emphasize": false
+        },
+        {
+          "text": "train",
+          "start_s": 11.62,
+          "end_s": 11.76,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 11.76,
+      "end_s": 12.04,
+      "words": [
+        {
+          "text": "exited.",
+          "start_s": 11.76,
+          "end_s": 12.04,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 12.8,
+      "end_s": 12.92,
+      "words": [
+        {
+          "text": "Why?",
+          "start_s": 12.8,
+          "end_s": 12.92,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 13.54,
+      "end_s": 13.9,
+      "words": [
+        {
+          "text": "Step",
+          "start_s": 13.54,
+          "end_s": 13.64,
+          "emphasize": false
+        },
+        {
+          "text": "one:",
+          "start_s": 13.64,
+          "end_s": 13.9,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 14.4,
+      "end_s": 15.36,
+      "words": [
+        {
+          "text": "inside",
+          "start_s": 14.4,
+          "end_s": 14.7,
+          "emphasize": false
+        },
+        {
+          "text": "a",
+          "start_s": 14.7,
+          "end_s": 14.86,
+          "emphasize": false
+        },
+        {
+          "text": "tight",
+          "start_s": 14.86,
+          "end_s": 15.02,
+          "emphasize": false
+        },
+        {
+          "text": "concrete",
+          "start_s": 15.02,
+          "end_s": 15.36,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 15.36,
+      "end_s": 16.82,
+      "words": [
+        {
+          "text": "tunnel,",
+          "start_s": 15.36,
+          "end_s": 15.82,
+          "emphasize": false
+        },
+        {
+          "text": "a",
+          "start_s": 16.18,
+          "end_s": 16.26,
+          "emphasize": false
+        },
+        {
+          "text": "blunt",
+          "start_s": 16.26,
+          "end_s": 16.48,
+          "emphasize": false
+        },
+        {
+          "text": "train",
+          "start_s": 16.48,
+          "end_s": 16.82,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 16.82,
+      "end_s": 17.58,
+      "words": [
+        {
+          "text": "nose",
+          "start_s": 16.82,
+          "end_s": 17.04,
+          "emphasize": false
+        },
+        {
+          "text": "acts",
+          "start_s": 17.04,
+          "end_s": 17.28,
+          "emphasize": false
+        },
+        {
+          "text": "like",
+          "start_s": 17.28,
+          "end_s": 17.52,
+          "emphasize": false
+        },
+        {
+          "text": "a",
+          "start_s": 17.52,
+          "end_s": 17.58,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 17.58,
+      "end_s": 19.3,
+      "words": [
+        {
+          "text": "giant",
+          "start_s": 17.58,
+          "end_s": 17.9,
+          "emphasize": false
+        },
+        {
+          "text": "syringe",
+          "start_s": 17.9,
+          "end_s": 18.38,
+          "emphasize": false
+        },
+        {
+          "text": "plunger",
+          "start_s": 18.38,
+          "end_s": 18.82,
+          "emphasize": false
+        },
+        {
+          "text": "shoving",
+          "start_s": 18.98,
+          "end_s": 19.3,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 19.3,
+      "end_s": 20.0,
+      "words": [
+        {
+          "text": "air",
+          "start_s": 19.3,
+          "end_s": 19.54,
+          "emphasize": false
+        },
+        {
+          "text": "ahead",
+          "start_s": 19.54,
+          "end_s": 19.84,
+          "emphasize": false
+        },
+        {
+          "text": "of",
+          "start_s": 19.84,
+          "end_s": 19.9,
+          "emphasize": false
+        },
+        {
+          "text": "it.",
+          "start_s": 19.9,
+          "end_s": 20.0,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 20.41,
+      "end_s": 21.28,
+      "words": [
+        {
+          "text": "That",
+          "start_s": 20.41,
+          "end_s": 20.54,
+          "emphasize": false
+        },
+        {
+          "text": "compressed",
+          "start_s": 20.54,
+          "end_s": 20.68,
+          "emphasize": false
+        },
+        {
+          "text": "air",
+          "start_s": 20.68,
+          "end_s": 21.06,
+          "emphasize": false
+        },
+        {
+          "text": "wave",
+          "start_s": 21.06,
+          "end_s": 21.28,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 21.28,
+      "end_s": 22.32,
+      "words": [
+        {
+          "text": "races",
+          "start_s": 21.28,
+          "end_s": 21.6,
+          "emphasize": false
+        },
+        {
+          "text": "ahead",
+          "start_s": 21.6,
+          "end_s": 21.98,
+          "emphasize": false
+        },
+        {
+          "text": "at",
+          "start_s": 21.98,
+          "end_s": 22.14,
+          "emphasize": false
+        },
+        {
+          "text": "sound",
+          "start_s": 22.14,
+          "end_s": 22.32,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 22.32,
+      "end_s": 23.96,
+      "words": [
+        {
+          "text": "speed,",
+          "start_s": 22.32,
+          "end_s": 22.62,
+          "emphasize": false
+        },
+        {
+          "text": "piling",
+          "start_s": 22.94,
+          "end_s": 23.22,
+          "emphasize": false
+        },
+        {
+          "text": "steeper",
+          "start_s": 23.22,
+          "end_s": 23.7,
+          "emphasize": false
+        },
+        {
+          "text": "until",
+          "start_s": 23.7,
+          "end_s": 23.96,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 23.96,
+      "end_s": 24.78,
+      "words": [
+        {
+          "text": "it",
+          "start_s": 23.96,
+          "end_s": 24.12,
+          "emphasize": false
+        },
+        {
+          "text": "bursts",
+          "start_s": 24.12,
+          "end_s": 24.32,
+          "emphasize": false
+        },
+        {
+          "text": "out",
+          "start_s": 24.32,
+          "end_s": 24.6,
+          "emphasize": false
+        },
+        {
+          "text": "like",
+          "start_s": 24.6,
+          "end_s": 24.78,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 24.78,
+      "end_s": 25.08,
+      "words": [
+        {
+          "text": "a",
+          "start_s": 24.78,
+          "end_s": 24.88,
+          "emphasize": false
+        },
+        {
+          "text": "cannon.",
+          "start_s": 24.88,
+          "end_s": 25.08,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 25.51,
+      "end_s": 26.68,
+      "words": [
+        {
+          "text": "Japan",
+          "start_s": 25.51,
+          "end_s": 25.76,
+          "emphasize": false
+        },
+        {
+          "text": "capped",
+          "start_s": 25.76,
+          "end_s": 26.2,
+          "emphasize": false
+        },
+        {
+          "text": "tunnel",
+          "start_s": 26.2,
+          "end_s": 26.46,
+          "emphasize": false
+        },
+        {
+          "text": "exit",
+          "start_s": 26.46,
+          "end_s": 26.68,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 26.68,
+      "end_s": 28.06,
+      "words": [
+        {
+          "text": "noise",
+          "start_s": 26.68,
+          "end_s": 26.94,
+          "emphasize": false
+        },
+        {
+          "text": "at",
+          "start_s": 26.94,
+          "end_s": 27.2,
+          "emphasize": false
+        },
+        {
+          "text": "seventy",
+          "start_s": 27.2,
+          "end_s": 27.5,
+          "emphasize": false
+        },
+        {
+          "text": "decibels",
+          "start_s": 27.5,
+          "end_s": 28.06,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 28.06,
+      "end_s": 29.06,
+      "words": [
+        {
+          "text": "—",
+          "start_s": 28.06,
+          "end_s": 28.34,
+          "emphasize": false
+        },
+        {
+          "text": "threatening",
+          "start_s": 28.34,
+          "end_s": 28.64,
+          "emphasize": false
+        },
+        {
+          "text": "to",
+          "start_s": 28.64,
+          "end_s": 28.9,
+          "emphasize": false
+        },
+        {
+          "text": "slow",
+          "start_s": 28.9,
+          "end_s": 29.06,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 29.06,
+      "end_s": 30.28,
+      "words": [
+        {
+          "text": "the",
+          "start_s": 29.06,
+          "end_s": 29.26,
+          "emphasize": false
+        },
+        {
+          "text": "entire",
+          "start_s": 29.26,
+          "end_s": 29.48,
+          "emphasize": false
+        },
+        {
+          "text": "rail",
+          "start_s": 29.48,
+          "end_s": 30.0,
+          "emphasize": false
+        },
+        {
+          "text": "network",
+          "start_s": 30.0,
+          "end_s": 30.28,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 30.28,
+      "end_s": 30.56,
+      "words": [
+        {
+          "text": "down.",
+          "start_s": 30.28,
+          "end_s": 30.56,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 31.04,
+      "end_s": 31.42,
+      "words": [
+        {
+          "text": "Step",
+          "start_s": 31.04,
+          "end_s": 31.16,
+          "emphasize": false
+        },
+        {
+          "text": "two:",
+          "start_s": 31.16,
+          "end_s": 31.42,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 31.88,
+      "end_s": 33.14,
+      "words": [
+        {
+          "text": "chief",
+          "start_s": 31.88,
+          "end_s": 32.0,
+          "emphasize": false
+        },
+        {
+          "text": "engineer",
+          "start_s": 32.0,
+          "end_s": 32.3,
+          "emphasize": false
+        },
+        {
+          "text": "Eiji",
+          "start_s": 32.3,
+          "end_s": 32.8,
+          "emphasize": false
+        },
+        {
+          "text": "Nakatsu",
+          "start_s": 32.98,
+          "end_s": 33.14,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 33.14,
+      "end_s": 34.6,
+      "words": [
+        {
+          "text": "was",
+          "start_s": 33.14,
+          "end_s": 33.56,
+          "emphasize": false
+        },
+        {
+          "text": "a",
+          "start_s": 33.56,
+          "end_s": 33.66,
+          "emphasize": false
+        },
+        {
+          "text": "birdwatcher",
+          "start_s": 33.66,
+          "end_s": 34.3,
+          "emphasize": false
+        },
+        {
+          "text": "who",
+          "start_s": 34.46,
+          "end_s": 34.6,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 34.6,
+      "end_s": 35.8,
+      "words": [
+        {
+          "text": "spotted",
+          "start_s": 34.6,
+          "end_s": 34.78,
+          "emphasize": false
+        },
+        {
+          "text": "one",
+          "start_s": 34.78,
+          "end_s": 35.12,
+          "emphasize": false
+        },
+        {
+          "text": "tiny",
+          "start_s": 35.12,
+          "end_s": 35.52,
+          "emphasize": false
+        },
+        {
+          "text": "hunter",
+          "start_s": 35.52,
+          "end_s": 35.8,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 35.8,
+      "end_s": 37.12,
+      "words": [
+        {
+          "text": "solving",
+          "start_s": 35.8,
+          "end_s": 36.22,
+          "emphasize": false
+        },
+        {
+          "text": "the",
+          "start_s": 36.22,
+          "end_s": 36.5,
+          "emphasize": false
+        },
+        {
+          "text": "exact",
+          "start_s": 36.5,
+          "end_s": 36.66,
+          "emphasize": false
+        },
+        {
+          "text": "same",
+          "start_s": 36.66,
+          "end_s": 37.12,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 37.12,
+      "end_s": 37.52,
+      "words": [
+        {
+          "text": "problem.",
+          "start_s": 37.12,
+          "end_s": 37.52,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 37.96,
+      "end_s": 38.96,
+      "words": [
+        {
+          "text": "A",
+          "start_s": 37.96,
+          "end_s": 38.02,
+          "emphasize": false
+        },
+        {
+          "text": "kingfisher",
+          "start_s": 38.02,
+          "end_s": 38.5,
+          "emphasize": false
+        },
+        {
+          "text": "dives",
+          "start_s": 38.5,
+          "end_s": 38.72,
+          "emphasize": false
+        },
+        {
+          "text": "into",
+          "start_s": 38.72,
+          "end_s": 38.96,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 38.96,
+      "end_s": 40.16,
+      "words": [
+        {
+          "text": "water",
+          "start_s": 38.96,
+          "end_s": 39.22,
+          "emphasize": false
+        },
+        {
+          "text": "at",
+          "start_s": 39.22,
+          "end_s": 39.46,
+          "emphasize": false
+        },
+        {
+          "text": "twenty-five",
+          "start_s": 39.46,
+          "end_s": 39.74,
+          "emphasize": false
+        },
+        {
+          "text": "miles",
+          "start_s": 39.74,
+          "end_s": 40.16,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 40.16,
+      "end_s": 41.22,
+      "words": [
+        {
+          "text": "per",
+          "start_s": 40.16,
+          "end_s": 40.38,
+          "emphasize": false
+        },
+        {
+          "text": "hour",
+          "start_s": 40.38,
+          "end_s": 40.6,
+          "emphasize": false
+        },
+        {
+          "text": "with",
+          "start_s": 40.6,
+          "end_s": 40.96,
+          "emphasize": false
+        },
+        {
+          "text": "barely",
+          "start_s": 40.96,
+          "end_s": 41.22,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 41.22,
+      "end_s": 42.52,
+      "words": [
+        {
+          "text": "a",
+          "start_s": 41.22,
+          "end_s": 41.46,
+          "emphasize": false
+        },
+        {
+          "text": "splash",
+          "start_s": 41.46,
+          "end_s": 41.64,
+          "emphasize": false
+        },
+        {
+          "text": "because",
+          "start_s": 42.1,
+          "end_s": 42.38,
+          "emphasize": false
+        },
+        {
+          "text": "its",
+          "start_s": 42.38,
+          "end_s": 42.52,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 42.52,
+      "end_s": 43.92,
+      "words": [
+        {
+          "text": "wedge",
+          "start_s": 42.52,
+          "end_s": 42.8,
+          "emphasize": false
+        },
+        {
+          "text": "beak",
+          "start_s": 42.8,
+          "end_s": 43.22,
+          "emphasize": false
+        },
+        {
+          "text": "parts",
+          "start_s": 43.22,
+          "end_s": 43.52,
+          "emphasize": false
+        },
+        {
+          "text": "fluid",
+          "start_s": 43.52,
+          "end_s": 43.92,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 43.92,
+      "end_s": 44.24,
+      "words": [
+        {
+          "text": "smoothly.",
+          "start_s": 43.92,
+          "end_s": 44.24,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 45.06,
+      "end_s": 45.34,
+      "words": [
+        {
+          "text": "Step",
+          "start_s": 45.06,
+          "end_s": 45.1,
+          "emphasize": false
+        },
+        {
+          "text": "three:",
+          "start_s": 45.1,
+          "end_s": 45.34,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 45.9,
+      "end_s": 47.38,
+      "words": [
+        {
+          "text": "Nakatsu",
+          "start_s": 45.9,
+          "end_s": 46.12,
+          "emphasize": false
+        },
+        {
+          "text": "sculpted",
+          "start_s": 46.12,
+          "end_s": 46.62,
+          "emphasize": false
+        },
+        {
+          "text": "a",
+          "start_s": 46.62,
+          "end_s": 46.74,
+          "emphasize": false
+        },
+        {
+          "text": "fifty-foot",
+          "start_s": 46.74,
+          "end_s": 47.38,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 47.38,
+      "end_s": 48.62,
+      "words": [
+        {
+          "text": "tapered",
+          "start_s": 47.38,
+          "end_s": 47.82,
+          "emphasize": false
+        },
+        {
+          "text": "steel",
+          "start_s": 47.82,
+          "end_s": 48.04,
+          "emphasize": false
+        },
+        {
+          "text": "nose",
+          "start_s": 48.04,
+          "end_s": 48.38,
+          "emphasize": false
+        },
+        {
+          "text": "onto",
+          "start_s": 48.38,
+          "end_s": 48.62,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 48.62,
+      "end_s": 49.66,
+      "words": [
+        {
+          "text": "the",
+          "start_s": 48.62,
+          "end_s": 48.78,
+          "emphasize": false
+        },
+        {
+          "text": "five-hundred-series",
+          "start_s": 48.78,
+          "end_s": 49.66,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 49.66,
+      "end_s": 51.2,
+      "words": [
+        {
+          "text": "Shinkansen",
+          "start_s": 49.66,
+          "end_s": 50.24,
+          "emphasize": false
+        },
+        {
+          "text": "copying",
+          "start_s": 50.5,
+          "end_s": 50.76,
+          "emphasize": false
+        },
+        {
+          "text": "that",
+          "start_s": 50.76,
+          "end_s": 51.0,
+          "emphasize": false
+        },
+        {
+          "text": "curve.",
+          "start_s": 51.0,
+          "end_s": 51.2,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 51.72,
+      "end_s": 52.06,
+      "words": [
+        {
+          "text": "Watch",
+          "start_s": 51.72,
+          "end_s": 51.8,
+          "emphasize": false
+        },
+        {
+          "text": "now,",
+          "start_s": 51.8,
+          "end_s": 52.06,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 52.08,
+      "end_s": 52.3,
+      "words": [
+        {
+          "text": "Bolt",
+          "start_s": 52.08,
+          "end_s": 52.22,
+          "emphasize": false
+        },
+        {
+          "text": "—",
+          "start_s": 52.22,
+          "end_s": 52.3,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 52.3,
+      "end_s": 53.46,
+      "words": [
+        {
+          "text": "instead",
+          "start_s": 52.3,
+          "end_s": 52.76,
+          "emphasize": false
+        },
+        {
+          "text": "of",
+          "start_s": 52.76,
+          "end_s": 52.94,
+          "emphasize": false
+        },
+        {
+          "text": "slamming",
+          "start_s": 52.94,
+          "end_s": 53.22,
+          "emphasize": false
+        },
+        {
+          "text": "a",
+          "start_s": 53.22,
+          "end_s": 53.46,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 53.46,
+      "end_s": 54.34,
+      "words": [
+        {
+          "text": "flat",
+          "start_s": 53.46,
+          "end_s": 53.66,
+          "emphasize": false
+        },
+        {
+          "text": "wall",
+          "start_s": 53.66,
+          "end_s": 53.86,
+          "emphasize": false
+        },
+        {
+          "text": "into",
+          "start_s": 53.86,
+          "end_s": 54.12,
+          "emphasize": false
+        },
+        {
+          "text": "tunnel",
+          "start_s": 54.12,
+          "end_s": 54.34,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 54.34,
+      "end_s": 55.54,
+      "words": [
+        {
+          "text": "air,",
+          "start_s": 54.34,
+          "end_s": 54.62,
+          "emphasize": false
+        },
+        {
+          "text": "the",
+          "start_s": 55.06,
+          "end_s": 55.12,
+          "emphasize": false
+        },
+        {
+          "text": "beak",
+          "start_s": 55.12,
+          "end_s": 55.42,
+          "emphasize": false
+        },
+        {
+          "text": "nose",
+          "start_s": 55.42,
+          "end_s": 55.54,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 55.54,
+      "end_s": 57.24,
+      "words": [
+        {
+          "text": "smoothly",
+          "start_s": 55.54,
+          "end_s": 56.0,
+          "emphasize": false
+        },
+        {
+          "text": "slides",
+          "start_s": 56.0,
+          "end_s": 56.54,
+          "emphasize": false
+        },
+        {
+          "text": "air",
+          "start_s": 56.54,
+          "end_s": 56.92,
+          "emphasize": false
+        },
+        {
+          "text": "around",
+          "start_s": 56.92,
+          "end_s": 57.24,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 57.24,
+      "end_s": 57.56,
+      "words": [
+        {
+          "text": "the",
+          "start_s": 57.24,
+          "end_s": 57.38,
+          "emphasize": false
+        },
+        {
+          "text": "train.",
+          "start_s": 57.38,
+          "end_s": 57.56,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 58.0,
+      "end_s": 58.66,
+      "words": [
+        {
+          "text": "The",
+          "start_s": 58.0,
+          "end_s": 58.1,
+          "emphasize": false
+        },
+        {
+          "text": "results",
+          "start_s": 58.1,
+          "end_s": 58.3,
+          "emphasize": false
+        },
+        {
+          "text": "were",
+          "start_s": 58.3,
+          "end_s": 58.52,
+          "emphasize": false
+        },
+        {
+          "text": "huge:",
+          "start_s": 58.52,
+          "end_s": 58.66,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 59.12,
+      "end_s": 60.08,
+      "words": [
+        {
+          "text": "thirty",
+          "start_s": 59.12,
+          "end_s": 59.4,
+          "emphasize": false
+        },
+        {
+          "text": "percent",
+          "start_s": 59.4,
+          "end_s": 59.68,
+          "emphasize": true
+        },
+        {
+          "text": "less",
+          "start_s": 59.68,
+          "end_s": 59.9,
+          "emphasize": false
+        },
+        {
+          "text": "air",
+          "start_s": 59.9,
+          "end_s": 60.08,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 60.08,
+      "end_s": 61.32,
+      "words": [
+        {
+          "text": "pressure,",
+          "start_s": 60.08,
+          "end_s": 60.34,
+          "emphasize": false
+        },
+        {
+          "text": "fifteen",
+          "start_s": 60.7,
+          "end_s": 61.01,
+          "emphasize": true
+        },
+        {
+          "text": "percent",
+          "start_s": 61.01,
+          "end_s": 61.32,
+          "emphasize": true
+        }
+      ]
+    },
+    {
+      "start_s": 61.32,
+      "end_s": 61.94,
+      "words": [
+        {
+          "text": "less",
+          "start_s": 61.32,
+          "end_s": 61.54,
+          "emphasize": false
+        },
+        {
+          "text": "electricity,",
+          "start_s": 61.54,
+          "end_s": 61.94,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 62.52,
+      "end_s": 63.3,
+      "words": [
+        {
+          "text": "and",
+          "start_s": 62.52,
+          "end_s": 62.56,
+          "emphasize": false
+        },
+        {
+          "text": "ten",
+          "start_s": 62.56,
+          "end_s": 62.84,
+          "emphasize": true
+        },
+        {
+          "text": "percent",
+          "start_s": 62.84,
+          "end_s": 63.12,
+          "emphasize": true
+        },
+        {
+          "text": "more",
+          "start_s": 63.12,
+          "end_s": 63.3,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 63.3,
+      "end_s": 63.5,
+      "words": [
+        {
+          "text": "speed.",
+          "start_s": 63.3,
+          "end_s": 63.5,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 64.02,
+      "end_s": 64.42,
+      "words": [
+        {
+          "text": "Right",
+          "start_s": 64.02,
+          "end_s": 64.06,
+          "emphasize": false
+        },
+        {
+          "text": "on",
+          "start_s": 64.06,
+          "end_s": 64.2,
+          "emphasize": false
+        },
+        {
+          "text": "the",
+          "start_s": 64.2,
+          "end_s": 64.28,
+          "emphasize": false
+        },
+        {
+          "text": "meter,",
+          "start_s": 64.28,
+          "end_s": 64.42,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 64.56,
+      "end_s": 65.0,
+      "words": [
+        {
+          "text": "Bolt",
+          "start_s": 64.56,
+          "end_s": 64.64,
+          "emphasize": false
+        },
+        {
+          "text": "—",
+          "start_s": 64.64,
+          "end_s": 65.0,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 65.0,
+      "end_s": 66.3,
+      "words": [
+        {
+          "text": "whisper",
+          "start_s": 65.0,
+          "end_s": 65.28,
+          "emphasize": false
+        },
+        {
+          "text": "quiet",
+          "start_s": 65.28,
+          "end_s": 65.64,
+          "emphasize": false
+        },
+        {
+          "text": "under",
+          "start_s": 65.64,
+          "end_s": 65.94,
+          "emphasize": false
+        },
+        {
+          "text": "seventy",
+          "start_s": 65.94,
+          "end_s": 66.3,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 66.3,
+      "end_s": 67.32,
+      "words": [
+        {
+          "text": "decibels",
+          "start_s": 66.3,
+          "end_s": 66.8,
+          "emphasize": false
+        },
+        {
+          "text": "at",
+          "start_s": 66.8,
+          "end_s": 67.0,
+          "emphasize": false
+        },
+        {
+          "text": "two",
+          "start_s": 67.0,
+          "end_s": 67.16,
+          "emphasize": false
+        },
+        {
+          "text": "hundred",
+          "start_s": 67.16,
+          "end_s": 67.32,
+          "emphasize": true
+        }
+      ]
+    },
+    {
+      "start_s": 67.32,
+      "end_s": 68.16,
+      "words": [
+        {
+          "text": "miles",
+          "start_s": 67.32,
+          "end_s": 67.74,
+          "emphasize": false
+        },
+        {
+          "text": "per",
+          "start_s": 67.74,
+          "end_s": 67.96,
+          "emphasize": false
+        },
+        {
+          "text": "hour,",
+          "start_s": 67.96,
+          "end_s": 68.16,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 68.56,
+      "end_s": 69.1,
+      "words": [
+        {
+          "text": "straight",
+          "start_s": 68.56,
+          "end_s": 68.74,
+          "emphasize": false
+        },
+        {
+          "text": "from",
+          "start_s": 68.74,
+          "end_s": 68.94,
+          "emphasize": false
+        },
+        {
+          "text": "nature.",
+          "start_s": 68.94,
+          "end_s": 69.1,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 69.6,
+      "end_s": 70.14,
+      "words": [
+        {
+          "text": "Would",
+          "start_s": 69.6,
+          "end_s": 69.66,
+          "emphasize": false
+        },
+        {
+          "text": "you",
+          "start_s": 69.66,
+          "end_s": 69.76,
+          "emphasize": false
+        },
+        {
+          "text": "ride",
+          "start_s": 69.76,
+          "end_s": 70.0,
+          "emphasize": false
+        },
+        {
+          "text": "a",
+          "start_s": 70.0,
+          "end_s": 70.14,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 70.14,
+      "end_s": 71.92,
+      "words": [
+        {
+          "text": "two-hundred-mile-per-hour",
+          "start_s": 70.14,
+          "end_s": 70.87,
+          "emphasize": false
+        },
+        {
+          "text": "bird-nose",
+          "start_s": 70.87,
+          "end_s": 71.6,
+          "emphasize": false
+        },
+        {
+          "text": "train?",
+          "start_s": 71.6,
+          "end_s": 71.92,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 72.68,
+      "end_s": 73.92,
+      "words": [
+        {
+          "text": "Follow",
+          "start_s": 72.68,
+          "end_s": 72.92,
+          "emphasize": false
+        },
+        {
+          "text": "FailSafe",
+          "start_s": 72.92,
+          "end_s": 73.4,
+          "emphasize": false
+        },
+        {
+          "text": "Lab",
+          "start_s": 73.4,
+          "end_s": 73.6,
+          "emphasize": false
+        },
+        {
+          "text": "before",
+          "start_s": 73.6,
+          "end_s": 73.92,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 73.92,
+      "end_s": 74.72,
+      "words": [
+        {
+          "text": "the",
+          "start_s": 73.92,
+          "end_s": 74.08,
+          "emphasize": false
+        },
+        {
+          "text": "next",
+          "start_s": 74.08,
+          "end_s": 74.18,
+          "emphasize": false
+        },
+        {
+          "text": "machine",
+          "start_s": 74.18,
+          "end_s": 74.4,
+          "emphasize": false
+        },
+        {
+          "text": "breaks",
+          "start_s": 74.4,
+          "end_s": 74.72,
+          "emphasize": false
+        }
+      ]
+    },
+    {
+      "start_s": 74.72,
+      "end_s": 75.8,
+      "words": [
+        {
+          "text": "—",
+          "start_s": 74.72,
+          "end_s": 74.8,
+          "emphasize": false
+        },
+        {
+          "text": "and",
+          "start_s": 74.8,
+          "end_s": 75.44,
+          "emphasize": false
+        },
+        {
+          "text": "comment",
+          "start_s": 75.44,
+          "end_s": 75.64,
+          "emphasize": false
+        },
+        {
+          "text": "YES",
+          "start_s": 75.64,
+          "end_s": 75.8,
+          "emphasize": true
+        }
+      ]
+    },
+    {
+      "start_s": 75.8,
+      "end_s": 76.22,
+      "words": [
+        {
+          "text": "or",
+          "start_s": 75.8,
+          "end_s": 76.06,
+          "emphasize": false
+        },
+        {
+          "text": "NO.",
+          "start_s": 76.06,
+          "end_s": 76.22,
+          "emphasize": true
+        }
+      ]
+    }
+  ]
+}

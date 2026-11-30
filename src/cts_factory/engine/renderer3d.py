@@ -261,6 +261,71 @@ def _draw_textured_quad(
         canvas[y0:y1, x0:x1] = out.astype(np.uint8)
 
 
+_GRAIN_CACHE: dict[tuple[int, int], tuple[np.ndarray, np.ndarray]] = {}
+_SCURVE_LUT: np.ndarray = np.clip(
+    np.round(
+        (
+            np.linspace(0.0, 1.0, 256, dtype=np.float32)
+            + 0.14
+            * (np.linspace(0.0, 1.0, 256, dtype=np.float32) - 0.5)
+            * (1.0 - np.abs(np.linspace(0.0, 1.0, 256, dtype=np.float32) - 0.5) * 2.0)
+        )
+        * 255.0
+    ),
+    0,
+    255,
+).astype(np.uint8)
+_SAT_MAT: np.ndarray = np.array(
+    [
+        [1.0 + 0.10 * (2.0 / 3.0), -0.10 / 3.0, -0.10 / 3.0],
+        [-0.10 / 3.0, 1.0 + 0.10 * (2.0 / 3.0), -0.10 / 3.0],
+        [-0.10 / 3.0, -0.10 / 3.0, 1.0 + 0.10 * (2.0 / 3.0)],
+    ],
+    dtype=np.float32,
+)
+
+
+def _polish_frame(canvas: np.ndarray, fg_mask: np.ndarray) -> np.ndarray:
+    """Fast studio finish (no ray tracing): soft drop-shadow/AO halo, gentle unsharp, S-curve LUT, sat lift, static grain."""
+    H, W = canvas.shape[:2]
+    qh, qw = max(1, H // 4), max(1, W // 4)
+    m_small = cv2.resize(fg_mask, (qw, qh), interpolation=cv2.INTER_AREA).astype(np.float32) * (1.0 / 255.0)
+    # Soft drop shadow: shifted down/right + tight AO halo hugging the silhouette (all at 1/4 res)
+    M = np.float32([[1, 0, 5], [0, 1, 9]])
+    shifted = cv2.warpAffine(m_small, M, (qw, qh))
+    drop = cv2.GaussianBlur(shifted, (0, 0), 7.0)
+    halo = cv2.GaussianBlur(m_small, (0, 0), 3.0)
+    sh_q = np.clip(drop * 0.50 + halo * 0.22, 0.0, 0.62)
+    # Apply silhouette exclusion in quarter-res then refine crisp foreground with uint8 mask
+    shade_q = np.clip((1.0 - sh_q * (1.0 - m_small)) * 255.0, 0, 255).astype(np.uint8)
+    shade_u8 = cv2.resize(shade_q, (W, H), interpolation=cv2.INTER_LINEAR)
+    # Keep opaque foreground strictly unshaded by its own drop shadow
+    cv2.bitwise_or(shade_u8, fg_mask, dst=shade_u8)
+    out = cv2.multiply(canvas, cv2.merge([shade_u8, shade_u8, shade_u8]), scale=1.0 / 255.0, dtype=cv2.CV_8U)
+
+    # Gentle unsharp mask in uint8 SIMD: out = 1.38*out - 0.38*blur
+    blur = cv2.GaussianBlur(out, (7, 7), 1.6)
+    out = cv2.addWeighted(out, 1.38, blur, -0.38, 0.0)
+
+    # Soft S-curve contrast via 256-entry LUT + 1.10x saturation lift via 3x3 matrix
+    out = cv2.LUT(out, _SCURVE_LUT)
+    out = cv2.transform(out, _SAT_MAT)
+
+    # Static grain (same every frame: hides banding without temporal noise)
+    pair = _GRAIN_CACHE.get((H, W))
+    if pair is None:
+        rng = np.random.default_rng(7)
+        g = np.round(rng.normal(0.0, 1.5, (H, W))).astype(np.int16)
+        gp = np.repeat(np.clip(g, 0, 12).astype(np.uint8)[:, :, None], 3, axis=2)
+        gn = np.repeat(np.clip(-g, 0, 12).astype(np.uint8)[:, :, None], 3, axis=2)
+        pair = (gp, gn)
+        _GRAIN_CACHE[(H, W)] = pair
+    gp, gn = pair
+    out = cv2.add(out, gp)
+    out = cv2.subtract(out, gn)
+    return out
+
+
 @dataclass
 class _RenderItem:
     depth: float
@@ -613,6 +678,45 @@ class Scene3D:
         underwater: bool = False,
     ) -> None:
         """Atmospheric 3D perspective lab floor grid (strictly behind foreground geometry) + subtle bokeh."""
+        pu, pv, pz, psc = self.cam.project_point((0.0, y_level, 0.0))
+        if pz > 0.3:
+            prx = int(max(60, min(700, 3.0 * psc)))
+            pry = int(prx * 0.30)
+
+            def _pool(c: np.ndarray, _u: int = int(pu), _v: int = int(pv), _rx: int = prx, _ry: int = pry) -> None:
+                Hh, Ww = c.shape[:2]
+                sig = max(8.0, _ry * 0.45)
+                mg = int(3.4 * sig) + 8  # margin >= 3 sigma so the blurred pool never shows a clipped rectangle edge
+                x0, x1 = max(0, _u - _rx - mg), min(Ww, _u + _rx + mg)
+                y0, y1 = max(0, _v - _ry - mg), min(Hh, _v + _ry + mg)
+                rw, rh = x1 - x0, y1 - y0
+                if rw < 8 or rh < 8:
+                    return
+                # Compute large-sigma radial light pool at 1/8 resolution (visually identical, ~400x faster)
+                ds = 8
+                sw, sh = max(4, rw // ds), max(4, rh // ds)
+                sx, sy = sw / float(rw), sh / float(rh)
+                buf = np.zeros((sh, sw), dtype=np.float32)
+                cv2.ellipse(
+                    buf,
+                    (int(round((_u - x0) * sx)), int(round((_v - y0) * sy))),
+                    (max(1, int(round(_rx * sx))), max(1, int(round(_ry * sy)))),
+                    0,
+                    0,
+                    360,
+                    1.0,
+                    -1,
+                    lineType=cv2.LINE_AA,
+                )
+                buf = cv2.GaussianBlur(buf, (0, 0), max(1.0, sig * sy))
+                # BGR light-pool tint (cool cyan-blue) scaled to uint8 additive layer
+                tint = np.array([40.0, 30.0, 14.0], dtype=np.float32)
+                add_small = np.clip(buf[:, :, None] * tint[None, None, :], 0, 255).astype(np.uint8)
+                add_full = cv2.resize(add_small, (rw, rh), interpolation=cv2.INTER_LINEAR)
+                cv2.add(c[y0:y1, x0:x1], add_full, dst=c[y0:y1, x0:x1])
+
+            self._items.append(_RenderItem(pz + 60.0, "custom", (_pool,)))
+
         n = int(span / step)
         for i in range(-n, n + 1):
             coord = i * step
@@ -645,6 +749,7 @@ class Scene3D:
         """Depth-sort 3D primitives, rasterize PBR textures/spheres/shadows, and apply optical bloom."""
         canvas = bg_bgr.copy()
         self._items.sort(key=lambda item: item.depth, reverse=True)
+        fg_mask = np.zeros(canvas.shape[:2], dtype=np.uint8)  # opaque foreground coverage (drives soft drop shadow / AO halo)
 
         for item in self._items:
             if item.kind == "shadow":
@@ -663,6 +768,8 @@ class Scene3D:
 
             elif item.kind == "poly":
                 poly, bgr, edge_col, edge_w, alpha, texture = item.payload
+                if alpha >= 0.99 and item.depth < 45.0:
+                    cv2.fillConvexPoly(fg_mask, poly, 255)
                 if texture is not None:
                     _draw_textured_quad(canvas, poly, bgr, texture, alpha=alpha)
                 elif alpha >= 0.99:
@@ -692,6 +799,7 @@ class Scene3D:
                     r_bin = min(240, max(16, int(round(max(pr_x, pr_y) / 16.0)) * 16))
                     spr, alp = _shaded_sphere_sprite(rgb, r_bin, round(metallic, 2), rim_rgb, round(emissive, 2))
                     _blend_sprite(canvas, spr, alp, u, v, tw, th)
+                    cv2.ellipse(fg_mask, (int(round(u)), int(round(v))), (max(1, tw // 2), max(1, th // 2)), 0, 0, 360, 255, -1)
 
             elif item.kind == "custom":
                 item.payload[0](canvas)
@@ -723,4 +831,4 @@ class Scene3D:
             glow_full = cv2.resize(glow_mix, (W, H), interpolation=cv2.INTER_LINEAR)
             canvas = cv2.add(canvas, glow_full)
 
-        return canvas
+        return _polish_frame(canvas, fg_mask)

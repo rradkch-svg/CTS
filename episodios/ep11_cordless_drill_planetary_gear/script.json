@@ -1,0 +1,170 @@
+{
+  "episode_id": "ep11",
+  "slug": "ep11_cordless_drill_planetary_gear",
+  "title": "Why a 15,360 RPM Drill Doesn't Snap Your Wrist",
+  "hook_text": "WHY DOESN'T THIS SNAP YOUR WRIST?",
+  "cta_text": "Comment YES or NO",
+  "bpm": 116,
+  "cover_headline": [
+    "15,360 RPM MOTOR.",
+    "WHY NO WRIST SNAP?"
+  ],
+  "publish_meta": {
+    "youtube_title": "Why a 15,360 RPM Drill Doesn't Snap Your Wrist",
+    "youtube_description": "",
+    "ig_tiktok_caption": "A 15,360 RPM cordless drill motor spins faster than an F1 engine — then a 16:1 planetary gearbox drops it to 960 brutal bit RPM with 16x torque! Without its hidden spring-ball clutch, a stuck screw would snap your wrist. Would you use a drill with no clutch? Comment YES or NO.",
+    "hashtags": [
+      "#engineering",
+      "#howitworks",
+      "#powertools",
+      "#mechanicalengineering",
+      "#physics",
+      "#failsafelab"
+    ],
+    "pinned_comment": "Be honest — would you ever use a high-torque 18V drill WITH NO CLUTCH? Comment YES or NO",
+    "related_video_slot": "ep12_car_airbag_explosion",
+    "schedule_hour": "12:00",
+    "ai_disclosure": false
+  },
+  "beats": [
+    {
+      "id": "b01_hook_wrist_risk",
+      "act": "hook",
+      "narration_text": "A 15,360 RPM drill can snap your wrist in a blink — unless one hidden part saves you.",
+      "voice_direction": "Fast crisp urgent hook at 1.08x pace; sharp punch on snap your wrist and hidden part saves you.",
+      "camera_preset": "FRAME0_HERO",
+      "scene_key": "drill_wrist_risk_hero",
+      "sfx_cues": [
+        { "name": "servo_hum", "offset_s": 0.1, "gain_db": -5.5, "pan": 0.0 },
+        { "name": "wedge_lock_slam", "offset_s": 1.6, "gain_db": -5.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.12
+    },
+    {
+      "id": "b02_slow_ramp_bolt",
+      "act": "hook",
+      "narration_text": "Hold tight, Bolt — at 256 turns a second, slow time a thousand times to see what saves your wrist.",
+      "voice_direction": "Snappy 1.08x pace; playful urgent cue to Bolt.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "bolt_drill_slowdown",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.0, "gain_db": -8.5, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.0, "gain_db": -10.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.12
+    },
+    {
+      "id": "b03_motor_fast_weak",
+      "act": "mechanism",
+      "narration_text": "Step one: copper coils spin a tiny motor faster than Formula One — crazy fast, yet too weak to drive a screw.",
+      "voice_direction": "Fast 1.08x pace; crisp contrast between faster than Formula One and too weak.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "motor_coils_magnet",
+      "sfx_cues": [
+        { "name": "servo_hum", "offset_s": 0.2, "gain_db": -9.5, "pan": 0.0 },
+        { "name": "friction_screech", "offset_s": 3.0, "gain_db": -9.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b04_planetary_gears",
+      "act": "mechanism",
+      "narration_text": "Step two: planetary gears. A central sun gear drives three steel planets inside a toothed outer ring.",
+      "voice_direction": "Snappy 1.08x visual reveal on sun gear and three steel planets.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "planetary_gear_exploded",
+      "sfx_cues": [
+        { "name": "gear_ratchet", "offset_s": 0.3, "gain_db": -7.5, "pan": 0.0 },
+        { "name": "metal_clank", "offset_s": 2.1, "gain_db": -7.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b05_rpm_to_torque_960",
+      "act": "mechanism",
+      "narration_text": "Two stages drop speed sixteen times — turning 15,360 motor RPM into 960 brutal bit RPM with 16 times the torque.",
+      "voice_direction": "Crisp fast 1.08x mathematical punch on 960 brutal bit RPM and 16 times the torque.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "planetary_torque_16x",
+      "sfx_cues": [
+        { "name": "gear_ratchet", "offset_s": 0.3, "gain_db": -7.0, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.2, "gain_db": -10.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b06_no_clutch_wrist_snap",
+      "act": "escalation",
+      "narration_text": "Now watch with NO clutch, Bolt — the screw stops, the bit locks, and 16x torque kicks the drill straight into your wrist!",
+      "voice_direction": "Urgent 1.08x dramatic failsafe climax on NO clutch and straight into your wrist.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "no_clutch_wrist_snap",
+      "sfx_cues": [
+        { "name": "wedge_lock_slam", "offset_s": 1.7, "gain_db": -3.5, "pan": 0.0 },
+        { "name": "alarm_ping", "offset_s": 2.1, "gain_db": -7.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.16
+    },
+    {
+      "id": "b07_clutch_numbered_ring",
+      "act": "mechanism",
+      "narration_text": "Step three: those numbered rings squeeze steel springs, pressing tiny steel balls against the gear ring.",
+      "voice_direction": "Sharp 1.08x 'aha!' clarity on numbered rings and tiny steel balls.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "clutch_springs_balls",
+      "sfx_cues": [
+        { "name": "gear_ratchet", "offset_s": 0.3, "gain_db": -6.5, "pan": 0.0 },
+        { "name": "metal_clank", "offset_s": 2.0, "gain_db": -7.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b08_clutch_slip_failsafe",
+      "act": "climax",
+      "narration_text": "Try it WITH the clutch, Bolt — hit the torque limit, the balls pop over the bumps, and it clicks harmlessly!",
+      "voice_direction": "Energetic 1.08x triumphant payoff on pop over the bumps and clicks harmlessly.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "clutch_slip_click",
+      "sfx_cues": [
+        { "name": "gear_ratchet", "offset_s": 1.5, "gain_db": -3.5, "pan": 0.0 },
+        { "name": "gear_ratchet", "offset_s": 2.0, "gain_db": -4.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b09_real_speed_payoff",
+      "act": "climax",
+      "narration_text": "Full speed: 15,360 at the motor, 960 at the bit, and one click saving your wrist every time.",
+      "voice_direction": "Snappy 1.08x satisfying ramp back to real speed.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "drill_real_speed_finish",
+      "sfx_cues": [
+        { "name": "servo_hum", "offset_s": 0.2, "gain_db": -6.0, "pan": 0.0 },
+        { "name": "gear_ratchet", "offset_s": 2.0, "gain_db": -5.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b10_cta_loop",
+      "act": "cta",
+      "narration_text": "Would you use a drill with no clutch? Follow FailSafe Lab, comment YES or NO — because without it...",
+      "voice_direction": "Snappy 1.08x warm close trailing cleanly into the loop on because without it.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "verdict_cta_card",
+      "sfx_cues": [
+        { "name": "ui_tick", "offset_s": 0.1, "gain_db": -10.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.06
+    }
+  ]
+}

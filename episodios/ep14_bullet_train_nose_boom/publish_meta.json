@@ -1,0 +1,26 @@
+{
+  "episode_id": "ep14",
+  "slug": "ep14_bullet_train_nose_boom",
+  "channel_name": "FailSafe Lab",
+  "handle": "@FailSafeLab",
+  "language": "en-US",
+  "youtube_title": "Why Bullet Trains COPY a Bird's Beak",
+  "youtube_title_length": 36,
+  "youtube_description": "",
+  "ig_tiktok_caption": "When Japan's 200 mph Shinkansen bullet trains entered narrow tunnels, they slammed air like a piston — blasting thunderous sonic booms a quarter mile away. One bird-watching engineer copied a kingfisher's beak and made the train 10% faster, 15% greener, and whisper quiet. Would you ride at 200 mph? Comment YES or NO.",
+  "hashtags": [
+    "#engineering",
+    "#bullettrain",
+    "#biomimicry",
+    "#aerodynamics",
+    "#howitworks",
+    "#failsafelab"
+  ],
+  "pinned_comment": "Nature solved a 200 mph aerodynamics problem millions of years before engineers did — would you ride this train at full speed? Comment YES or NO",
+  "related_video_slot": "ep15_skyscraper_mass_damper",
+  "schedule_hour": "12:00",
+  "ai_disclosure": false,
+  "never_delete_stalled_shorts": true,
+  "review_metrics_after_hours": 48,
+  "stayed_to_watch_target_pct": 75.0
+}

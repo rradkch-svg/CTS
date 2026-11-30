@@ -1,0 +1,197 @@
+{
+  "episode_id": "ep13",
+  "slug": "ep13_nuclear_submarine_ballast",
+  "title": "How a 20,000-Ton Sub SINKS On Command",
+  "hook_text": "20,000 TONS. SINKS IN SECONDS.",
+  "cta_text": "Comment YES or NO",
+  "bpm": 106,
+  "cover_headline": [
+    "20,000 TONS.",
+    "ROCKETS BACK UP."
+  ],
+  "publish_meta": {
+    "youtube_title": "How a 20,000-Ton Sub SINKS On Command",
+    "youtube_description": "",
+    "ig_tiktok_caption": "How do you sink 20,000 tons of solid steel on command — and rocket it back through the ocean surface in an emergency? Double-hull ballast tanks, top vent valves, and 4,500 PSI compressed-air flasks. Would you ever ride in an emergency blow? Comment YES or NO.",
+    "hashtags": [
+      "#engineering",
+      "#submarine",
+      "#howitworks",
+      "#physics",
+      "#buoyancy",
+      "#failsafelab"
+    ],
+    "pinned_comment": "Imagine standing inside a 20,000-ton submarine during a 4,500 PSI emergency blow straight through the waves — would you try it? Comment YES or NO",
+    "related_video_slot": "ep14_bullet_train_nose_boom",
+    "schedule_hour": "12:00",
+    "ai_disclosure": false
+  },
+  "beats": [
+    {
+      "id": "b01_hook",
+      "act": "hook",
+      "narration_text": "How does a twenty-thousand-ton steel submarine sink beneath the waves on command — and rocket back to the sky?",
+      "voice_direction": "Deep authoritative maritime hook at 1.03x pace; punch on sink and rocket back.",
+      "camera_preset": "FRAME0_HERO",
+      "scene_key": "sub_surface_hero",
+      "sfx_cues": [
+        { "name": "deep_sonar_pulse", "offset_s": 0.15, "gain_db": -6.0, "pan": 0.0 },
+        { "name": "pressure_rumble", "offset_s": 1.4, "gain_db": -8.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.18
+    },
+    {
+      "id": "b02_bolt_conning_tower",
+      "act": "hook",
+      "narration_text": "Close the hatch, Bolt — we are diving deep. The entire trick comes down to controlling density inside a double hull.",
+      "voice_direction": "Playful captain cue to Bolt, then clean physics clarity.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "bolt_sub_dive_hatch",
+      "sfx_cues": [
+        { "name": "metal_clank", "offset_s": 0.5, "gain_db": -5.5, "pan": 0.0 },
+        { "name": "whoosh_cut", "offset_s": 2.0, "gain_db": -9.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "WEIGHT", "value": "20,000 TONS" },
+      "pause_after_s": 0.22
+    },
+    {
+      "id": "b03_double_hull_cutaway",
+      "act": "mechanism",
+      "narration_text": "Step one: peel back the outer hull. Wrapped around the crew pressure hull sit massive empty rooms called main ballast tanks.",
+      "voice_direction": "Crisp cutaway explanation on main ballast tanks.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "ballast_tanks_cutaway",
+      "sfx_cues": [
+        { "name": "servo_hum", "offset_s": 0.3, "gain_db": -10.0, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.4, "gain_db": -11.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "STEP 1", "value": "BALLAST TANKS" },
+      "pause_after_s": 0.22
+    },
+    {
+      "id": "b04_surface_buoyancy",
+      "act": "mechanism",
+      "narration_text": "Filled with air, the submarine weighs less than the seawater it pushes aside, so buoyancy holds it safely afloat.",
+      "voice_direction": "Clear physics intuition on buoyancy holds it safely afloat.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "buoyancy_air_float",
+      "sfx_cues": [
+        { "name": "deep_sonar_pulse", "offset_s": 0.5, "gain_db": -10.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "TANK STATE", "value": "BUOYANT AIR" },
+      "pause_after_s": 0.22
+    },
+    {
+      "id": "b05_top_vents_open",
+      "act": "mechanism",
+      "narration_text": "Step two: to dive, hydraulic vents pop open on top while open flood ports underneath let heavy ocean water rush in.",
+      "voice_direction": "Crisp mechanical punch on hydraulic vents pop open and rush in.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "vent_valves_flooding",
+      "sfx_cues": [
+        { "name": "hydraulic_hiss", "offset_s": 0.4, "gain_db": -6.0, "pan": 0.0 },
+        { "name": "pressure_rumble", "offset_s": 1.3, "gain_db": -7.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "STEP 2", "value": "VENTS OPEN" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b06_neutral_buoyancy",
+      "act": "mechanism",
+      "narration_text": "Once the tanks fill with seawater, the submarine reaches neutral buoyancy — hovering weightless underwater like a spacecraft in orbit.",
+      "voice_direction": "Smooth awe on hovering weightless underwater.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "neutral_buoyancy_cruise",
+      "sfx_cues": [
+        { "name": "deep_sonar_pulse", "offset_s": 0.3, "gain_db": -8.5, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.4, "gain_db": -11.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "DENSITY", "value": "NEUTRAL HOVER" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b07_hydroplane_wings",
+      "act": "mechanism",
+      "narration_text": "Step three: now it steers up or down just like an airplane using tilting steel fins called diving planes.",
+      "voice_direction": "Clean visual clarity on tilting steel fins.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "hydroplane_wings_pitch",
+      "sfx_cues": [
+        { "name": "servo_hum", "offset_s": 0.4, "gain_db": -9.5, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.2, "gain_db": -10.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "STEP 3", "value": "DIVING PLANES" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b08_emergency_deep_problem",
+      "act": "escalation",
+      "narration_text": "But what if the reactor scrams eight hundred feet down and Bolt needs to reach the surface right now?",
+      "voice_direction": "Rising dramatic urgency on eight hundred feet down.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "deep_emergency_alarm",
+      "sfx_cues": [
+        { "name": "alarm_ping", "offset_s": 0.3, "gain_db": -7.5, "pan": 0.0 },
+        { "name": "hull_creak", "offset_s": 1.5, "gain_db": -7.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "EMERGENCY", "value": "800 FT DEEP" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b09_4500psi_air_flasks",
+      "act": "climax",
+      "narration_text": "Step four: emergency blow! Huge steel flasks unleash four thousand five hundred PSI compressed air straight into the ballast tanks.",
+      "voice_direction": "Explosive triumphant hit on emergency blow and four thousand five hundred PSI.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "high_pressure_air_blow",
+      "sfx_cues": [
+        { "name": "wedge_lock_slam", "offset_s": 0.3, "gain_db": -4.5, "pan": 0.0 },
+        { "name": "hydraulic_hiss", "offset_s": 0.9, "gain_db": -4.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "STEP 4", "value": "4,500 PSI BLOW" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b10_water_blasted_out",
+      "act": "climax",
+      "narration_text": "That air blast pushes hundreds of tons of seawater out the bottom flood ports in seconds — no electric pump required.",
+      "voice_direction": "Authoritative engineering finality on no electric pump required.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "ballast_water_expulsion",
+      "sfx_cues": [
+        { "name": "pressure_rumble", "offset_s": 0.2, "gain_db": -6.0, "pan": 0.0 },
+        { "name": "hydraulic_hiss", "offset_s": 1.6, "gain_db": -6.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "FAIL-SAFE", "value": "ZERO POWER" },
+      "pause_after_s": 0.24
+    },
+    {
+      "id": "b11_bolt_breach_surface",
+      "act": "climax",
+      "narration_text": "The twenty-thousand-ton hull rockets upward at a steep angle and breaches clear of the waves — nice landing, Bolt!",
+      "voice_direction": "Warm celebratory roar as the sub breaches the ocean surface.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "sub_emergency_breach",
+      "sfx_cues": [
+        { "name": "implosion_thud", "offset_s": 0.4, "gain_db": -5.5, "pan": 0.0 },
+        { "name": "whoosh_cut", "offset_s": 1.2, "gain_db": -6.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "BREACH", "value": "SAFELY SURFACED" },
+      "pause_after_s": 0.22
+    },
+    {
+      "id": "b12_cta",
+      "act": "cta",
+      "narration_text": "Would you ride inside an emergency blow? Follow FailSafe Lab before the next machine breaks — and comment YES or NO.",
+      "voice_direction": "Snappy warm close; crisp emphasis on Follow FailSafe Lab and YES or NO.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "verdict_cta_card",
+      "sfx_cues": [
+        { "name": "ui_tick", "offset_s": 0.1, "gain_db": -10.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "YOUR CALL", "value": "YES OR NO" },
+      "pause_after_s": 0.35
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "total_duration_s": 77.5623,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook",
+      "start_s": 0.05,
+      "end_s": 6.6189,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep13_nuclear_submarine_ballast/cache/tts/b01_hook_eb7dbf2b8cfd.wav",
+      "narration_text": "How does a twenty-thousand-ton steel submarine sink beneath the waves on command — and rocket back to the sky?"
+    },
+    {
+      "id": "b02_bolt_conning_tower",
+      "start_s": 6.7989,
+      "end_s": 12.8694,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep13_nuclear_submarine_ballast/cache/tts/b02_bolt_conning_tower_3fb499f5b931.wav",
+      "narration_text": "Close the hatch, Bolt — we are diving deep. The entire trick comes down to controlling density inside a double hull."
+    },
+    {
+      "id": "b03_double_hull_cutaway",
+      "start_s": 13.0894,
+      "end_s": 20.2751,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep13_nuclear_submarine_ballast/cache/tts/b03_double_hull_cutaway_cd1b5275bdc9.wav",
+      "narration_text": "Step one: peel back the outer hull. Wrapped around the crew pressure hull sit massive empty rooms called main ballast tanks."
+    },
+    {
+      "id": "b04_surface_buoyancy",
+      "start_s": 20.4951,
+      "end_s": 25.7603,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep13_nuclear_submarine_ballast/cache/tts/b04_surface_buoyancy_2e4c319e5084.wav",
+      "narration_text": "Filled with air, the submarine weighs less than the seawater it pushes aside, so buoyancy holds it safely afloat."
+    },
+    {
+      "id": "b05_top_vents_open",
+      "start_s": 25.9803,
+      "end_s": 34.0395,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep13_nuclear_submarine_ballast/cache/tts/b05_top_vents_open_9df81331e65e.wav",
+      "narration_text": "Step two: to dive, hydraulic vents pop open on top while open flood ports underneath let heavy ocean water rush in."
+    },
+    {
+      "id": "b06_neutral_buoyancy",
+      "start_s": 34.2795,
+      "end_s": 40.3346,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep13_nuclear_submarine_ballast/cache/tts/b06_neutral_buoyancy_03514e816586.wav",
+      "narration_text": "Once the tanks fill with seawater, the submarine reaches neutral buoyancy — hovering weightless underwater like a spacecraft in orbit."
+    },
+    {
+      "id": "b07_hydroplane_wings",
+      "start_s": 40.5746,
+      "end_s": 46.05,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep13_nuclear_submarine_ballast/cache/tts/b07_hydroplane_wings_ff6e6ca8ac03.wav",
+      "narration_text": "Step three: now it steers up or down just like an airplane using tilting steel fins called diving planes."
+    },
+    {
+      "id": "b08_emergency_deep_problem",
+      "start_s": 46.29,
+      "end_s": 50.736,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep13_nuclear_submarine_ballast/cache/tts/b08_emergency_deep_problem_42a8bf2a8bbd.wav",
+      "narration_text": "But what if the reactor scrams eight hundred feet down and Bolt needs to reach the surface right now?"
+    },
+    {
+      "id": "b09_4500psi_air_flasks",
+      "start_s": 50.976,
+      "end_s": 58.4765,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep13_nuclear_submarine_ballast/cache/tts/b09_4500psi_air_flasks_446e86984470.wav",
+      "narration_text": "Step four: emergency blow! Huge steel flasks unleash four thousand five hundred PSI compressed air straight into the ballast tanks."
+    },
+    {
+      "id": "b10_water_blasted_out",
+      "start_s": 58.7165,
+      "end_s": 64.4442,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep13_nuclear_submarine_ballast/cache/tts/b10_water_blasted_out_eff68c3f981f.wav",
+      "narration_text": "That air blast pushes hundreds of tons of seawater out the bottom flood ports in seconds — no electric pump required."
+    },
+    {
+      "id": "b11_bolt_breach_surface",
+      "start_s": 64.6842,
+      "end_s": 70.2819,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep13_nuclear_submarine_ballast/cache/tts/b11_bolt_breach_surface_98c7d5386e3c.wav",
+      "narration_text": "The twenty-thousand-ton hull rockets upward at a steep angle and breaches clear of the waves — nice landing, Bolt!"
+    },
+    {
+      "id": "b12_cta",
+      "start_s": 70.5019,
+      "end_s": 76.4623,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep13_nuclear_submarine_ballast/cache/tts/b12_cta_b7ac7b7a2c4e.wav",
+      "narration_text": "Would you ride inside an emergency blow? Follow FailSafe Lab before the next machine breaks — and comment YES or NO."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep13_nuclear_submarine_ballast/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep13_nuclear_submarine_ballast/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep13_nuclear_submarine_ballast/narration_envelope.npy"
+}

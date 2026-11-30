@@ -1,0 +1,26 @@
+{
+  "episode_id": "ep13",
+  "slug": "ep13_nuclear_submarine_ballast",
+  "channel_name": "FailSafe Lab",
+  "handle": "@FailSafeLab",
+  "language": "en-US",
+  "youtube_title": "How a 20,000-Ton Sub SINKS On Command",
+  "youtube_title_length": 37,
+  "youtube_description": "",
+  "ig_tiktok_caption": "How do you sink 20,000 tons of solid steel on command — and rocket it back through the ocean surface in an emergency? Double-hull ballast tanks, top vent valves, and 4,500 PSI compressed-air flasks. Would you ever ride in an emergency blow? Comment YES or NO.",
+  "hashtags": [
+    "#engineering",
+    "#submarine",
+    "#howitworks",
+    "#physics",
+    "#buoyancy",
+    "#failsafelab"
+  ],
+  "pinned_comment": "Imagine standing inside a 20,000-ton submarine during a 4,500 PSI emergency blow straight through the waves — would you try it? Comment YES or NO",
+  "related_video_slot": "ep14_bullet_train_nose_boom",
+  "schedule_hour": "12:00",
+  "ai_disclosure": false,
+  "never_delete_stalled_shorts": true,
+  "review_metrics_after_hours": 48,
+  "stayed_to_watch_target_pct": 75.0
+}

@@ -1,0 +1,198 @@
+{
+  "episode_id": "ep14",
+  "slug": "ep14_bullet_train_nose_boom",
+  "title": "Why Bullet Trains COPY a Bird's Beak",
+  "hook_text": "200 MPH TUNNEL SONIC BOOM",
+  "cta_text": "Comment YES or NO",
+  "bpm": 114,
+  "cover_headline": [
+    "200 MPH BOOM.",
+    "SOLVED BY A BIRD."
+  ],
+  "publish_meta": {
+    "youtube_title": "Why Bullet Trains COPY a Bird's Beak",
+    "youtube_description": "",
+    "ig_tiktok_caption": "When Japan's 200 mph Shinkansen bullet trains entered narrow tunnels, they slammed air like a piston — blasting thunderous sonic booms a quarter mile away. One bird-watching engineer copied a kingfisher's beak and made the train 10% faster, 15% greener, and whisper quiet. Would you ride at 200 mph? Comment YES or NO.",
+    "hashtags": [
+      "#engineering",
+      "#bullettrain",
+      "#biomimicry",
+      "#aerodynamics",
+      "#howitworks",
+      "#failsafelab"
+    ],
+    "pinned_comment": "Nature solved a 200 mph aerodynamics problem millions of years before engineers did — would you ride this train at full speed? Comment YES or NO",
+    "related_video_slot": "ep15_skyscraper_mass_damper",
+    "schedule_hour": "12:00",
+    "ai_disclosure": false
+  },
+  "beats": [
+    {
+      "id": "b01_hook",
+      "act": "hook",
+      "narration_text": "When Japan's bullet trains hit two hundred miles per hour into tunnels, they fired literal sonic booms out the far end.",
+      "voice_direction": "High-energy aerodynamic hook at 1.04x pace; sharp punch on sonic booms.",
+      "camera_preset": "FRAME0_HERO",
+      "scene_key": "train_tunnel_boom_hero",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.15, "gain_db": -5.0, "pan": 0.0 },
+        { "name": "implosion_thud", "offset_s": 1.5, "gain_db": -3.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.18
+    },
+    {
+      "id": "b02_bolt_ears_cover",
+      "act": "hook",
+      "narration_text": "Cover your ears, Bolt — residents a quarter mile away heard thunderous blasts every time a train exited. Why?",
+      "voice_direction": "Playful cue to Bolt; curious punch on Why?",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "bolt_tunnel_boom_shock",
+      "sfx_cues": [
+        { "name": "pressure_rumble", "offset_s": 0.3, "gain_db": -6.5, "pan": 0.0 },
+        { "name": "alarm_ping", "offset_s": 2.0, "gain_db": -9.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "EXIT BLAST", "value": "SONIC BOOM" },
+      "pause_after_s": 0.22
+    },
+    {
+      "id": "b03_piston_air_wave",
+      "act": "mechanism",
+      "narration_text": "Step one: inside a tight concrete tunnel, a blunt train nose acts like a giant syringe plunger shoving air ahead of it.",
+      "voice_direction": "Crystal-clear analogy on giant syringe plunger.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "tunnel_piston_pressure",
+      "sfx_cues": [
+        { "name": "pressure_rumble", "offset_s": 0.4, "gain_db": -7.5, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.4, "gain_db": -10.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "STEP 1", "value": "PISTON WAVE" },
+      "pause_after_s": 0.22
+    },
+    {
+      "id": "b04_pressure_wall_builds",
+      "act": "escalation",
+      "narration_text": "That compressed air wave races ahead at sound speed, piling steeper until it bursts out like a cannon.",
+      "voice_direction": "Building tension culminating in bursts out like a cannon.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "tunnel_cannon_wave",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.5, "gain_db": -6.0, "pan": 0.0 },
+        { "name": "implosion_thud", "offset_s": 2.1, "gain_db": -4.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "NOISE LIMIT", "value": "OVERLOAD 90 DB" },
+      "pause_after_s": 0.16
+    },
+    {
+      "id": "b05_engineers_stuck",
+      "act": "escalation",
+      "narration_text": "Japan capped tunnel exit noise at seventy decibels — threatening to slow the entire rail network down.",
+      "voice_direction": "Serious engineering stakes on seventy decibels.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "noise_law_gauge",
+      "sfx_cues": [
+        { "name": "alarm_ping", "offset_s": 0.5, "gain_db": -8.5, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.2, "gain_db": -10.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "LEGAL CAP", "value": "MAX 70 DB" },
+      "pause_after_s": 0.16
+    },
+    {
+      "id": "b06_kingfisher_inspiration",
+      "act": "mechanism",
+      "narration_text": "Step two: chief engineer Eiji Nakatsu was a birdwatcher who spotted one tiny hunter solving the exact same problem.",
+      "voice_direction": "Warm storytelling wonder on birdwatcher and tiny hunter.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "kingfisher_dive_intro",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.6, "gain_db": -8.5, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.5, "gain_db": -10.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "STEP 2", "value": "KINGFISHER" },
+      "pause_after_s": 0.16
+    },
+    {
+      "id": "b07_beak_slices_water",
+      "act": "mechanism",
+      "narration_text": "A kingfisher dives into water at twenty-five miles per hour with barely a splash because its wedge beak parts fluid smoothly.",
+      "voice_direction": "Crisp awe on barely a splash and wedge beak.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "kingfisher_beak_geometry",
+      "sfx_cues": [
+        { "name": "hydraulic_hiss", "offset_s": 0.5, "gain_db": -8.5, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.6, "gain_db": -10.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "BEAK SHAPE", "value": "ZERO SPLASH" },
+      "pause_after_s": 0.16
+    },
+    {
+      "id": "b08_morph_50ft_nose",
+      "act": "climax",
+      "narration_text": "Step three: Nakatsu sculpted a fifty-foot tapered steel nose onto the five-hundred-series Shinkansen copying that curve.",
+      "voice_direction": "Exciting engineering reveal on fifty-foot tapered steel nose.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "shinkansen_nose_morph",
+      "sfx_cues": [
+        { "name": "servo_hum", "offset_s": 0.3, "gain_db": -8.5, "pan": 0.0 },
+        { "name": "metal_clank", "offset_s": 2.2, "gain_db": -7.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "STEP 3", "value": "50-FT BEAK NOSE" },
+      "pause_after_s": 0.16
+    },
+    {
+      "id": "b09_smooth_airflow_tunnel",
+      "act": "climax",
+      "narration_text": "Watch now, Bolt — instead of slamming a flat wall into tunnel air, the beak nose smoothly slides air around the train.",
+      "voice_direction": "Satisfying smooth flow on smoothly slides air around.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "beak_nose_laminar_tunnel",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.3, "gain_db": -9.0, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.4, "gain_db": -10.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "AIR PRESSURE", "value": "30% LOWER" },
+      "pause_after_s": 0.16
+    },
+    {
+      "id": "b10_performance_comparison",
+      "act": "climax",
+      "narration_text": "The results were huge: thirty percent less air pressure, fifteen percent less electricity, and ten percent more speed.",
+      "voice_direction": "Crisp punchy stats countdown.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "aerodynamic_gains_bars",
+      "sfx_cues": [
+        { "name": "ui_tick", "offset_s": 0.4, "gain_db": -9.5, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 1.6, "gain_db": -9.5, "pan": 0.0 }
+      ],
+      "callout": { "label": "RESULT", "value": "QUIET + 15% SAVED" },
+      "pause_after_s": 0.16
+    },
+    {
+      "id": "b11_bolt_quiet_portal",
+      "act": "climax",
+      "narration_text": "Right on the meter, Bolt — whisper quiet under seventy decibels at two hundred miles per hour, straight from nature.",
+      "voice_direction": "Warm triumphant wrap-up with Bolt holding the green decibel meter.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "bolt_quiet_shinkansen",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.3, "gain_db": -10.0, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.2, "gain_db": -10.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "EXIT NOISE", "value": "QUIET SAFE 68 DB" },
+      "pause_after_s": 0.16
+    },
+    {
+      "id": "b12_cta",
+      "act": "cta",
+      "narration_text": "Would you ride a two-hundred-mile-per-hour bird-nose train? Follow FailSafe Lab before the next machine breaks — and comment YES or NO.",
+      "voice_direction": "Snappy warm close; crisp emphasis on Follow FailSafe Lab and YES or NO.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "verdict_cta_card",
+      "sfx_cues": [
+        { "name": "ui_tick", "offset_s": 0.1, "gain_db": -10.0, "pan": 0.0 }
+      ],
+      "callout": { "label": "YOUR CALL", "value": "YES OR NO" },
+      "pause_after_s": 0.35
+    }
+  ]
+}

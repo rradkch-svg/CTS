@@ -1,0 +1,79 @@
+{
+  "total_duration_s": 68.77,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook_wrist_risk",
+      "start_s": 0.05,
+      "end_s": 7.69,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b01_hook_wrist_risk_bab4f66e1b54.wav",
+      "narration_text": "A 15,360 RPM drill can snap your wrist in a blink — unless one hidden part saves you."
+    },
+    {
+      "id": "b02_slow_ramp_bolt",
+      "start_s": 7.81,
+      "end_s": 14.37,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b02_slow_ramp_bolt_250d7b9e5e3f.wav",
+      "narration_text": "Hold tight, Bolt — at 256 turns a second, slow time a thousand times to see what saves your wrist."
+    },
+    {
+      "id": "b03_motor_fast_weak",
+      "start_s": 14.49,
+      "end_s": 21.03,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b03_motor_fast_weak_91190efa99e2.wav",
+      "narration_text": "Step one: copper coils spin a tiny motor faster than Formula One — crazy fast, yet too weak to drive a screw."
+    },
+    {
+      "id": "b04_planetary_gears",
+      "start_s": 21.17,
+      "end_s": 27.82,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b04_planetary_gears_fb20439ccd52.wav",
+      "narration_text": "Step two: planetary gears. A central sun gear drives three steel planets inside a toothed outer ring."
+    },
+    {
+      "id": "b05_rpm_to_torque_960",
+      "start_s": 27.96,
+      "end_s": 37.47,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b05_rpm_to_torque_960_550ccc3fea88.wav",
+      "narration_text": "Two stages drop speed sixteen times — turning 15,360 motor RPM into 960 brutal bit RPM with 16 times the torque."
+    },
+    {
+      "id": "b06_no_clutch_wrist_snap",
+      "start_s": 37.61,
+      "end_s": 44.67,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b06_no_clutch_wrist_snap_a2c182c808a6.wav",
+      "narration_text": "Now watch with NO clutch, Bolt — the screw stops, the bit locks, and 16x torque kicks the drill straight into your wrist!"
+    },
+    {
+      "id": "b07_clutch_numbered_ring",
+      "start_s": 44.83,
+      "end_s": 50.35,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b07_clutch_numbered_ring_ccf6224677fa.wav",
+      "narration_text": "Step three: those numbered rings squeeze steel springs, pressing tiny steel balls against the gear ring."
+    },
+    {
+      "id": "b08_clutch_slip_failsafe",
+      "start_s": 50.49,
+      "end_s": 55.75,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b08_clutch_slip_failsafe_2fb5d898cc16.wav",
+      "narration_text": "Try it WITH the clutch, Bolt — hit the torque limit, the balls pop over the bumps, and it clicks harmlessly!"
+    },
+    {
+      "id": "b09_real_speed_payoff",
+      "start_s": 55.89,
+      "end_s": 62.51,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b09_real_speed_payoff_4b55e13985a2.wav",
+      "narration_text": "Full speed: 15,360 at the motor, 960 at the bit, and one click saving your wrist every time."
+    },
+    {
+      "id": "b10_cta_loop",
+      "start_s": 62.65,
+      "end_s": 67.96,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/cache/tts/b10_cta_loop_87a2d6d0ed95.wav",
+      "narration_text": "Would you use a drill with no clutch? Follow FailSafe Lab, comment YES or NO — because without it..."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep11_cordless_drill_planetary_gear/narration_envelope.npy"
+}

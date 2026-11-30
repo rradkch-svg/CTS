@@ -18,10 +18,16 @@ from cts_factory.config import BrandConfig, CaptionBlock, CaptionTrack, CaptionW
 from cts_factory.engine.dummy import add_crash_test_dummy
 from cts_factory.engine.materials import Palette
 from cts_factory.engine.primitives import (
+    SEMANTIC_TOKENS,
+    draw_chapter_plaque,
+    draw_comment_prompt_card,
     draw_comparison_bars,
     draw_cta_buttons,
+    draw_diegetic_follow_sign,
     draw_pressure_gauge,
+    draw_telemetry_speed_bar,
     draw_top_hook,
+    semantic_color,
 )
 from cts_factory.engine.renderer import resolve_callout_accent
 from cts_factory.engine.renderer3d import Camera3D, Scene3D
@@ -45,6 +51,7 @@ def test_top_hook_clears_instagram_reels_grid_play_badge() -> None:
         "HOW A 3-INCH SHIELD SURVIVES 5,000°F",
         "1 BOLT CHANGE = 200% LOAD",
         "BIRD HIT AT 500 MPH",
+        "15,360 RPM: FASTER THAN F1",
     ):
         img = Image.new("RGB", (1080, 1920), (0, 0, 0))
         draw = ImageDraw.Draw(img)
@@ -57,14 +64,37 @@ def test_top_hook_clears_instagram_reels_grid_play_badge() -> None:
         assert int(ys.min()) >= 300, f"Hook '{hook}' rendered too high for Reels/TikTok top bar: min_y={int(ys.min())}"
 
 
+def test_new_telemetry_and_follow_primitives_respect_right_safe_zone() -> None:
+    """Persistent telemetry bar, chapter plaque, and diegetic follow sign MUST stay strictly inside x < 870."""
+    brand, p, font_black = _load_brand_and_palette()
+    font_bold = str(brand.visual_style.resolve_font_path("secondary", repo_root=REPO_ROOT))
+
+    img = Image.new("RGB", (1080, 1920), (0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    draw_telemetry_speed_bar(draw, "1024x SLOW", 0.65, "MOTOR", "15,360 RPM", p, font_bold, font_black, is_slowmo=True)
+    draw_chapter_plaque(draw, "WITHOUT CLUTCH: SNAP!", p, font_black, step_num=2)
+    draw_diegetic_follow_sign(draw, t=1.2, palette=p, font_black=font_black, font_bold=font_bold, x0=520)
+    arr = np.asarray(img)
+    assert int(arr[:, 870:, :].max()) == 0, "New telemetry/plaque/follow primitives leaked into x >= 870!"
+    assert int(arr[:220, :, :].max()) == 0, "Telemetry bar leaked into TikTok/Reels top UI zone (y < 220)!"
+
+
 def test_ui_primitives_respect_right_safe_zone() -> None:
     """CTA buttons, comparison bars, and gauges MUST never draw pixels into x >= 870 (TikTok/Reels/Shorts UI)."""
     _, p, font_black = _load_brand_and_palette()
 
-    # 1. CTA buttons even when passed an unsafe right_bx
+    # 1. CTA buttons + visible question header even when passed an unsafe right_bx
     img = Image.new("RGB", (1080, 1920), (0, 0, 0))
     draw = ImageDraw.Draw(img)
-    draw_cta_buttons(draw, t=0.25, palette=p, font_path=font_black, by=1140, right_bx=920)
+    draw_cta_buttons(
+        draw,
+        t=0.25,
+        palette=p,
+        font_path=font_black,
+        by=1140,
+        right_bx=920,
+        question="USE A DRILL WITH NO CLUTCH?",
+    )
     arr = np.asarray(img)
     assert int(arr[:, 870:, :].max()) == 0, "draw_cta_buttons leaked into right UI dead zone (x >= 870)"
 
@@ -179,8 +209,10 @@ def test_episode_sources_enforce_minimum_quality_standards() -> None:
     for ep_file in ep_files:
         src = ep_file.read_text(encoding="utf-8")
         tree = ast.parse(src, filename=str(ep_file))
-        # 1. Must use standardized draw_cta_buttons (no hand-rolled right-UI-violating CTA pills)
-        assert "draw_cta_buttons" in src, f"{ep_file.name} must use standardized draw_cta_buttons()"
+        # 1. Must use standardized CTA primitive (draw_cta_buttons or Sprint 1 draw_comment_prompt_card)
+        assert (
+            "draw_cta_buttons" in src or "draw_comment_prompt_card" in src
+        ), f"{ep_file.name} must use standardized draw_cta_buttons() or draw_comment_prompt_card()"
         # 2. Must support dedicated is_cover framing for 1:1 cover safety
         assert "is_cover" in src, f"{ep_file.name} must support is_cover framing in render_cover_hero"
         # 3. No discontinuous sign-flip teleport bug
@@ -190,6 +222,78 @@ def test_episode_sources_enforce_minimum_quality_standards() -> None:
         # 5. Valid Python AST with at least one registered EpisodeScene class
         classes = [n.name for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]
         assert classes, f"{ep_file.name} defines no EpisodeScene class"
+
+
+def test_sprint1_semantic_tokens_progress_and_end_card_lints() -> None:
+    """Sprint 1 automated lints: E1 (no dup callout), E3 (color tokens), E6 (clean comment end-card), E7 (step progress)."""
+    brand, p, font_black = _load_brand_and_palette()
+    font_bold = str(brand.visual_style.resolve_font_path("secondary", repo_root=REPO_ROOT))
+
+    # E3: strict semantic token lookup
+    for tok in ("info", "attn", "danger", "safe", "dim"):
+        assert semantic_color(tok) == SEMANTIC_TOKENS[tok]
+
+    # E6 + E7: step progress telemetry bar + honest non-clickable comment prompt card stay inside safe zone
+    img = Image.new("RGB", (1080, 1920), (0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    draw_telemetry_speed_bar(
+        draw,
+        "64X SLOW",
+        0.5,
+        "BIT",
+        "960 RPM",
+        p,
+        font_bold,
+        font_black,
+        is_slowmo=True,
+        status="attn",
+        current_step=2,
+        total_steps=3,
+    )
+    draw_comment_prompt_card(
+        draw,
+        question="USE A DRILL WITH NO CLUTCH?",
+        palette=p,
+        font_black=font_black,
+        font_bold=font_bold,
+        y0=1025,
+    )
+    arr = np.asarray(img)
+    assert int(arr[:, 870:, :].max()) == 0, "Sprint 1 telemetry/comment card leaked into x >= 870!"
+    assert int(arr[:220, :, :].max()) == 0, "Sprint 1 telemetry bar leaked into top UI zone (y < 220)!"
+
+    # E1: ep11 Sprint 1 script must have zero redundant floating HUD callouts duplicating chapter plaques
+    ep11_script = EpisodeScript.load(REPO_ROOT / "episodios" / "ep11_cordless_drill_planetary_gear" / "script.json")
+    for beat in ep11_script.beats:
+        assert beat.callout is None, f"E1 dup-message violation: ep11 beat {beat.id} still has redundant floating callout"
+
+    # E4: automated min-text-size lint (>=30px in telemetry bar, >=40px in chapter plaques & @FAILSAFELAB handle)
+    from cts_factory.engine.primitives import load_font
+
+    probe_img = Image.new("RGB", (1080, 1920), (0, 0, 0))
+    probe_draw = ImageDraw.Draw(probe_img)
+    f40 = load_font(font_black, 40)
+    f30 = load_font(font_black, 30)
+    for plaque_title in (
+        "TOO FAST TO SEE",
+        "FAST... BUT WEAK?",
+        "HOW TO ADD TORQUE?",
+        "16X TORQUE GAIN",
+        "NO CLUTCH = SNAP!",
+        "WHY THE NUMBERS?",
+        "WITH CLUTCH: SAVED!",
+        "MOTOR 15K -> BIT 960",
+    ):
+        bb = probe_draw.textbbox((0, 0), plaque_title, font=f40)
+        assert (bb[2] - bb[0]) <= 670, f"E4 min-text-size: plaque {plaque_title!r} would shrink below 40px!"
+    for speed_tok in ("1X REAL", "1024X", "512X", "128X", "64X", "32X", "16X", "ALERT!"):
+        bb = probe_draw.textbbox((0, 0), speed_tok, font=f30)
+        assert (bb[2] - bb[0]) <= 186, f"E4 min-text-size: speed pill {speed_tok!r} would shrink below 30px!"
+    for lcd_tok in ("MOTOR 15,360", "RATIO 16:1 DROP", "BIT 960 RPM", "RISK WRIST SNAP", "DIAL SETTING 4", "CLUTCH SLIP SAFE"):
+        bb = probe_draw.textbbox((0, 0), lcd_tok, font=f30)
+        assert (bb[2] - bb[0]) <= 346, f"E4 min-text-size: telemetry LCD {lcd_tok!r} would shrink below 30px!"
+    hb = probe_draw.textbbox((0, 0), "@FAILSAFELAB", font=load_font(font_black, 42))
+    assert (hb[2] - hb[0]) <= 430, "E4 min-text-size: @FAILSAFELAB handle does not fit at >=42px!"
 
 
 def test_all_registered_episodes_cover_and_script_hygiene() -> None:

@@ -1,0 +1,26 @@
+{
+  "episode_id": "ep11",
+  "slug": "ep11_cordless_drill_planetary_gear",
+  "channel_name": "FailSafe Lab",
+  "handle": "@FailSafeLab",
+  "language": "en-US",
+  "youtube_title": "Why a 15,360 RPM Drill Doesn't Snap Your Wrist",
+  "youtube_title_length": 46,
+  "youtube_description": "",
+  "ig_tiktok_caption": "A 15,360 RPM cordless drill motor spins faster than an F1 engine — then a 16:1 planetary gearbox drops it to 960 brutal bit RPM with 16x torque! Without its hidden spring-ball clutch, a stuck screw would snap your wrist. Would you use a drill with no clutch? Comment YES or NO.",
+  "hashtags": [
+    "#engineering",
+    "#howitworks",
+    "#powertools",
+    "#mechanicalengineering",
+    "#physics",
+    "#failsafelab"
+  ],
+  "pinned_comment": "Be honest — would you ever use a high-torque 18V drill WITH NO CLUTCH? Comment YES or NO",
+  "related_video_slot": "ep12_car_airbag_explosion",
+  "schedule_hour": "12:00",
+  "ai_disclosure": false,
+  "never_delete_stalled_shorts": true,
+  "review_metrics_after_hours": 48,
+  "stayed_to_watch_target_pct": 75.0
+}
