@@ -12,9 +12,10 @@ from cts_factory.config import AudioTimeline, BrandConfig, EpisodeScript
 from cts_factory.engine.dummy import add_crash_test_dummy
 from cts_factory.engine.materials import Palette, build_stage_background
 from cts_factory.engine.primitives import (
+    SEMANTIC_TOKENS,
     draw_chapter_plaque,
+    draw_comment_prompt_card,
     draw_comparison_bars,
-    draw_cta_buttons,
     draw_diegetic_follow_sign,
     draw_pressure_gauge,
     draw_sparks,
@@ -222,21 +223,26 @@ class CordlessDrillPlanetaryGearScene(EpisodeScene):
         b_idx = self.beat_index.get(beat_id, 0)
         overall_progress = (b_idx + beat_progress) / max(1.0, float(len(self.beat_index)))
 
-        # Technically exact dual-number telemetry: MOTOR 15,360 RPM vs BIT 960 RPM (16:1 reduction)!
-        telemetry_cfg: dict[str, tuple[str, str, str, bool, int | None, str | None]] = {
-            "drill_wrist_risk_hero": ("REAL SPEED", "MOTOR", "15,360 RPM", False, None, None),
-            "bolt_drill_slowdown": ("1024X SLOW", "MOTOR", "15,360 RPM", True, None, "TOO FAST TO SEE"),
-            "motor_coils_magnet": ("512X SLOW", "MOTOR", "15,360 RPM", True, 1, "FAST BUT WEAK"),
-            "planetary_gear_exploded": ("128X SLOW", "RATIO", "16:1 DROP", True, 2, "PLANETARY GEARS"),
-            "planetary_torque_16x": ("64X SLOW", "BIT", "960 RPM", True, 2, "16X MORE TORQUE"),
-            "no_clutch_wrist_snap": ("NO CLUTCH!", "KICKBACK", "16X TORQUE", False, None, "WITHOUT CLUTCH: SNAP!"),
-            "clutch_springs_balls": ("32X SLOW", "DIAL", "SETTING 4", True, 3, "WHY THE NUMBERS?"),
-            "clutch_slip_click": ("16X SLOW", "CLUTCH", "SLIP SAFE", True, 3, "WITH CLUTCH: SAVED!"),
-            "drill_real_speed_finish": ("REAL SPEED", "BIT", "960 RPM", False, None, "15,360 -> 960 RPM"),
-            "verdict_cta_card": ("REAL SPEED", "BIT", "960 RPM", False, None, None),
+        # Sprint 1 (E1/E3/E4/E7):
+        # - Strict semantic colors: info (cyan) = ALL numeric/data readings (RPM, ratio, dial);
+        #   attn (amber) = attention; danger (red) = ONLY failure/risk (WRIST SNAP!); safe (green) = ONLY resolved/safe.
+        # - Exact 3 engineering steps (1/3 Motor, 2/3 16:1 Planetary Gearbox, 3/3 Spring-Ball Clutch).
+        # - Compact strings guarantee >=30px in telemetry bar and >=40px in chapter plaques!
+        # Tuple: (speed_label, metric_label, metric_value, is_slow, status, step_num, plaque_txt)
+        telemetry_cfg: dict[str, tuple[str, str, str, bool, str, int | None, str | None]] = {
+            "drill_wrist_risk_hero": ("1X REAL", "MOTOR", "15,360", False, "info", None, None),
+            "bolt_drill_slowdown": ("1024X", "MOTOR", "15,360", True, "info", 0, "TOO FAST TO SEE"),
+            "motor_coils_magnet": ("512X", "MOTOR", "15,360", True, "info", 1, "FAST... BUT WEAK?"),
+            "planetary_gear_exploded": ("128X", "RATIO", "16:1 DROP", True, "info", 2, "HOW TO ADD TORQUE?"),
+            "planetary_torque_16x": ("64X", "BIT", "960 RPM", True, "info", 2, "16X TORQUE GAIN"),
+            "no_clutch_wrist_snap": ("ALERT!", "RISK", "WRIST SNAP", False, "danger", 2, "NO CLUTCH = SNAP!"),
+            "clutch_springs_balls": ("32X", "DIAL", "SETTING 4", True, "info", 3, "WHY THE NUMBERS?"),
+            "clutch_slip_click": ("16X", "CLUTCH", "SLIP SAFE", True, "safe", 3, "WITH CLUTCH: SAVED!"),
+            "drill_real_speed_finish": ("1X REAL", "BIT", "960 RPM", False, "safe", 3, "MOTOR 15K -> BIT 960"),
+            "verdict_cta_card": ("", "", "", False, "info", None, None),
         }
-        spd_lbl, m_lbl, m_val, is_slow, step_num, plaque_txt = telemetry_cfg.get(
-            scene_key, ("REAL SPEED", "BIT", "960 RPM", False, None, None)
+        spd_lbl, m_lbl, m_val, is_slow, status, step_num, plaque_txt = telemetry_cfg.get(
+            scene_key, ("1X REAL", "BIT", "960 RPM", False, "info", 3, None)
         )
 
         bg = self.bg_studio_bgr
@@ -250,7 +256,6 @@ class CordlessDrillPlanetaryGearScene(EpisodeScene):
         sc.add_floor_grid(y_level=-2.4, span=8.0, t=t)
 
         if scene_key == "drill_wrist_risk_hero":
-            # Immediate conflict on Frame 0: drill straining against locked screw + BOLT bracing wrist!
             strain = 0.14 * math.sin(t * 28.0) * beat_progress
             self._add_drill_assembly(sc, (-0.15, -0.15, 0.0), spin_angle=t * 30.0, explode=0.0, cutaway=False, kick_tilt_z=strain, scale=1.04)
             sc.add_box((2.55, -0.20, 0.0), (0.65, 3.20, 0.85), BRASS, metallic=0.65, texture=None)
@@ -268,47 +273,39 @@ class CordlessDrillPlanetaryGearScene(EpisodeScene):
             sc = Scene3D(cam)
             sc.add_floor_grid(y_level=-2.4, span=8.0, t=t)
             self._add_drill_assembly(sc, (0.0, -0.15, 0.0), spin_angle=t * 10.0, explode=0.18, cutaway=True, scale=1.18, show_clutch_springs=False)
-            sc.add_arrow_3d((-1.45, 0.65, 0.45), (-0.75, 0.42, 0.35), CYAN)
-            sc.add_arrow_3d((-0.15, -0.82, 0.45), (-0.62, -0.52, 0.35), MAG_N)
 
         elif scene_key in ("planetary_gear_exploded", "planetary_torque_16x"):
-            # Distinct zoom/angle between beat 4 and beat 5 so visuals evolve continuously!
-            z_cam = 5.6 if scene_key == "planetary_gear_exploded" else 4.95
-            cam = Camera3D(eye=(0.65 * math.sin(beat_progress * 1.4), 0.35, z_cam), target=(0.0, 0.0, 0.0), fov_deg=42.0)
+            # E5 Keep-out: lift gears upward on planetary_torque_16x so bottom comparison panel NEVER overlaps a tooth!
+            z_cam = 5.6 if scene_key == "planetary_gear_exploded" else 6.05
+            ty = 0.0 if scene_key == "planetary_gear_exploded" else -0.78
+            cam = Camera3D(eye=(0.65 * math.sin(beat_progress * 1.4), 0.35, z_cam), target=(0.0, ty, 0.0), fov_deg=42.0)
             sc = Scene3D(cam)
-            sc.add_floor_grid(y_level=-2.5, span=8.0, t=t)
+            sc.add_floor_grid(y_level=-2.8, span=8.0, t=t)
             self._add_planetary_closeup(sc, spin_angle=t * (4.2 if scene_key == "planetary_gear_exploded" else 2.8))
-            if scene_key == "planetary_torque_16x":
-                sc.add_arrow_3d((-1.85, 1.2, 0.5), (-0.85, 1.2, 0.5), EMERALD)
 
         elif scene_key == "no_clutch_wrist_snap":
-            # CLIMAX A (FAILURE): Locked screw + NO CLUTCH -> violent counter-torque kickback twisting BOLT's wrist!
             kick_u = ease_out_cubic(clamp((beat_progress - 0.18) / 0.55))
             shake = 0.06 * math.sin(t * 42.0) * kick_u
-            cam = Camera3D(eye=(0.15 + shake, 0.62, 6.8), target=(-0.2, -0.25, 0.0), fov_deg=42.0)
+            cam = Camera3D(eye=(0.05 + shake, 0.62, 7.1), target=(0.0, -0.25, 0.0), fov_deg=42.0)
             sc = Scene3D(cam)
             sc.add_floor_grid(y_level=-2.4, span=8.0, t=t)
-            kick_ang = 0.58 * kick_u  # Drill handle snaps sharply upward/backward!
-            self._add_drill_assembly(sc, (0.05, -0.20, 0.0), spin_angle=0.4, explode=0.0, cutaway=False, kick_tilt_z=kick_ang, scale=1.02)
-            # Locked screw block
-            sc.add_box((2.45, -0.20, 0.0), (0.65, 3.0, 0.85), BRASS, metallic=0.65, texture=None)
-            sc.add_cylinder((2.05, -0.20, 0.0), (2.35, -0.20, 0.0), 0.18, 0.12, DANGER, segments=6, metallic=0.85, emissive=0.55)
-            # Violent glowing red reverse kickback torque arrows
-            sc.add_arrow_3d((0.35, 0.85, 0.5), (-1.15, 1.35, 0.5), DANGER, shaft_r=0.075, head_r=0.19)
-            sc.add_arrow_3d((-0.65, -1.35, 0.5), (-1.55, -0.35, 0.5), DANGER, shaft_r=0.065, head_r=0.17)
-            # BOLT thrown back clutching wrist in panic!
-            add_crash_test_dummy(sc, pos=(-1.85 - 0.25 * kick_u, -1.38 + 0.12 * kick_u, 0.72), scale=0.88, yaw=0.62, pose="panic_freefall", emotion="shock", tilt_z=0.22 * kick_u, t=t)
+            kick_ang = 0.58 * kick_u
+            self._add_drill_assembly(sc, (0.25, -0.20, 0.0), spin_angle=0.4, explode=0.0, cutaway=False, kick_tilt_z=kick_ang, scale=1.00)
+            sc.add_box((2.60, -0.20, 0.0), (0.65, 3.0, 0.85), BRASS, metallic=0.65, texture=None)
+            sc.add_cylinder((2.20, -0.20, 0.0), (2.50, -0.20, 0.0), 0.18, 0.12, DANGER, segments=6, metallic=0.85, emissive=0.55)
+            sc.add_arrow_3d((0.55, 0.85, 0.5), (-0.95, 1.35, 0.5), DANGER, shaft_r=0.075, head_r=0.19)
+            add_crash_test_dummy(sc, pos=(-1.55 - 0.15 * kick_u, -1.38 + 0.12 * kick_u, 0.72), scale=0.84, yaw=0.58, pose="panic_freefall", emotion="shock", tilt_z=0.20 * kick_u, t=t)
 
         elif scene_key in ("clutch_springs_balls", "clutch_slip_click"):
-            cam = Camera3D(eye=(0.35, 0.52, 5.8 if scene_key == "clutch_springs_balls" else 6.4), target=(0.65, -0.18, 0.0), fov_deg=40.0)
+            # E5 Keep-out: frame drill slightly higher on clutch_slip_click so gauge sits cleanly below (zero spring overlap!)
+            ty = -0.18 if scene_key == "clutch_springs_balls" else -0.68
+            cam = Camera3D(eye=(0.20, 0.52, 5.8 if scene_key == "clutch_springs_balls" else 6.8), target=(0.35, ty, 0.0), fov_deg=40.0)
             sc = Scene3D(cam)
-            sc.add_floor_grid(y_level=-2.4, span=8.0, t=t)
+            sc.add_floor_grid(y_level=-2.65, span=8.0, t=t)
             slip_v = 1.0 if scene_key == "clutch_slip_click" else 0.0
-            self._add_drill_assembly(sc, (-0.2, -0.15, 0.0), spin_angle=t * 4.5, explode=0.45, cutaway=True, clutch_slip=slip_v, scale=1.10, show_clutch_springs=True)
+            self._add_drill_assembly(sc, (0.05, -0.05, 0.0), spin_angle=t * 4.5, explode=0.45, cutaway=True, clutch_slip=slip_v, scale=1.06, show_clutch_springs=True)
             if slip_v > 0.0:
-                # CLIMAX B (FAILSAFE): Drill body stays rock steady, emerald safe slip + BOLT cheering!
-                sc.add_arrow_3d((1.15, 0.78, 0.45), (1.15, 0.25, 0.45), EMERALD, shaft_r=0.055, head_r=0.14)
-                add_crash_test_dummy(sc, pos=(-1.75, -1.46, 0.85), scale=0.82, yaw=0.52, pose="relief_wave", emotion="relief", t=t)
+                add_crash_test_dummy(sc, pos=(-1.40, -1.68, 0.85), scale=0.80, yaw=0.48, pose="relief_wave", emotion="relief", t=t)
 
         elif scene_key == "drill_real_speed_finish":
             self._add_drill_assembly(sc, (-0.25, -0.20, 0.0), spin_angle=t * 28.0, explode=0.0, cutaway=False, scale=1.02)
@@ -324,43 +321,60 @@ class CordlessDrillPlanetaryGearScene(EpisodeScene):
         bgr = sc.render_to_bgr(bg)
         img.paste(Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)))
 
-        # Sparks on hook strain, NO-CLUTCH jam, clutch slip clicks & real-speed finish
         if scene_key in ("drill_wrist_risk_hero", "no_clutch_wrist_snap", "drill_real_speed_finish"):
             draw_sparks(draw, 805, 920, t, 16, 150, 150, p, seed=11)
         elif scene_key == "clutch_slip_click":
-            draw_sparks(draw, 585, 935, t, 12, 120, 120, p, seed=112)
+            draw_sparks(draw, 585, 810, t, 12, 120, 120, p, seed=112)
 
-        # Persistent top CAD telemetry bar (Beats 2..10, strictly y >= 228 clear of TikTok/Reels top UI!)
-        if b_idx >= 1:
-            draw_telemetry_speed_bar(draw, spd_lbl, overall_progress, m_lbl, m_val, p, self.font_bold, self.font_black, is_slowmo=is_slow)
+        # E6: NO residual telemetry HUD on verdict_cta_card!
+        if b_idx >= 1 and scene_key != "verdict_cta_card":
+            draw_telemetry_speed_bar(
+                draw,
+                spd_lbl,
+                overall_progress,
+                m_lbl,
+                m_val,
+                p,
+                self.font_bold,
+                self.font_black,
+                is_slowmo=is_slow,
+                status=status,
+                current_step=step_num,
+                total_steps=3,
+            )
         if plaque_txt:
-            p_acc = p.danger if scene_key == "no_clutch_wrist_snap" else (p.emerald if scene_key == "clutch_slip_click" else None)
-            draw_chapter_plaque(draw, plaque_txt, p, self.font_black, step_num=step_num, accent=p_acc)
+            p_acc = SEMANTIC_TOKENS[status]
+            draw_chapter_plaque(draw, plaque_txt, p, self.font_black, step_num=step_num if step_num and step_num > 0 else None, accent=p_acc)
 
-        if scene_key == "planetary_torque_16x":
+        # E2 (Q->A delayed reveal: >= 0.22 beat_progress ~0.9s after question) + E5 (Keep-out zone strictly below object!)
+        if scene_key == "planetary_torque_16x" and beat_progress >= 0.22:
+            reveal_p = clamp((beat_progress - 0.22) / 0.45)
             draw_comparison_bars(
                 draw,
-                x0=96,
-                y0=1025,
-                width=745,
-                height=245,
+                x0=76,
+                y0=1100,
+                width=770,
+                height=230,
                 items=[
-                    ("MOTOR: 15,360 RPM", "1X TORQUE", 0.12, p.amber),
-                    ("BIT: 960 RPM (16:1)", "16X TORQUE", 0.96, p.emerald),
+                    ("MOTOR: 15,360 RPM", "1X TORQUE", 0.12, SEMANTIC_TOKENS["info"]),
+                    ("BIT: 960 RPM (16:1)", "16X TORQUE", 0.96, SEMANTIC_TOKENS["info"]),
                 ],
-                progress=beat_progress,
+                progress=reveal_p,
                 palette=p,
                 font_path=self.font_black,
             )
-        elif scene_key == "clutch_slip_click":
-            draw_pressure_gauge(draw, 735, 1085, 96, 0.85, "CLUTCH", "SLIP SAFE", p, self.font_black)
+        elif scene_key == "clutch_slip_click" and beat_progress >= 0.22:
+            # Placed cleanly below the drill in open keep-out floor area (cy=1205, ZERO spring/ball overlap!)
+            draw_pressure_gauge(draw, 725, 1205, 92, 0.85, "CLUTCH", "SLIP SAFE", p, self.font_black, invert_scale=True)
         elif scene_key == "verdict_cta_card":
-            draw_diegetic_follow_sign(draw, t, p, self.font_black, self.font_bold, x0=415, y0=565, width=435, height=405)
-            draw_cta_buttons(
+            # E6: Clean end-card — zero HUD, large legible Follow sign (@FAILSAFELAB >=42px) + honest comment prompt!
+            draw_diegetic_follow_sign(draw, t, p, self.font_black, self.font_bold, x0=380, y0=425, width=470, height=465)
+            draw_comment_prompt_card(
                 draw,
-                t,
-                p,
-                self.font_black,
-                by=1145,
                 question="USE A DRILL WITH NO CLUTCH?",
+                palette=p,
+                font_black=self.font_black,
+                font_bold=self.font_bold,
+                y0=1025,
+                prompt='COMMENT "YES" OR "NO" BELOW',
             )

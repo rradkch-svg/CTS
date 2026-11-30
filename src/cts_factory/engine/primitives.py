@@ -12,6 +12,22 @@ from cts_factory.config import BrandConfig, Callout
 from cts_factory.engine.materials import Palette, lerp_color, scale_rgb
 from cts_factory.engine.projection import CameraState, clamp, project_iso
 
+# Sprint 1 Design Tokens (E3): one color, one meaning!
+SEMANTIC_TOKENS: dict[str, tuple[int, int, int]] = {
+    "info": (45, 212, 255),     # #2DD4FF — numeric readings, data, active callouts
+    "attn": (255, 176, 32),     # #FFB020 — attention, torque/slip warning, dial state
+    "danger": (255, 77, 106),   # #FF4D6A — failure, wrist-snap risk, critical alert
+    "safe": (52, 229, 139),     # #34E58B — EXCLUSIVELY safe / failsafe resolved
+    "dim": (107, 122, 144),     # #6B7A90 — muted / inactive reference parts
+}
+
+
+def semantic_color(status: str) -> tuple[int, int, int]:
+    """Resolve a strict semantic token ('info' | 'attn' | 'danger' | 'safe' | 'dim')."""
+    if status not in SEMANTIC_TOKENS:
+        raise ValueError(f"Unknown semantic color token: {status!r} (allowed: {sorted(SEMANTIC_TOKENS)})")
+    return SEMANTIC_TOKENS[status]
+
 
 @lru_cache(maxsize=64)
 def load_font(path: str, size: int) -> ImageFont.FreeTypeFont:
@@ -599,67 +615,87 @@ def draw_telemetry_speed_bar(
     palette: Palette,
     font_bold: str,
     font_black: str,
-    y0: int = 228,
+    y0: int = 224,
     is_slowmo: bool = False,
+    status: str = "info",
+    current_step: int | None = None,
+    total_steps: int | None = None,
 ) -> None:
-    """Persistent 3-module top CAD telemetry strip strictly inside x=64..852, y>=228 (clear of TikTok/Reels top & right UI)."""
-    y1 = y0 + 54
+    """Persistent 3-module top CAD telemetry strip strictly inside x=48..852, y>=224 with >=30px text (Sprint 1 E3/E4/E7)."""
+    h_bar = 72
+    y1 = y0 + h_bar
     p = clamp(progress_0_to_1)
+    val_col = semantic_color(status)
 
-    # 1. Left pill: speed ramp indicator (x=64..286)
-    spd_accent = palette.cyan if is_slowmo else palette.amber
-    draw.rounded_rectangle([64, y0, 286, y1], radius=12, fill=palette.surface_panel, outline=spd_accent, width=3)
-    f_spd = load_font(font_black, 22)
+    # 1. Left pill: speed ramp indicator (x=48..252, >=30px!)
+    spd_accent = SEMANTIC_TOKENS["danger"] if status == "danger" else (SEMANTIC_TOKENS["info"] if is_slowmo else SEMANTIC_TOKENS["attn"])
+    draw.rounded_rectangle([48, y0, 252, y1], radius=14, fill=palette.surface_panel, outline=spd_accent, width=3)
+    f_spd = load_font(font_black, 32)
     spd_txt = speed_label.upper()
     sb = draw.textbbox((0, 0), spd_txt, font=f_spd)
-    while (sb[2] - sb[0]) > 202 and f_spd.size > 14:
+    while (sb[2] - sb[0]) > 186 and f_spd.size > 30:
         f_spd = load_font(font_black, f_spd.size - 2)
         sb = draw.textbbox((0, 0), spd_txt, font=f_spd)
     draw.text(
-        (64 + (222 - (sb[2] - sb[0])) // 2 - sb[0], y0 + (54 - (sb[3] - sb[1])) // 2 - sb[1]),
+        (48 + (204 - (sb[2] - sb[0])) // 2 - sb[0], y0 + (h_bar - (sb[3] - sb[1])) // 2 - sb[1]),
         spd_txt,
         font=f_spd,
         fill=spd_accent,
     )
 
-    # 2. Center module: 10-step ascending mechanical progress bar (x=296..546)
-    draw.rounded_rectangle([296, y0, 546, y1], radius=12, fill=(10, 18, 30), outline=palette.steel_dark, width=2)
-    num_bars = 10
-    filled_bars = max(1, int(round(p * num_bars)))
-    bar_w = 14
-    gap = 7
-    bx_start = 314
-    for i in range(num_bars):
-        bh = 12 + int(24 * (i / float(num_bars - 1)))
-        bx0 = bx_start + i * (bar_w + gap)
-        by1 = y1 - 9
-        by0 = by1 - bh
-        is_lit = i < filled_bars
-        col = (palette.emerald if p > 0.85 else (palette.cyan if is_slowmo else palette.text_highlight)) if is_lit else palette.steel_dark
-        draw.rounded_rectangle([bx0, by0, bx0 + bar_w, by1], radius=3, fill=col)
+    # 2. Center module: exact step progress bar (E7: segments == total_steps, >=30px counter!) (x=262..474)
+    draw.rounded_rectangle([262, y0, 474, y1], radius=14, fill=(10, 18, 30), outline=palette.steel_dark, width=2)
+    if total_steps is not None and total_steps > 0:
+        cur = max(0, min(total_steps, current_step or 0))
+        seg_gap = 7
+        pad_x = 12
+        label_str = f"{cur}/{total_steps}"
+        f_st = load_font(font_black, 30)
+        stb = draw.textbbox((0, 0), label_str, font=f_st)
+        st_w = stb[2] - stb[0]
+        draw.text((474 - pad_x - st_w - stb[0], y0 + (h_bar - (stb[3] - stb[1])) // 2 - stb[1]), label_str, font=f_st, fill=val_col if cur > 0 else palette.steel_light)
+        avail_w = (474 - pad_x - st_w - 10) - (262 + pad_x)
+        seg_w = max(16, (avail_w - seg_gap * (total_steps - 1)) // total_steps)
+        for i in range(total_steps):
+            sx0 = 262 + pad_x + i * (seg_w + seg_gap)
+            is_lit = i < cur
+            col = val_col if is_lit else palette.steel_dark
+            draw.rounded_rectangle([sx0, y0 + 20, sx0 + seg_w, y1 - 20], radius=6, fill=col)
+    else:
+        num_bars = 6
+        filled_bars = max(1, int(round(p * num_bars)))
+        bar_w = 20
+        gap = 9
+        bx_start = 280
+        for i in range(num_bars):
+            bh = 16 + int(28 * (i / float(num_bars - 1)))
+            bx0 = bx_start + i * (bar_w + gap)
+            by1 = y1 - 12
+            by0 = by1 - bh
+            is_lit = i < filled_bars
+            col = val_col if is_lit else palette.steel_dark
+            draw.rounded_rectangle([bx0, by0, bx0 + bar_w, by1], radius=4, fill=col)
 
-    # 3. Right LCD readout: metric label + digital value (x=556..852 <= 855!)
-    draw.rounded_rectangle([556, y0, 852, y1], radius=12, fill=palette.surface_panel, outline=palette.steel_light, width=2)
-    f_lbl = load_font(font_bold, 16)
-    lbl_txt = metric_label.upper()
-    lb = draw.textbbox((0, 0), lbl_txt, font=f_lbl)
-    draw.text((568, y0 + (54 - (lb[3] - lb[1])) // 2 - lb[1]), lbl_txt, font=f_lbl, fill=palette.steel_light)
-
-    lcd_x0 = max(638, 568 + (lb[2] - lb[0]) + 10)
-    lcd_x1 = 842
-    draw.rounded_rectangle([lcd_x0, y0 + 7, lcd_x1, y1 - 7], radius=8, fill=(8, 28, 26), outline=palette.emerald, width=2)
-    f_val = load_font(font_black, 22)
-    val_txt = metric_value.upper()
-    vb = draw.textbbox((0, 0), val_txt, font=f_val)
-    max_lcd_w = max(60, (lcd_x1 - lcd_x0) - 12)
-    while (vb[2] - vb[0]) > max_lcd_w and f_val.size > 13:
+    # 3. Right LCD readout: semantic-colored readout >=30px (x=484..852 <= 855!)
+    # Format cleanly as "LABEL VALUE" inside unified high-contrast LCD so text is ALWAYS >=30px!
+    lcd_bg = (34, 12, 18) if status == "danger" else ((10, 26, 36) if status == "info" else ((34, 24, 10) if status == "attn" else (8, 30, 24)))
+    draw.rounded_rectangle([484, y0, 852, y1], radius=14, fill=lcd_bg, outline=val_col, width=3)
+    combined = f"{metric_label.strip()} {metric_value.strip()}".strip().upper()
+    f_val = load_font(font_black, 32)
+    vb = draw.textbbox((0, 0), combined, font=f_val)
+    max_lcd_w = (852 - 484) - 22
+    while (vb[2] - vb[0]) > max_lcd_w and f_val.size > 30:
         f_val = load_font(font_black, f_val.size - 2)
-        vb = draw.textbbox((0, 0), val_txt, font=f_val)
+        vb = draw.textbbox((0, 0), combined, font=f_val)
+    # If a legacy episode passes an unusually long readout string, keep auto-fit safe
+    while (vb[2] - vb[0]) > max_lcd_w and f_val.size > 20:
+        f_val = load_font(font_black, f_val.size - 2)
+        vb = draw.textbbox((0, 0), combined, font=f_val)
     draw.text(
-        (lcd_x0 + ((lcd_x1 - lcd_x0) - (vb[2] - vb[0])) // 2 - vb[0], y0 + (54 - (vb[3] - vb[1])) // 2 - vb[1]),
-        val_txt,
+        (484 + ((852 - 484) - (vb[2] - vb[0])) // 2 - vb[0], y0 + (h_bar - (vb[3] - vb[1])) // 2 - vb[1]),
+        combined,
         font=f_val,
-        fill=palette.emerald,
+        fill=val_col,
     )
 
 
@@ -669,31 +705,35 @@ def draw_chapter_plaque(
     palette: Palette,
     font_black: str,
     step_num: int | None = None,
-    y0: int = 296,
+    y0: int = 310,
     accent: tuple[int, int, int] | None = None,
 ) -> None:
-    """Industrial hazard-stripe chapter plaque centered inside x=110..845 (strictly clear of right UI)."""
-    acc = accent or palette.amber
-    f_txt = load_font(font_black, 30)
+    """Industrial hazard-stripe chapter plaque centered inside x=52..850 with >=40px mobile-legible type (E4)."""
+    acc = accent or SEMANTIC_TOKENS["attn"]
+    f_txt = load_font(font_black, 42)
     txt = title.upper()
     tb = draw.textbbox((0, 0), txt, font=f_txt)
-    while (tb[2] - tb[0]) > 560 and f_txt.size > 18:
+    while (tb[2] - tb[0]) > 670 and f_txt.size > 40:
+        f_txt = load_font(font_black, f_txt.size - 2)
+        tb = draw.textbbox((0, 0), txt, font=f_txt)
+    # Legacy fallback for older long strings without clipping outside x=850
+    while (tb[2] - tb[0]) > 670 and f_txt.size > 28:
         f_txt = load_font(font_black, f_txt.size - 2)
         tb = draw.textbbox((0, 0), txt, font=f_txt)
 
-    plaque_w = min(720, max(320, (tb[2] - tb[0]) + 116))
-    plaque_h = 62
-    cx = 478  # centered cleanly inside 110..846
-    x0 = max(110, cx - plaque_w // 2)
-    x1 = min(846, x0 + plaque_w)
+    plaque_w = min(796, max(400, (tb[2] - tb[0]) + 116))
+    plaque_h = 78
+    cx = 452  # centered cleanly inside 52..850
+    x0 = max(52, cx - plaque_w // 2)
+    x1 = min(850, x0 + plaque_w)
     y1 = y0 + plaque_h
 
     # Shadow + body
-    draw.rounded_rectangle([x0 + 4, y0 + 5, x1 + 4, y1 + 5], radius=12, fill=(4, 7, 14))
-    draw.rounded_rectangle([x0, y0, x1, y1], radius=12, fill=palette.surface_panel, outline=acc, width=3)
+    draw.rounded_rectangle([x0 + 4, y0 + 5, x1 + 4, y1 + 5], radius=14, fill=(4, 7, 14))
+    draw.rounded_rectangle([x0, y0, x1, y1], radius=14, fill=palette.surface_panel, outline=acc, width=3)
 
     # Diagonal hazard stripes on left & right endcaps
-    stripe_w = 22
+    stripe_w = 24
     for sx0 in (x0 + 4, x1 - stripe_w - 4):
         draw.rectangle([sx0, y0 + 4, sx0 + stripe_w, y1 - 4], fill=acc)
         for sy in range(y0 + 4, y1 - 4, 14):
@@ -710,13 +750,13 @@ def draw_chapter_plaque(
     )
 
     if step_num is not None:
-        r = 22
+        r = 26
         bx, by = x0 + 6, y0 + 6
-        draw.ellipse([bx - r, by - r, bx + r, by + r], fill=palette.danger, outline=palette.text_primary, width=3)
-        f_num = load_font(font_black, 24)
+        draw.ellipse([bx - r, by - r, bx + r, by + r], fill=SEMANTIC_TOKENS["info"], outline=palette.text_primary, width=3)
+        f_num = load_font(font_black, 32)
         ns = str(step_num)
         nb = draw.textbbox((0, 0), ns, font=f_num)
-        draw.text((bx - (nb[2] - nb[0]) // 2 - nb[0], by - (nb[3] - nb[1]) // 2 - nb[1]), ns, font=f_num, fill=palette.text_primary)
+        draw.text((bx - (nb[2] - nb[0]) // 2 - nb[0], by - (nb[3] - nb[1]) // 2 - nb[1]), ns, font=f_num, fill=palette.ink)
 
 
 def draw_diegetic_follow_sign(
@@ -725,14 +765,14 @@ def draw_diegetic_follow_sign(
     palette: Palette,
     font_black: str,
     font_bold: str,
-    x0: int = 410,
-    y0: int = 620,
-    width: int = 435,
-    height: int = 410,
+    x0: int = 380,
+    y0: int = 430,
+    width: int = 470,
+    height: int = 465,
 ) -> None:
-    """Riveted industrial CAD 'FOLLOW FAILSAFE LAB' sign panel with live spinning gears (clamped x <= 852)."""
+    """Riveted industrial CAD 'FOLLOW FAILSAFE LAB' sign panel with >=40px handle and >=30px subtext (clamped x <= 852)."""
     x1 = min(852, x0 + width)
-    x0 = max(90, x1 - width)
+    x0 = max(80, x1 - width)
     y1 = y0 + height
 
     # Outer brass/amber bolted industrial frame
@@ -745,30 +785,72 @@ def draw_diegetic_follow_sign(
         draw.ellipse([bx - 6, by - 6, bx + 6, by + 6], fill=palette.steel_light, outline=palette.ink, width=2)
 
     cx = (x0 + x1) // 2
-    f_big = load_font(font_black, 50)
+    f_big = load_font(font_black, 56)
     b1 = draw.textbbox((0, 0), "FOLLOW", font=f_big)
-    draw.text((cx - (b1[2] - b1[0]) // 2 - b1[0], y0 + 30 - b1[1]), "FOLLOW", font=f_big, fill=palette.text_highlight)
+    draw.text((cx - (b1[2] - b1[0]) // 2 - b1[0], y0 + 24 - b1[1]), "FOLLOW", font=f_big, fill=palette.text_highlight)
 
-    # Red/cyan ribbon: FAILSAFE LAB
-    rib_w = min(width - 56, 330)
-    ry0, ry1 = y0 + 96, y0 + 144
-    draw.rounded_rectangle([cx - rib_w // 2, ry0, cx + rib_w // 2, ry1], radius=10, fill=palette.danger, outline=palette.ink, width=3)
-    f_rib = load_font(font_black, 28)
+    # Bold high-contrast ribbon: FAILSAFE LAB (>=40px)
+    rib_w = min(width - 44, 410)
+    ry0, ry1 = y0 + 96, y0 + 162
+    draw.rounded_rectangle([cx - rib_w // 2, ry0, cx + rib_w // 2, ry1], radius=12, fill=SEMANTIC_TOKENS["danger"], outline=palette.ink, width=3)
+    f_rib = load_font(font_black, 40)
     rb = draw.textbbox((0, 0), "FAILSAFE LAB", font=f_rib)
-    draw.text((cx - (rb[2] - rb[0]) // 2 - rb[0], ry0 + (48 - (rb[3] - rb[1])) // 2 - rb[1]), "FAILSAFE LAB", font=f_rib, fill=palette.text_primary)
+    while (rb[2] - rb[0]) > (rib_w - 22) and f_rib.size > 32:
+        f_rib = load_font(font_black, f_rib.size - 2)
+        rb = draw.textbbox((0, 0), "FAILSAFE LAB", font=f_rib)
+    draw.text((cx - (rb[2] - rb[0]) // 2 - rb[0], ry0 + (66 - (rb[3] - rb[1])) // 2 - rb[1]), "FAILSAFE LAB", font=f_rib, fill=palette.text_primary)
 
-    # Tagline
-    f_sub = load_font(font_bold, 22)
+    # Mobile-legible tagline (>= 30px)
+    f_sub = load_font(font_bold, 30)
     for idx, line in enumerate(("BEFORE THE NEXT", "MACHINE BREAKS")):
         sb = draw.textbbox((0, 0), line, font=f_sub)
-        draw.text((cx - (sb[2] - sb[0]) // 2 - sb[0], y0 + 162 + idx * 28 - sb[1]), line, font=f_sub, fill=palette.steel_light)
+        draw.text((cx - (sb[2] - sb[0]) // 2 - sb[0], y0 + 178 + idx * 36 - sb[1]), line, font=f_sub, fill=palette.text_primary)
 
     # Spinning interlocking CAD gears emblem
-    gy = y0 + 292
-    draw_gear_25d(draw, cx - 34, gy, 42, 10, t * 2.2, palette.cyan, scale_rgb(palette.cyan, 0.55), depth_px=6)
-    draw_gear_25d(draw, cx + 36, gy + 6, 34, 8, -t * 2.75 + 0.3, palette.amber, scale_rgb(palette.amber, 0.55), depth_px=6)
+    gy = y0 + 318
+    draw_gear_25d(draw, cx - 36, gy, 40, 10, t * 2.2, SEMANTIC_TOKENS["info"], scale_rgb(SEMANTIC_TOKENS["info"], 0.55), depth_px=6)
+    draw_gear_25d(draw, cx + 38, gy + 6, 32, 8, -t * 2.75 + 0.3, SEMANTIC_TOKENS["attn"], scale_rgb(SEMANTIC_TOKENS["attn"], 0.55), depth_px=6)
 
-    # Handle footer
-    f_h = load_font(font_bold, 20)
+    # Large mobile-legible handle footer (>= 42px, strictly >=40px per E4/E6!)
+    f_h = load_font(font_black, 42)
     hb = draw.textbbox((0, 0), "@FAILSAFELAB", font=f_h)
-    draw.text((cx - (hb[2] - hb[0]) // 2 - hb[0], y1 - 44 - hb[1]), "@FAILSAFELAB", font=f_h, fill=palette.cyan)
+    draw.text((cx - (hb[2] - hb[0]) // 2 - hb[0], y1 - 64 - hb[1]), "@FAILSAFELAB", font=f_h, fill=SEMANTIC_TOKENS["info"])
+
+
+def draw_comment_prompt_card(
+    draw: ImageDraw.ImageDraw,
+    question: str,
+    palette: Palette,
+    font_black: str,
+    font_bold: str,
+    y0: int = 1015,
+    prompt: str = 'COMMENT "YES" OR "NO" BELOW',
+) -> None:
+    """Honest non-clickable comment prompt end-card strictly inside x=64..852 (Sprint 1: E6 — zero fake tap buttons!)."""
+    x0, x1 = 64, 852
+    h_card = 176
+    y1 = y0 + h_card
+    draw.rounded_rectangle([x0 + 5, y0 + 6, x1 + 5, y1 + 6], radius=18, fill=(4, 7, 14))
+    draw.rounded_rectangle([x0, y0, x1, y1], radius=18, fill=palette.surface_panel, outline=SEMANTIC_TOKENS["attn"], width=4)
+
+    # Question headline (>= 40px target, auto-fit if longer)
+    q_txt = question.strip().upper()
+    fq = load_font(font_black, 42)
+    qb = draw.textbbox((0, 0), q_txt, font=fq)
+    while (qb[2] - qb[0]) > (x1 - x0 - 44) and fq.size > 28:
+        fq = load_font(font_black, fq.size - 2)
+        qb = draw.textbbox((0, 0), q_txt, font=fq)
+    cx = (x0 + x1) // 2
+    draw.text((cx - (qb[2] - qb[0]) // 2 - qb[0], y0 + 30 - qb[1]), q_txt, font=fq, fill=palette.text_highlight)
+
+    # Subtle divider line
+    draw.line([(x0 + 36, y0 + 96), (x1 - 36, y0 + 96)], fill=palette.steel_dark, width=2)
+
+    # Clear comment action instruction (NO fake clickable pill buttons!)
+    p_txt = prompt.strip().upper()
+    fp = load_font(font_bold, 32)
+    pb = draw.textbbox((0, 0), p_txt, font=fp)
+    while (pb[2] - pb[0]) > (x1 - x0 - 48) and fp.size > 24:
+        fp = load_font(font_bold, fp.size - 2)
+        pb = draw.textbbox((0, 0), p_txt, font=fp)
+    draw.text((cx - (pb[2] - pb[0]) // 2 - pb[0], y0 + 114 - pb[1]), p_txt, font=fp, fill=SEMANTIC_TOKENS["info"])
