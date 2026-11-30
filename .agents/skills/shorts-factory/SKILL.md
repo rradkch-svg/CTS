@@ -1,151 +1,114 @@
 ---
 name: shorts-factory
-version: 2.0.0
-description: End-to-end production, packaging, and QA pipeline for original 3D/2.5D animated Shorts/Reels/TikToks (65–80s, 9:16, 30fps) designed for high retention and monetization. Use whenever planning, scripting, rendering, auditing, or packaging a short-form animated video in this repository.
+version: 2.1.0
+description: End-to-end production, 3D constitution, packaging, and QA pipeline for original 3D/2.5D animated Shorts/Reels/TikToks (65–80s, 9:16, 30fps) designed for high retention and monetization. Use whenever planning, scripting, rendering, auditing, or packaging a short-form animated video in this repository.
 ---
 
-# Shorts Factory — Production & Minimum Quality Playbook (`v2.0.0`)
+# Shorts Factory — Playbook de Produção & Qualidade (`v2.1.0`)
 
-This skill encodes the battle-tested rules and **mandatory minimum quality floor** (see also [`QUALITY_STANDARDS.md`](../../../QUALITY_STANDARDS.md)) for producing original, high-retention 3D/2.5D animated short-form videos (`9:16`, `1080x1920`, `30 fps`) for **YouTube Shorts**, **TikTok (>61s Creator Rewards eligible)**, and **Instagram Reels**.
+Playbook operacional do canal **FailSafe Lab (`@FAILSAFELAB`)** para produzir episódios originais 3D/2.5D (`1080×1920`, `9:16`, `30 fps`, `en-US`, `65–80 s`) para **YouTube Shorts**, **TikTok (>61 s Creator Rewards)** e **Instagram Reels** (ver também [`QUALITY_STANDARDS.md`](../../../QUALITY_STANDARDS.md)).
 
-Rules are strictly separated into:
-- **Regras Duras (Hard Rules):** Mandatory floor enforced by automated tests in [`tests/test_visual_standards.py`](../../../tests/test_visual_standards.py), [`tests/test_config.py`](../../../tests/test_config.py), and [`cts_factory/qa/validator.py`](../../../src/cts_factory/qa/validator.py).
-- **Diretrizes (Guidelines):** Aesthetic, framing, and workflow preferences without automated pixel gates.
-
----
-
-## 1. Pre-Production Rules (Before Generating Anything)
-
-1. **Uniqueness Test (YouTube "Inauthentic Content" defense):**
-   - Always use this channel's distinct character rig (**BOLT / `UNIT-01`**), palette, voice (`brand.json`), and original scripts. Never recycle identical art/voice across different channels. *(v1.0 — enforced by `test_live_brand_json_is_valid`)*
-2. **Autonomous Episodes for Daily Consistency:**
-   - Every episode must stand on its own (no waiting on viewer comments before producing the next video). *(v1.0)*
-3. **Target Duration:**
-   - **`65–80 seconds`** (hard floor `>= 62s` for TikTok Creator Rewards eligibility while staying punchy on Shorts & Reels). *(v1.0 — enforced by `qa/validator.py`)*
-4. **Frame 0 (`0.0s`) = Feed Cover (Most Important Retention Lever):**
-   - Never open on an empty wide shot or slow fade-in.
-   - Open at `t = 0.0s` on peak-tension 3D action + short high-contrast two-tone hook text across the top (`x = 215..865`, `y = 305..485`, clearing the Instagram Reels grid `[▶]` badge), immediately paired with a sharp spoken hook. *(v1.0 — enforced by `test_top_hook_clears_instagram_reels_grid_play_badge`)*
-5. **Interactive BOLT Beats & Zero Mid-Video Subscribe Prompts:**
-   - Never ask viewers to "like and subscribe" mid-video.
-   - Include playful narrator-to-BOLT interaction beats tied directly to the mechanism. *(v1.0)*
-6. **Cross-Platform Ending Follow + 1-Word Comment CTA (`ep11+`):**
-   - Never say `"Subscribe"` (breaks native feel on TikTok & Instagram).
-   - Close seamlessly in the final ~2 seconds (while BOLT waves beside `draw_diegetic_follow_sign` + `draw_comment_prompt_card`) with our canonical cross-platform line + 1-word prompt:
-     > `"Follow FailSafe Lab before the next machine breaks — and comment YES or NO."` *(enforced by `test_live_deliverables_en_us_purity_cta_sync_and_reels_hygiene`)*
+As regras estão estritamente divididas em:
+- **Regras Duras (`H-01`–`H-14`):** piso obrigatório travado por testes automatizados em [`tests/test_visual_standards.py`](../../../tests/test_visual_standards.py), [`tests/test_config.py`](../../../tests/test_config.py) e [`qa/validator.py`](../../../src/cts_factory/qa/validator.py).
+- **Diretrizes (`D-01`–`D-06`):** direção de arte, performance e processo de revisão sem gate automático por pixel.
 
 ---
 
-## 2. Regras Duras (Mandatory Floor — Enforced by Automated Tests)
+## 1. Contrato de Pré-Produção (Antes de Codar ou Gerar Áudio)
 
-Every episode (`ep11+` and all new episodes; legacy `ep01–ep10` invariants preserved) MUST satisfy every rule below. Each rule records its **Rubric Code**, **Origin Episode(s) & Rationale**, and **Automated Test**.
-
-### Safe Zones & Typography (`1080x1920`, 9:16)
-- **H-01 — Right UI Dead Zone (`x <= 855` / `<= 870`):** ALL telemetry bars, chapter plaques, comparison bars (`draw_comparison_bars`), gauges (`draw_pressure_gauge`), comment prompt cards (`draw_comment_prompt_card`), diegetic follow signs, and anchored 2D labels (`draw_anchored_label`) MUST stay strictly inside **`x <= 855`** (clearing TikTok/Reels/Shorts right-edge icons).
-  - *Origin:* v1.0 + reinforced in `ep11–ep15` (`G9`, 5/5 eps).
-  - *Automated tests:* `test_ui_primitives_respect_right_safe_zone`, `test_new_telemetry_and_follow_primitives_respect_right_safe_zone`, `test_v2_hud_invariants_cyan_progress_zero_track_and_anchored_label_safe_zone`.
-- **H-02 — Top Hook & Mobile-Legible Font Floor:** Frame 0 hook headline stays strictly inside `x = 195..870, y >= 300`; telemetry bar text `>= 30 px`; chapter plaques and `@FAILSAFELAB` handle `>= 40 px`.
-  - *Origin:* v1.0 + Sprint 1 (`G5/G9`, `ep11`).
-  - *Automated tests:* `test_top_hook_clears_instagram_reels_grid_play_badge`, `test_sprint1_semantic_tokens_progress_and_end_card_lints`.
-- **H-03 — Lower Captions (`y <= 1455`, `x <= 895`):** Synced to word-level `faster-whisper` timestamps, 2–4 words per block, bold outlined white + yellow accent, generous word spacing (`>= 0.34 * font_size`), zero opaque backing boxes.
-  - *Origin:* v1.0 (`G9`).
-  - *Automated test:* `test_captions_respect_safe_zones`.
-- **H-04 — Cover 1:1 Center Crop (`y = 420..1500`):** Dedicated `is_cover=True` framing in `render_cover_hero`, dark vignette scrims (`_apply_cover_scrims`), valid `1080x1920` cover + `cover_grid_preview.png`, contrast `std > 12.0`.
-  - *Origin:* v1.0 + reinforced in `ep11–ep15` (`G12`).
-  - *Automated tests:* `test_all_registered_episodes_cover_and_script_hygiene`, `test_episode_sources_enforce_minimum_quality_standards`.
-
-### De-Duplication, Honest End-Card & Semantic Color (`v2.0` Promoted from `MDA_11–MDA_15`)
-- **H-05 — Zero Duplicate Floating Callouts (`callout: null`):** In all `ep11+` episodes that display the persistent telemetry bar + chapter plaque, set `callout: null` on every beat in `script.json` (one message per fact — never repeat telemetry/plaque info in a third floating box).
-  - *Origin:* `G1` — **5/5 episodes** (`ep11` F05/Sprint 1, `ep12` F06, `ep13` F06, `ep14` F05, `ep15` F06).
-  - *Automated test:* `test_ep11_plus_zero_duplicate_callouts_honest_cta_and_no_exploded_view_plaque`.
-- **H-06 — Honest Non-Clickable End-Card & Zero Residual Telemetry HUD:** In all `ep11+` episodes, NEVER draw fake clickable `YES`/`NO` buttons (`draw_cta_buttons`) and NEVER leave the persistent telemetry speed bar on `verdict_cta_card`. Use `draw_comment_prompt_card(...)` positioned clear of BOLT's torso/legs. *(Legacy `draw_cta_buttons` remains allowed ONLY for already-shipped `ep01–ep10` to avoid breaking historical tests; see Changelog.)*
-  - *Origin:* `G8/G3` — **5/5 episodes** (`ep11` R3/E6, `ep12` F05, `ep13` F03, `ep14` F03, `ep15` F04).
-  - *Automated tests:* `test_ep11_plus_zero_duplicate_callouts_honest_cta_and_no_exploded_view_plaque`, `test_ep11_plus_verdict_cta_card_zero_residual_telemetry_hud`.
-- **H-07 — Every 3D Force/Flow Arrow Requires an Anchored Label:** Whenever an episode calls `add_arrow_3d(...)`, every visible arrow MUST have an anchored 2D label (`draw_anchored_label` clamped inside `x = 48..852`, or anchored `_draw_tag`) explaining what force, flow, or motion the vector represents. Never leave unlabeled floating arrows.
-  - *Origin:* `G2` — **5/5 episodes** (`ep11` F06, `ep12` F08, `ep13` F07, `ep14` F06, `ep15` F07).
-  - *Automated tests:* `test_ep11_plus_zero_duplicate_callouts_honest_cta_and_no_exploded_view_plaque`, `test_v2_hud_invariants_cyan_progress_zero_track_and_anchored_label_safe_zone`.
-- **H-08 — One Color, One Meaning (Cyan Progress & Neutral Numerics):** In `draw_telemetry_speed_bar`, step-progress segments (`1/4..4/4`) MUST ALWAYS render in `info` cyan `(45, 212, 255)` — NEVER inheriting `danger` red or `safe` green. Neutral numeric readings stay cyan; `danger` red and `safe` emerald are reserved strictly for failure/risk vs resolved/safe semantic states (`resolve_callout_accent` & `SEMANTIC_TOKENS`).
-  - *Origin:* `G6` — **5/5 episodes** (`ep11` F05, `ep12` F09, `ep13` F08, `ep14` F07, `ep15` F08).
-  - *Automated tests:* `test_semantic_callout_badge_coloring`, `test_sprint1_semantic_tokens_progress_and_end_card_lints`, `test_v2_hud_invariants_cyan_progress_zero_track_and_anchored_label_safe_zone`.
-
-### Mechanical Explanations, Exploded Views & Numerical Honesty (`v2.0` Promoted from `MDA_11–MDA_15`)
-- **H-09 — Exploded View Before Part-by-Part Close-Ups (NEVER Label "EXPLODED VIEW"):** Whenever an episode explains an internal mechanism, open the explanation with a clean **exploded view** (parts separated along a dashed centerline with leader-lined tags inside `x <= 852`) titled naturally (e.g., `"WHAT'S INSIDE?"` or the chapter question — **NEVER** write `"EXPLODED VIEW"` on screen), followed by **part-by-part animated close-ups** where the active sub-mechanism is highlighted/cutaway and shows real cause-and-effect motion (e.g., clutch balls popping out of detents, horn tear-seam flaps peeling open, dual-hull ballast flooding, hydraulic oil piston squeezing oil through orifices) while inactive parts are ghosted/dimmed.
-  - *Origin:* `L2/G4` — **5/5 episodes** + explicit user directive (`ep11` v5 clutch & exploded drill, `ep12` F01/F02/F03/F10, `ep13` F02/F05, `ep14` F08, `ep15` F02/F05).
-  - *Automated test:* `test_ep11_plus_zero_duplicate_callouts_honest_cta_and_no_exploded_view_plaque` (forbids `"EXPLODED VIEW"` string on screen) + mandatory Phase 1/3 visual rubric check `L2/G4`.
-- **H-10 — Exact Numerical, Count & Scale Fidelity (`0.0` = Empty Track):**
-  - Part counts spoken in narration or shown in HUD MUST match the exact 3D model count (`24` bolts = `24`, `41` steel plates = `41`).
-  - Bars in `draw_comparison_bars` MUST share a consistent proportional scale (never draw a shorter bar for a larger magnitude), and `0` / `0%` / `0 WATTS` MUST pass `0.0` so the track renders **strictly empty** (never `0.02`).
-  - Curved-path vehicles on `(R*sin(a), y, z0 + R*cos(a))` use `yaw = +a`; continuous trig motion only (never `1.0 if math.sin(...)` teleport flips); proper `°F`/`°` symbols (never `DEG F`).
-  - *Origin:* `L1/L4/L5` — mandatory promotion (`ep11` F04/F12, `ep14` F02 inverted bar widths, `ep15` F01 `11` vs `41` plates & F03 `0.02` bar for `0 WATTS`).
-  - *Automated tests:* `test_v2_hud_invariants_cyan_progress_zero_track_and_anchored_label_safe_zone`, `test_episode_sources_enforce_minimum_quality_standards`, `test_all_registered_episodes_cover_and_script_hygiene`.
-- **H-11 — Keep-Out Panels & Gauges (`y >= 1020`, Delayed Reveal `>= 0.20`, Auto-Fit Dial):** Comparison bars, decibel/crash curve panels, and gauges MUST NOT cover the 3D hero mechanism or BOLT; reframe the 3D hero into the upper/middle frame and place charts in the lower keep-out band (`y >= 1020`, revealed at `beat_progress >= 0.20` for Q→A anticipation). Dial text in `draw_pressure_gauge` auto-fits strictly inside the circle behind the needle.
-  - *Origin:* `G3` — **4/5 episodes** (`ep11` R5, `ep12` F07, `ep14` F02/F04, `ep15` F03).
-  - *Automated tests:* `test_pressure_gauge_text_strictly_inside_dial`, `test_ui_primitives_respect_right_safe_zone`.
-- **H-12 — BOLT (`UNIT-01`) Rig Integrity:**
-  - Always pass `show_legs=False` to `add_crash_test_dummy(...)` when seated inside a car, submarine, capsule, or cockpit (zero legs poking through hulls/floors).
-  - Standing BOLT boots rest flush on real geometry; never clone two BOLTs in one frame; never let BOLT clip into tunnel walls or frame edge `x=0`.
-  - *Origin:* v1.0 + reinforced in `ep11` F09/R2, `ep12` F04, `ep13` F01, `ep14` F04 (`G11`).
-  - *Automated test:* `test_bolt_seated_show_legs_false_and_camera_auto_sync`.
-- **H-13 — Audio Mastering & Zero Silence Vacuums (`AAC 48 kHz stereo`, `-14.5 LUFS`, `<= -1.0 dBTP`):**
-  - TTS via `gemini-3.8-flash-tts` (`v1beta`) with SHA-256 disk cache (`GEMINI_API_KEY` from `.env` only — NEVER hardcode or commit keys).
-  - Continuous ambient bed + procedural SFX, 2-pass `ffmpeg loudnorm` to `-14.5 LUFS`, `LRA <= 4.0 LU`, `True Peak <= -1.0 dBTP` (apply `alimiter=limit=-1.6dB` when needed), `0` silence gaps.
-  - *Origin:* v1.0 + reinforced in `ep11–ep15` (`A1`).
-  - *Automated test:* `cts_factory.cli qa` (`qa/validator.py`).
+1. **Identidade Única (defesa contra *Inauthentic Content*):** usar sempre o rig do **BOLT (`UNIT-01`)**, paleta, voz e tipografia de [`brand.json`](../../../brand.json) com roteiro original autônomo (nunca esperar votação para produzir o próximo episódio). *(v1.0 — `test_live_brand_json_is_valid`)*
+2. **Duração Alvo:** **`65–80 s`** (piso rígido `>= 62 s` para monetização TikTok; ritmo ágil no Shorts/Reels). *(v1.0 — `qa/validator.py`)*
+3. **Frame 0 (`0.0 s`) = Capa de Feed:** abrir direto no clímax mecânico 3D + hook de 2 tons no topo (`x = 215..865`, `y = 305..485`, livre do ícone `[▶]` da grade do Reels) + primeira frase falada em `t = 0.0 s` (zero fade-in, zero cena vazia). *(v1.0 — `test_top_hook_clears_instagram_reels_grid_play_badge`)*
+4. **Zero "Like & Subscribe" no meio do vídeo:** nunca quebrar a retenção com pedido de inscrição; usar interações curtas entre narrador e BOLT ligadas ao mecanismo. *(v1.0)*
+5. **CTA Final Cross-Platform (`ep11+`):** nos últimos ~2 s (BOLT acenando ao lado de `draw_diegetic_follow_sign` + `draw_comment_prompt_card`), nunca dizer *"Subscribe"* — encerrar com a fórmula canônica + pergunta de 1 palavra:
+   > `"Follow FailSafe Lab before the next machine breaks — and comment YES or NO."` *(v2.1 — `test_live_deliverables_en_us_purity_cta_sync_and_reels_hygiene`)*
 
 ---
 
-## 3. Diretrizes (Aesthetic, Framing & Process Guidelines — No Automated Test)
+## 2. Regras Duras (Piso Obrigatório — Enforced by Automated Tests)
 
-1. **Studio Polish Without Raytracing (`ep11 v5`, `renderer3d.py`):** Use the optimized uint8 LUT `_polish_frame` (soft drop-shadow + AO halo, light S-curve, subtle unsharp, static grain) and 1/8-res floor light pool (`add_floor_grid`) — keeps render speed at `~5.0–5.5 fps` (`~7 min/episode`) while giving crisp studio contrast.
-2. **Real Materials & Translucent Water (`ep14` F01, v1.0):** Use `texture="concrete"` / `"matte"` for concrete/asphalt/resin; `texture="painted_metal"` for vehicle shells; `add_coil_spring` for springs; open 180°/210° cutaways. For water/glass surfaces, NEVER use thick emissive cyan blocks that wash out the hero subject — use thin surface lines (`<= 0.03`) and subtle low-alpha translucent layers (`ep14` F01).
-3. **Framing Balance Without Shrinking Hero (`ep11` F08/R1, `ep13` F01/F09):** Keep all key 3D extremities (propellers, drill chuck, walls, BOLT limbs) strictly inside `x = 40..1040` (and labels/UI inside `x <= 852`), while keeping the hero mechanism `>= 55%` of useful width and avoiding empty lower thirds by using vertical exploded stacks or close-up cutaways rather than zooming far away.
-4. **Preventing Dynamic 2D Label Collisions (`ep11` v5 R4/R5, `ep13` R1):** When anchoring 2D tags to rotating 3D parts (springs, gears, pistons), lock tags to non-overlapping vertical/horizontal lanes so spinning parts never push one tag onto another, and keep vertical arrow tips + BOLT clear of lower captions (`y ≈ 1380..1440`) and top hooks (`y = 300..520`).
-5. **Reproducible Independent Review Process (`ep11–ep15`):** Fix `REEL_GEMINI_MODEL=gemini-3.5-flash` across Phase 1 and Phase 3 reviews (wrapping with a timeout fallback to `--engine local` if the API stalls), always declare exact mode (`gemini` vs `local`) and `NÃO VERIFICADO` items (motion/audio on real phone), never overwrite previous `vN` exports, and generate a before/after contact sheet from the real `.mp4` files.
+| ID | Regra | Rubrica / Origem | Teste Automatizado |
+|---|---|---|---|
+| **H-01** | **Zona Morta Direita (`x <= 855` / `< 870`):** toda barra de telemetria, placa de capítulo, barras comparativas, medidores, cartões de CTA/Follow e rótulos `draw_anchored_label` ficam estritamente dentro de `x <= 855`. | `G9` · v1.0 + `ep11–ep15` (5/5) | `test_ui_primitives_respect_right_safe_zone`, `test_new_telemetry_and_follow_primitives_respect_right_safe_zone`, `test_v2_hud_invariants_...` |
+| **H-02** | **Hook & Piso Tipográfico Mobile:** hook em `x = 195..870, y >= 300`; barra de telemetria `>= 30 px`; placas de capítulo e `@FAILSAFELAB` `>= 40 px`. | `G5/G9` · v1.0 + `ep11` | `test_top_hook_clears_instagram_reels_grid_play_badge`, `test_sprint1_semantic_tokens_progress_and_end_card_lints` |
+| **H-03** | **Legendas Inferiores (`y <= 1455`, `x <= 895`):** sincronizadas via `faster-whisper`, 2–4 palavras/bloco, contorno forte, espaçamento `>= 0.34 * font_size`, zero caixa opaca atrás. | `G9` · v1.0 | `test_captions_respect_safe_zones` |
+| **H-04** | **Capa 1:1 (`y = 420..1500`):** `render_cover_hero(..., is_cover=True)` dedicado, `_apply_cover_scrims`, `cover.png` + `cover.jpg` + `cover_grid_preview.png` (`1080×1920`, `std > 12.0`). | `G12` · v1.0 + `ep11–ep15` | `test_all_registered_episodes_cover_and_script_hygiene`, `test_episode_sources_enforce_minimum_quality_standards` |
+| **H-05** | **Zero Callout Duplicado (`ep11+`):** `callout: null` em todos os beats de `script.json` quando houver barra de telemetria + placa de capítulo (uma mensagem por fato). | `G1` · `ep11–ep15` (5/5) | `test_ep11_plus_zero_duplicate_callouts_honest_cta_and_no_exploded_view_plaque` |
+| **H-06** | **End-Card Honesta & Zero HUD Residual (`ep11+`):** proibido `draw_cta_buttons` (botões falsos não clicáveis) e proibido chamar `draw_telemetry_speed_bar` na `verdict_cta_card`. Usar `draw_comment_prompt_card` fora do corpo do BOLT. *(Legado `ep01–ep10` preservado; ver Changelog.)* | `G8/G3` · `ep11–ep15` (5/5) | `test_ep11_plus_zero_duplicate_callouts_honest_cta_and_no_exploded_view_plaque`, `test_ep11_plus_verdict_cta_card_zero_residual_telemetry_hud` |
+| **H-07** | **Toda Seta 3D Exige Rótulo Ancorado:** todo módulo que chama `add_arrow_3d(...)` deve ancorar rótulo via `draw_anchored_label` (`x = 48..852`) explicando a força/fluxo/movimento. | `G2` · `ep11–ep15` (5/5) | `test_ep11_plus_zero_duplicate_callouts_honest_cta_and_no_exploded_view_plaque`, `test_v2_hud_invariants_...` |
+| **H-08** | **Uma Cor, Um Significado:** segmentos de progresso (`1/4..4/4`) e números neutros são **sempre ciano** (`SEMANTIC_TOKENS["info"]`), mesmo em beats `danger`. Vermelho = risco/falha; verde = seguro/resolvido. | `G6` · `ep11–ep15` (5/5) | `test_semantic_callout_badge_coloring`, `test_v2_hud_invariants_cyan_progress_zero_track_and_anchored_label_safe_zone` |
+| **H-09** | **Vista Explodida → Close-Up Animado (NUNCA escrever `"EXPLODED VIEW"`):** abrir explicações de mecanismos internos com vista explodida (eixo tracejado + tags ancoradas, placa natural tipo `"WHAT'S INSIDE?"`), seguida de close-ups em corte animado parte por parte mostrando causa e efeito real (peça ativa em destaque, demais esmaecidas). | `L2/G4` · `ep11–ep15` (5/5) + diretriz direta do usuário | `test_ep11_plus_zero_duplicate_callouts_honest_cta_and_no_exploded_view_plaque` (bloqueia `"EXPLODED VIEW"`) + rubrica `L2/G4` |
+| **H-10** | **Fidelidade Numérica, Contagem & Escala (`0.0` = Trilha Vazia):** contagem 3D igual à narração (`41` chapas = `41` no 3D); barras comparativas proporcionais na mesma escala; `0` / `0%` / `0 WATTS` passa `0.0` (trilha estritamente vazia); curvas com `yaw = +a`; movimento trig contínuo (sem flip `1.0 if sin >= 0`); símbolos reais `°F`/`°`. | `L1/L4/L5` · `ep11, ep14, ep15` (promoção obrigatória) | `test_v2_hud_invariants_cyan_progress_zero_track_and_anchored_label_safe_zone`, `test_episode_sources_enforce_minimum_quality_standards`, `test_all_registered_episodes_cover_and_script_hygiene` |
+| **H-11** | **Keep-Out de Painéis & Gauges (`y >= 1020`, Atraso `>= 0.20`):** barras comparativas, gráficos e medidores nunca cobrem o sujeito 3D nem o BOLT; reenquadrar o 3D acima e revelar com atraso Q→A (`beat_progress >= 0.20`); texto do dial auto-ajustado dentro do círculo. | `G3` · `ep11, ep12, ep14, ep15` (4/5) | `test_pressure_gauge_text_strictly_inside_dial`, `test_ui_primitives_respect_right_safe_zone` |
+| **H-12** | **Constituição Física do BOLT (`UNIT-01`):** **(a) Cortes abertos / interiores visíveis:** **NUNCA** usar `show_legs=False` (faz o BOLT parecer amputado/flutuando). Para motorista sentado em corte lateral aberto, usar `pose="drive_car" \| "drive_car_relief" \| "drive_car_shock"` com **`show_legs=True`** (pernas dobradas apoiadas nos pedais) e cabeça alinhada ao encosto/airbag. Para câmara aberta (ex.: casco de pressão), modelar piso/deck real e BOLT de pé (`show_legs=True`). **(b) `show_legs=False` SOMENTE** quando uma escotilha/parede opaca esconde fisicamente a metade inferior do corpo. Zero clonagem de BOLT no mesmo quadro. | `G11` · v1.0 + **`ep12 v3` & `ep13 v3`** | `test_bolt_seated_show_legs_false_and_camera_auto_sync`, `test_bolt_drive_car_poses_include_bent_legs_and_stay_above_floor` |
+| **H-13** | **Constituição Física do Objeto-Herói (Zero "Carro Sem Carro"):** o objeto principal deve possuir seus elementos estruturais icônicos antes dos detalhes internos: carros têm carroceria pintada, rodas/pneus/aros, teto/colunas/para-brisa translúcido, capô/farol, traseira/lanterna e pedais; esferas montadas por chapas mantêm proporção `1:1` (nunca ovo vertical); canopies/peças explodidas têm forma aerodinâmica real com guia de encaixe (nunca esferas soltas abstratas). | `G4/L2` · **`ep12–ep15 v3`** | Gate obrigatório de **Pre-Render Preview Audit** (`preview_ep.py`) + rubrica `G4/L2` |
+| **H-14** | **Áudio Masterizado & Limiter Seguro (`-14.5 LUFS`, `<= -1.0 dBTP`):** TTS `gemini-3.8-flash-tts` com cache SHA-256 (chaves só em `.env`, nunca no Git), cama ambiente contínua, 2-pass `loudnorm` para `-14.5 LUFS` (`LRA <= 4.0 LU`, `0` lacunas de silêncio). Ao limitar True Peak com `ffmpeg`, passar **sempre** `alimiter=limit=-1.6dB:level=disabled:attack=5:release=50` (sem `level=disabled` o filtro dá auto-boost e estoura `-13 LUFS / +0.3 dBTP`). | `A1` · v1.0 + `ep11 v6` + `ep12–ep15 v3` | `cts_factory.cli qa` (`qa/validator.py`) |
 
 ---
 
-## 4. Mandatory QA Gate Before Approving Any Episode
+## 3. Diretrizes (Direção de Arte, Performance & Revisão — Sem Teste Automatizado)
 
-Before marking any rendered episode final:
+1. **D-01 — Polimento de Estúdio Sem Raytracing (`renderer3d.py`):** manter `_polish_frame` uint8 SIMD (sombra/AO suave, curva S, unsharp leve, grão estático) e piscina de luz 1/8-res (`add_floor_grid`) → qualidade de estúdio a `~4.5–5.4 fps` (`~7–8 min/episódio`). **Nunca** usar `multiprocessing` com `fork()` depois de `cv2` inicializar threads (causa deadlock no OpenCV/OpenMP — manter `renderer.py` single-process).
+2. **D-02 — Materiais Reais & Água Translúcida Fina (`ep14` F01):** `texture="concrete"`/`"matte"` para concreto/asfalto; `texture="painted_metal"` para carrocerias; `add_coil_spring` para molas; cortes abertos 180°/210°. Em superfícies de água/vidro, **nunca** usar faixas emissivas grossas que apaguem o objeto principal — usar linha fina (`<= 0.03`) + volume translúcido suave (`alpha <= 0.55`).
+3. **D-03 — Enquadramento Sem Encolher o Herói (`ep11` R1, `ep13` F01):** extremidades 3D dentro de `x = 40..1040` (UI/labels em `x <= 852`), mantendo o mecanismo principal com `>= 55%` da largura útil e preenchendo o terço inferior com vistas verticais ou close-ups em vez de afastar a câmera.
+4. **D-04 — Faixas Fixas para Labels Dinâmicos (`ep11 v6` R4/R5, `ep13 v3` R1):** ao rotular peças 3D que giram ou se movem, travar as placas em faixas Y/X separadas para impedir colisões em qualquer ângulo; manter pontas de setas verticais e BOLT acima da zona de legendas (`y <= 1340`) e abaixo do hook (`y >= 490`).
+5. **D-05 — Honestidade de Evidência & Revisão Independente (`ep11–ep15`):** marcar afirmações como `MEDIDO` (saída anexada), `CONTA`, `VISTO` ou `NÃO VERIFICADO` (movimento/áudio em celular real). Rodar `/reel-watch` com `timeout 130 env REEL_GEMINI_MODEL=gemini-3.5-flash ... || --engine local --max-frames 12 --llm off`, declarar sempre o modo usado (`gemini` vs `local`) e nunca afirmar "impecável".
+6. **D-06 — Preservação de Versões & Contact Sheet:** nunca sobrescrever versões anteriores (`_v1`, `_v2`, ... permanecem preservadas) e gerar contact sheet antes/depois a partir dos `.mp4` reais.
 
-1. **Automated Standards & Test Suite:**
+---
+
+## 4. Fluxo Padrão de Produção & Gate de QA (Ordem Obrigatória)
+
+1. **Preview Visual Pré-Render (Obrigatório — ~15 s):** gerar folha de preview de todos os beats (`preview_ep.py`) + `cover.png` e inspecionar visualmente **constituição do objeto (`H-13`), constituição/pernas do BOLT (`H-12`), zero colisões e safe zones** antes de gastar CPU no render final.
+2. **Render Sequencial + Package + Limiter (1 episódio por comando para folga de timeout):**
    ```bash
-   PYTHONPATH=src:. uv run --offline --with pytest --with pillow --with numpy --with google-genai --with faster-whisper --with rapidocr --with onnxruntime --with imageio-ffmpeg pytest tests/test_config.py tests/test_visual_standards.py tests/test_publish.py -v
+   # 1) Render (sozinho, ~7 min)
+   PYTHONPATH=src uv run --offline --with pillow --with numpy --with opencv-python-headless --with google-genai --with faster-whisper --with rapidocr --with onnxruntime --with imageio-ffmpeg \
+     python -m cts_factory.cli render --episode <slug> --final
+
+   # 2) Package (NUNCA rodar pytest em paralelo com package!)
+   PYTHONPATH=src uv run --offline --with pillow --with numpy --with opencv-python-headless --with google-genai --with faster-whisper --with rapidocr --with onnxruntime --with imageio-ffmpeg \
+     python -m cts_factory.cli package --episode <slug>
+
+   # 3) True-Peak Limiter seguro (OBRIGATÓRIO level=disabled!)
+   ffmpeg -y -i episodios/<slug>/<slug>.mp4 -i episodios/<slug>/audio_master.wav -map 0:v:0 -map 1:a:0 -c:v copy \
+     -af "alimiter=limit=-1.6dB:level=disabled:attack=5:release=50" \
+     -c:a aac -b:a 192k -ar 48000 -ac 2 -shortest -movflags +faststart episodios/<slug>/<slug>_lim.mp4 && \
+     mv episodios/<slug>/<slug>_lim.mp4 episodios/<slug>/<slug>.mp4
    ```
-2. **Pre-Render Visual Preview:** Render key beats + `cover.png` and visually inspect before running full sequential MP4 renders (and NEVER run `pytest` concurrently with `cli package`).
-3. **Technical QA + Independent `/reel-watch` (0 violations):**
+3. **QA Técnico + Suíte Automatizada (`0` violações, 100% testes verdes):**
    ```bash
-   PYTHONPATH=src uv run --offline --with pillow --with numpy --with google-genai --with faster-whisper --with rapidocr --with onnxruntime --with imageio-ffmpeg \
+   PYTHONPATH=src uv run --offline --with pillow --with numpy --with opencv-python-headless --with google-genai --with faster-whisper --with rapidocr --with onnxruntime --with imageio-ffmpeg \
      python -m cts_factory.cli qa --episode <slug>
+
+   PYTHONPATH=src:. uv run --offline --with pytest --with pillow --with numpy --with opencv-python-headless --with google-genai --with faster-whisper --with rapidocr --with onnxruntime --with imageio-ffmpeg \
+     pytest tests/test_config.py tests/test_visual_standards.py tests/test_publish.py -v
    ```
-   Run `/reel-watch` independently on the final `.mp4` (fixing `REEL_GEMINI_MODEL=gemini-3.5-flash` with `local` fallback) and attach raw outputs.
-4. **Visual Frame & Cover Audit:** Inspect extracted frames, `cover.png`, and `cover_grid_preview.png` to verify zero spelling errors, zero clipping, zero safe-zone invasions, zero HUD/label collisions, and crisp Frame 0 readability.
+4. **Auditoria Visual Final:** rodar `/reel-watch` independente no `.mp4` final, gerar contact sheet antes/depois (em iterações) e inspecionar `cover.png` + `cover_grid_preview.png`.
+5. **Higiene Git:** nunca `git add -A`, nunca commitar `.env`, `reels/` ou chaves de API; validar secret guard antes de todo commit.
 
 ---
 
-## 5. Packaging, Publishing & 48-Hour Iteration Loop
+## 5. Empacotamento, Publicação (2×/dia) & Loop de 48h
 
-- **YouTube Channel Banner (`2560x1440`, `< 6 MB`):** Desktop strip `2560x423` (`y = 508..931`), all-device mobile safe zone `1546x423` (`x = 507..2053, y = 508..931`).
-- **Title:** `<= 50 characters`, strong hook first, 1 word in **UPPERCASE**, zero `#hashtags` in title.
-- **Schedule & First-Minute Pinned Comment:** Schedule uploads ahead of time at a fixed daily hour and pin a 1-tap comment prompt at publish time.
-- **48-Hour Loop:** Never delete/re-upload stalled Shorts. Track *Stayed to watch (`>= 75%`)*, *Average view duration (`~100%`)*, and exact drop-off second to iterate on the next episode.
+- **Cadência em Produção (`.github/workflows/auto-publish.yml`):** **2×/dia** às **14:17 BRT** (`17 17 * * *` UTC) e **19:17 BRT** (`17 22 * * *` UTC) — respeitando o teto diário do Buffer para YouTube (`2 posts/dia`).
+- **Título YouTube Shorts:** `<= 50 caracteres`, gancho forte no início, exatamente **1 palavra em `UPPERCASE`**, zero `#hashtags`.
+- **Banner do Canal (`2560×1440`, `< 6 MB`):** faixa desktop `2560×423` (`y = 508..931`), zona segura mobile `1546×423` (`x = 507..2053, y = 508..931`).
+- **Loop de 48h:** nunca apagar/re-subir Shorts estagnados; acompanhar *Stayed to watch (`>= 75%`)*, *AVD (`~100%`)* e segundo exato de queda para iterar no próximo episódio.
 
 ---
 
 ## 6. Changelog
 
-### `v2.0.0` (2026-11-30) — Consolidated from `MDA_11`–`MDA_15`
-- **Restructured** playbook into explicit **Regras Duras** (each mapped to an automated test + origin episode/rationale) and **Diretrizes** (aesthetic/process preferences).
-- **Promoted Hard Rules:**
-  - `H-05` (`G1`, 5/5 eps): Zero duplicate floating `callout` boxes (`callout: null`) in `ep11+` scripts.
-  - `H-06` (`G8/G3`, 5/5 eps): Honest non-clickable `draw_comment_prompt_card` + zero residual telemetry HUD on `verdict_cta_card` for `ep11+`.
-  - `H-07` (`G2`, 5/5 eps): Every 3D arrow (`add_arrow_3d`) must have an anchored 2D label clamped inside `x <= 852`.
-  - `H-08` (`G6`, 5/5 eps): Cyan-only telemetry step-progress segments and neutral numeric readings.
-  - `H-09` (`L2/G4`, 5/5 eps + user directive): Mandatory exploded view (NEVER displaying `"EXPLODED VIEW"` text) followed by part-by-part animated close-ups for internal mechanisms.
-  - `H-10` (`L1`, ep14–ep15): Exact 3D part counts, proportional bar scales, and exact empty track (`0.0`) for zero values.
-  - `H-11` (`G3`, 4/5 eps): Lower keep-out band (`y >= 1020`, `beat_progress >= 0.20`) for comparison bars and curve/decibel panels.
-- **Preserved / Scoped v1.0 Rules (no silent deletions):**
-  - `draw_cta_buttons` (v1.0) is **retained** exclusively for legacy `ep01–ep10` (already published/verified) and **superseded** for `ep11+` by `draw_comment_prompt_card` (`H-06`) because `G8` reviews across all 5 episodes (`ep11–ep15`) confirmed non-clickable `YES`/`NO` pills mislead viewers on non-interactive video players.
-- **Added Diretrizes:** Fast uint8 studio polish (`renderer3d.py`), translucent water line discipline (`ep14` F01), framing without shrinking hero (`ep11` R1), non-colliding dynamic label lanes (`ep11` R4/R5), and fixed-model independent `reel-watch` workflow.
+### `v2.1.0` (2026-11-30) — Refatoração Pós-Auditoria de Constituição (`ep12`–`ep15 v3`)
+- **Refatorada `H-12` (Constituição do BOLT):** a regra v1.0/v2.0 que mandava usar `show_legs=False` em qualquer cena de carro/submarino foi **corrigida e escopada** com base nas revisões reais de `ep12 v2` e `ep13 v2` (onde o BOLT parecia amputado/flutuando em cortes abertos). Agora `show_legs=False` é restrito exclusivamente a escotilhas/cabines **opacas fechadas**; em cortes abertos é obrigatório usar `show_legs=True` (com novas poses `drive_car*` de pernas dobradas apoiadas nos pedais ou em pé sobre deck metálico real). Coberto pelo novo teste `test_bolt_drive_car_poses_include_bent_legs_and_stay_above_floor`.
+- **Adicionada `H-13` (Constituição Física do Objeto-Herói):** exige peças estruturais icônicas reais (ex.: sedã completo com rodas/teto/para-brisa/faróis/pedais no `ep12 v3`; esfera `1:1` nas 41 chapas no `ep15 v3`; canopy aerodinâmico integrado e ave esculpida no `ep14 v3`).
+- **Endurecida `H-14` (Limiter Seguro):** documentada flag obrigatória `level=disabled` no `alimiter` do `ffmpeg` (sem ela ocorre auto-boost quebrando `-14.5 LUFS / <= -1.0 dBTP`, observado em `ep11 v6`).
+- **Adicionada nota de estabilidade em `D-01`:** proibido `fork()` após inicialização do OpenCV (evita deadlock OpenMP observado em `ep13 v3`).
+- **Consolidada estrutura tabular** em Regras Duras (`H-01`–`H-14`) + Diretrizes (`D-01`–`D-06`) + cadência real de produção `2×/dia` (14:17 / 19:17 BRT).
 
-### `v1.0.0` — Initial Production Playbook
-- Established `ep01–ep10` minimum visual quality floor, safe zones, seated BOLT rule, mechanical fidelity baseline, audio `-14.5 LUFS` standard, and QA/publishing loop.
+### `v2.0.0` (2026-11-30) — Consolidação de `MDA_11`–`MDA_15`
+- Promoveu `H-05` (`callout: null`), `H-06` (`draw_comment_prompt_card` + zero HUD residual em `ep11+`; `draw_cta_buttons` mantido apenas para o legado `ep01–ep10` por conta de `G8` 5/5), `H-07` (`draw_anchored_label` em setas 3D), `H-08` (progresso sempre ciano), `H-09` (vista explodida sem rótulo `"EXPLODED VIEW"` + close-ups animados), `H-10` (contagens exatas + `0.0` vazio) e `H-11` (keep-out `y >= 1020`, `>= 0.20`).
+
+### `v1.0.0` — Playbook Inicial (`ep01`–`ep10`)
+- Definiu piso mínimo visual, safe zones, fidelidade mecânica base, áudio `-14.5 LUFS` e loop de QA/publicação.
