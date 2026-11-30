@@ -74,5 +74,58 @@ Notas: (a) os 50 testes **não cobrem** os achados F01, F02, F06 nem sobreposiç
 | Nenhuma peça-chave ou cenário cortado pela borda do quadro nem além de x=855 (exceto fundo). | DURA (bounding box por beat) | G9/G4 | F07, R1 | 1 |
 | Ao reenquadrar para caber peças, manter a peça-chave ≥ 55 % da largura útil e preencher o terço inferior. | PREFERÊNCIA | G4/G7 | F08, R1 | 1 |
 | Rodar o reel-watch fixando o **mesmo modelo** Gemini nas fases 1 e 3 (ou declarar a troca). | PREFERÊNCIA | processo | modelos 3.7 vs 3.5 | 1 |
+| Em qualquer explicação de mecanismo interno, abrir com vista explodida (peças separadas no eixo com tags ancoradas, **sem** escrever "EXPLODED VIEW" na tela) e depois explicar parte por parte destacando a peça ativa e apagando as demais. | DURA (diretriz direta do usuário) | L2/G4 | ep11 v5 (beats 2–3) | 1 |
+| Todo mecanismo chave (ex.: embreagem/clutch, trava, válvula) deve ter close-up animado mostrando causa e efeito entre as peças (ex.: esferas saindo dos encaixes e comprimindo molas), nunca só um disco/silhueta distante. | DURA (diretriz direta do usuário) | L2/G4 | ep11 v5 (beats 7–8) | 1 |
+| Etiquetas 2D ancoradas em peças 3D que giram não podem colidir entre si nem cruzar o tronco do BOLT (usar faixas Y fixas ou separação garantida). | DURA (teste de bounding box de labels) | G3/G2 | ep11 v5 (R4, R5) | 1 |
 
-**Checklist para você olhar no celular (checkpoint do ep11):** movimento do beat 6 (kickback) e do beat 5 (planetas girando); se os números 1–5 da plaque do colar leem bem; vazio inferior nos beats 3, 7, 9; BOLT cortado no beat 8; **responder Q1–Q4** em `docs/reviews/REVIEW_ep11.md`.
+---
+
+## Atualização v4 → v5 (polimento gráfico + vista explodida + clutch animado)
+
+### Resumo (v4 → v5)
+- Versão **v4 → v5** (v3 e v4 preservadas intactas em `episodios/ep11_cordless_drill_planetary_gear/`; v5 em `ep11_cordless_drill_planetary_gear_v5.mp4` + `cover_v5.png`; `.mp4` sem sufixo = v5).
+- Modo do reel-watch: **gemini** (`gemini-3.5-flash`, **mesmo modelo** usado na v4; rodada independente do zero em `reels/20261130-121922_ep11_cordless_drill_planetary_gear_v5_f16a`).
+- O que mudou em relação à v4:
+  1. **Polimento de engine (`renderer3d.py`, vale para todos os episódios futuros):** sombra projetada suave + halo AO (`_polish_frame`), unsharp leve, curva S + saturação, grão estático de estúdio e piscina de luz no piso (`add_floor_grid`).
+  2. **Detalhamento 3D da furadeira (`ep11_*.py`):** cabo cônico suave de 20 segmentos (removidas ranhuras serrilhadas), 3 LEDs emissivos na bateria, aletas de resfriamento no motor, mandril recartilhado.
+  3. **Vista explodida + foco parte por parte (beats 2 e 3):** beat 2 (`0:08–0:14`) agora abre em vista explodida vertical com eixo ciano tracejado e tags `MOTOR`, `GEARBOX`, `CLUTCH`, `CHUCK` dentro de `x <= 855`, placa **`WHAT'S INSIDE?`** (sem rotular "EXPLODED VIEW"). Beat 3 (`0:14–0:21`) destaca só o motor (`focus="motor"`) e esmaece as demais peças.
+  4. **Close-up animado do clutch (beats 7 e 8):** substituiu o disco distante com molas por um mecanismo funcional em corte lateral (`_add_clutch_closeup`): disco amarelo do motor com 3 esferas + disco azul-cinza do lado da broca com 3 encaixes + 3 molas helicoidais + anel de ajuste (1–5). No beat 7 os discos giram travados enquanto o dial anda de `1 → 4` comprimindo as molas (`TIGHTER SPRING = HARDER TO SLIP`). No beat 8 o lado do motor gira (`MOTOR SIDE: SPINS`), o lado da broca trava (`BIT SIDE: STOPS`), as esferas saem dos encaixes (ficam verdes), empurram o disco/comprimem as molas e clicam no próximo encaixe (`TOO MUCH TORQUE: BALLS POP OUT` + `CLICK!`).
+
+### Melhores ganhos v4 → v5 (máx. 5)
+| Ganho | Antes (v4) | Depois (v5) | Evidência |
+|---|---|---|---|
+| Mecanismo do clutch inteligível (beats 7–8) | Disco pequeno distante com molas estáticas | Close-up 3D animado com 2 discos, 3 esferas, encaixes, molas comprimindo e dial andando `1 → 4` | `VISTO`: [contact sheet v4×v5](contact_sheet_ep11_v4_v5.png) colunas 4–5; frames `009.jpg` e `010.jpg` do reel-watch v5 |
+| Vista explodida sem nomear a técnica (beat 2) + foco no motor (beat 3) | Furadeira horizontal inteira repetida nos beats 2 e 3 | Vista explodida vertical com tags `MOTOR`/`GEARBOX`/`CLUTCH`/`CHUCK` + placa `WHAT'S INSIDE?`; beat 3 isola o motor | `VISTO`: [contact sheet v4×v5](contact_sheet_ep11_v4_v5.png) colunas 2–3; frames `003.jpg` e `004.jpg` |
+| Acabamento gráfico geral | Superfícies chapadas sem sombra de contato nem grade | Sombra/AO suave, piscina de luz no piso, curva S, cabo liso, LEDs na bateria, aletas no motor | `VISTO`: [contact sheet v4×v5](contact_sheet_ep11_v4_v5.png) todas as colunas; `cover_v5.png` |
+| R2 da v4 resolvido (BOLT cortado no beat 8) | Braço esquerdo do BOLT encostado em `x = 0` | BOLT inteiro dentro da margem esquerda | `VISTO`: frame `010.jpg` do reel-watch v5 |
+| F08 melhorado nos beats 2, 7 e 8 | ~35 % inferior vazio | Preenchido pela vista explodida vertical e pelo close-up do clutch + legendas de ação | `VISTO`: frames `003.jpg`, `009.jpg`, `010.jpg` |
+
+### Regressões novas na v5 (honestas)
+- **R4 (G3/G2, `VISTO` frame `009.jpg`, t=48.7s):** no beat 7 (`clutch_springs_balls`), a tag `SPRING` acompanha uma mola que gira (`spring_pts[0]`, `dy=-170`) e **colide/sobrepõe** a tag `DIAL` quando a mola passa pelo topo.
+- **R5 (G3, `VISTO` frame `010.jpg`, t=54.4s):** no beat 8 (`clutch_slip_click`), a barra verde `TOO MUCH TORQUE: BALLS POP OUT` cruza sobre o peito/tronco do BOLT.
+- **R6 (G3, `VISTO` contact sheet t=12.2s e frame `004.jpg` t=20.1s):** a legenda inferior (`y ≈ 1410`) cruza o tronco do BOLT no beat 2 (`0:12`) e a base da bateria no beat 3 (`0:18–0:20`, já existia na v4).
+- **R7 (capa, `VISTO` `cover_v5.png`):** mão esquerda do BOLT encosta na borda `x = 0`, eixo vaza à direita e a pílula inferior cruza a base da bateria (já vinha da v4).
+- **Regressão de performance (`MEDIDO`):** o tempo de render subiu de ~6 min (`~5.65 fps`) para `28.7 min` (`1722.8 s`, `1.2 fps` para 2063 frames) devido ao `_polish_frame` em resolução cheia. Otimizar antes de renderizar o ep12.
+
+### Evidência técnica v5 (saída crua anexada)
+`pytest tests/test_config.py tests/test_visual_standards.py tests/test_publish.py -v` ([`evidence_ep11_pytest_v5.txt`](evidence_ep11_pytest_v5.txt)):
+```
+=================== 50 passed, 37 subtests passed in 55.09s ====================
+```
+QA ([`evidence_ep11_qa_v5.json`](evidence_ep11_qa_v5.json), gerado por `cts_factory.cli qa`):
+```
+passed: true · violations: [] · 1080x1920 · 30 fps · h264/aac 48 kHz stereo · 25,005,322 bytes
+duration_s: 68.767 · integrated_lufs: -14.5 · lra_lu: 2.2 · true_peak_dbtp: -1.3 · silence_gap_count: 0
+cover_size: [1080, 1920] · cover_1x1_std: 60.1 · script_format_clean: true
+```
+
+### Não verificado na v5
+- Movimento real da vista explodida (abertura vertical) e do novo clutch (giro travado → compressão do dial 1→4 → salto das esferas + pulso `CLICK!`), suavidade da animação, sincronia voz/legenda e qualidade subjetiva do áudio no celular.
+- Os achados abertos de decisão humana (**Q1–Q4**: F03, F04, F12, F13) e R3 (end-card cobrindo o tronco do BOLT) seguem **ABERTOS** aguardando sua resposta.
+
+**Checklist para você olhar no celular (checkpoint do ep11 v5):**
+1. Movimento do novo **clutch** nos beats 7–8 (`0:44–0:56`): dá para entender na hora que o dial aperta as molas e que as esferas pulam dos encaixes dando `CLICK!`? (Notar as colisões R4 `SPRING`/`DIAL` e R5 barra sobre o BOLT para decidir se corrigimos numa v6 antes de ir pro ep12.)
+2. **Vista explodida** (`0:08–0:14`, placa `WHAT'S INSIDE?`) e **foco no motor** (`0:14–0:21`): o nível de polimento gráfico agora agrada?
+3. Movimento do kickback (`0:37–0:44`) e planetas girando (`0:21–0:37`).
+4. **Responder Q1–Q4** em [`REVIEW_ep11.md`](REVIEW_ep11.md) e confirmar se quer uma **v6** rápida limpando R4/R5/R6/R7 (e eventual ajuste de Q1–Q4) ou se aprovamos o ep11 e seguimos para o **ep12**.
+

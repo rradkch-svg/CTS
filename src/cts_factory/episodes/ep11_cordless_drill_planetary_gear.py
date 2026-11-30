@@ -99,9 +99,20 @@ class CordlessDrillPlanetaryGearScene(EpisodeScene):
         scale: float = 1.0,
         show_clutch_springs: bool = True,
         show_bit: bool = True,
+        focus: str | None = None,
     ) -> None:
         """Full 3D 18V cordless drill with kickback tilt support, brushless coils, planetary stage, clutch springs/balls & 3-jaw chuck."""
         cx, cy, cz = center
+
+        # Part-by-part spotlight: the part being explained keeps full colour, every other part is ghosted.
+        def _c(part: str, rgb: tuple[int, int, int]) -> tuple[int, int, int]:
+            if focus is None or focus == part:
+                return rgb
+            return tuple(int(v * 0.30 + g * 0.70) for v, g in zip(rgb, (58, 74, 104)))  # type: ignore[return-value]
+
+        def _a(part: str, alpha: float) -> float:
+            return alpha if (focus is None or focus == part) else min(alpha, 0.34)
+
         s = scale
         ck, sk = math.cos(kick_tilt_z), math.sin(kick_tilt_z)
 
@@ -112,69 +123,132 @@ class CordlessDrillPlanetaryGearScene(EpisodeScene):
             return (cx + px * s, cy + py * s, cz + dz * s)
 
         # 1. Battery pack (18V base) & pistol grip handle
-        sc.add_box(_p(-0.55, -1.55, 0.0), (1.35 * s, 0.52 * s, 0.78 * s), DRILL_GRIP, rot=(0.0, 0.0, kick_tilt_z), metallic=0.35, texture=None)
-        sc.add_box(_p(-0.55, -1.59, 0.40), (1.02 * s, 0.30 * s, 0.04 * s), DRILL_YELLOW, rot=(0.0, 0.0, kick_tilt_z), metallic=0.25, texture=None)
-        # Handle + red trigger
-        sc.add_box(_p(-0.55, -0.80, 0.0), (0.48 * s, 1.15 * s, 0.52 * s), DRILL_YELLOW, rot=(0.0, 0.0, 0.14 + kick_tilt_z), metallic=0.28, texture=None)
-        sc.add_box(_p(-0.62, -0.80, 0.0), (0.28 * s, 0.96 * s, 0.55 * s), DRILL_GRIP, rot=(0.0, 0.0, 0.14 + kick_tilt_z), metallic=0.22, texture=None)
-        sc.add_box(_p(-0.24, -0.46, 0.0), (0.20 * s, 0.28 * s, 0.24 * s), DANGER, rot=(0.0, 0.0, kick_tilt_z), metallic=0.25, texture=None)
+        sc.add_box(_p(-0.55, -1.55, 0.0), (1.35 * s, 0.52 * s, 0.78 * s), _c("body", DRILL_GRIP), rot=(0.0, 0.0, kick_tilt_z), metallic=0.35, texture=None)
+        sc.add_box(_p(-0.55, -1.59, 0.40), (1.02 * s, 0.30 * s, 0.04 * s), _c("body", DRILL_YELLOW), rot=(0.0, 0.0, kick_tilt_z), metallic=0.25, texture=None)
+        # Handle: tapered housing + rubber grip band with ridges (polished, not a plain block)
+        sc.add_cylinder(_p(-0.50, -0.30), _p(-0.63, -1.32), 0.29 * s, 0.25 * s, _c("body", DRILL_YELLOW), segments=20, metallic=0.28)
+        sc.add_cylinder(_p(-0.54, -0.66), _p(-0.61, -1.20), 0.315 * s, 0.285 * s, _c("body", DRILL_GRIP), segments=20, metallic=0.18)
+        for li in range(3):  # battery charge LEDs
+            sc.add_box(_p(-0.88 + 0.30 * li, -1.60, 0.44), (0.16 * s, 0.09 * s, 0.04 * s), _c("body", EMERALD), rot=(0.0, 0.0, kick_tilt_z), metallic=0.1, emissive=0.5, texture=None)
+        sc.add_box(_p(-0.24, -0.46, 0.0), (0.20 * s, 0.28 * s, 0.24 * s), _c("body", DANGER), rot=(0.0, 0.0, kick_tilt_z), metallic=0.25, texture=None)
 
         # 2. Motor housing (rear drum: cutaway reveals copper stator coils + N/S rotor magnet!)
         mx = -0.62
         if not cutaway:
-            sc.add_cylinder(_p(mx - 0.62, 0.0), _p(mx + 0.48, 0.0), 0.56 * s, 0.54 * s, DRILL_YELLOW, segments=16, metallic=0.32)
-            sc.add_cylinder(_p(mx - 0.66, 0.0), _p(mx - 0.54, 0.0), 0.52 * s, 0.56 * s, DRILL_GRIP, segments=14, metallic=0.45)
+            sc.add_cylinder(_p(mx - 0.62, 0.0), _p(mx + 0.48, 0.0), 0.56 * s, 0.54 * s, _c("motor", DRILL_YELLOW), segments=16, metallic=0.32)
+            sc.add_cylinder(_p(mx - 0.66, 0.0), _p(mx - 0.54, 0.0), 0.52 * s, 0.56 * s, _c("motor", DRILL_GRIP), segments=14, metallic=0.45)
+            for ri in range(3):  # cooling ribs
+                rx_ = mx - 0.30 + ri * 0.26
+                sc.add_cylinder(_p(rx_, 0.0), _p(rx_ + 0.035, 0.0), 0.575 * s, 0.575 * s, _c("motor", (120, 92, 20)), segments=16, metallic=0.3)
         else:
-            sc.add_box(_p(mx - 0.08, 0.0, -0.46), (1.05 * s, 1.05 * s, 0.14 * s), DRILL_YELLOW, rot=(0.0, 0.0, kick_tilt_z), metallic=0.30, texture=None)
+            sc.add_box(_p(mx - 0.08, 0.0, -0.46), (1.05 * s, 1.05 * s, 0.14 * s), _c("motor", DRILL_YELLOW), rot=(0.0, 0.0, kick_tilt_z), metallic=0.30, texture=None)
             for i in range(4):
                 ang = i * (math.pi * 0.5) + math.pi * 0.25
                 cy_c = math.sin(ang) * 0.42
                 cz_c = math.cos(ang) * 0.34
                 em = 0.48 * (0.5 + 0.5 * math.sin(spin_angle * 2.0 + i * 1.57))
-                sc.add_cylinder(_p(mx - 0.42, cy_c, cz_c), _p(mx + 0.32, cy_c, cz_c), 0.14 * s, 0.14 * s, COPPER, segments=8, metallic=0.72, emissive=em)
-            sc.add_box(_p(mx - 0.05, 0.0, 0.0), (0.68 * s, 0.24 * s, 0.22 * s), MAG_N, rot=(spin_angle, 0.0, kick_tilt_z), metallic=0.55, texture=None)
-            sc.add_box(_p(mx - 0.05, 0.0, 0.0), (0.66 * s, 0.22 * s, 0.24 * s), MAG_S, rot=(spin_angle + math.pi * 0.5, 0.0, kick_tilt_z), metallic=0.55, texture=None)
+                sc.add_cylinder(_p(mx - 0.42, cy_c, cz_c), _p(mx + 0.32, cy_c, cz_c), 0.14 * s, 0.14 * s, _c("motor", COPPER), segments=8, metallic=0.72, emissive=em)
+            sc.add_box(_p(mx - 0.05, 0.0, 0.0), (0.68 * s, 0.24 * s, 0.22 * s), _c("motor", MAG_N), rot=(spin_angle, 0.0, kick_tilt_z), metallic=0.55, texture=None)
+            sc.add_box(_p(mx - 0.05, 0.0, 0.0), (0.66 * s, 0.22 * s, 0.24 * s), _c("motor", MAG_S), rot=(spin_angle + math.pi * 0.5, 0.0, kick_tilt_z), metallic=0.55, texture=None)
 
         # Central motor drive shaft
         shaft_end = 1.75 + explode * 1.45
-        sc.add_cylinder(_p(mx - 0.30, 0.0), _p(shaft_end, 0.0), 0.08 * s, 0.08 * s, STEEL_LIGHT, segments=8, metallic=0.88)
+        sc.add_cylinder(_p(mx - 0.30, 0.0), _p(shaft_end, 0.0), 0.08 * s, 0.08 * s, _c("motor", STEEL_LIGHT), segments=8, metallic=0.88)
 
         # 3. Planetary gearbox stage (exploded along +X)
         gx = 0.28 + explode * 0.55
-        sc.add_cylinder(_p(gx - 0.18, 0.0), _p(gx + 0.18, 0.0), 0.54 * s, 0.54 * s, STEEL_DARK, segments=8, metallic=0.65, alpha=0.42 if cutaway else 1.0)
+        sc.add_cylinder(_p(gx - 0.18, 0.0), _p(gx + 0.18, 0.0), 0.54 * s, 0.54 * s, _c("gearbox", STEEL_DARK), segments=8, metallic=0.65, alpha=_a("gearbox", 0.42 if cutaway else 1.0))
         if cutaway or explode > 0.10:
-            sc.add_cylinder(_p(gx - 0.11, 0.0), _p(gx + 0.11, 0.0), 0.21 * s, 0.21 * s, BRASS, segments=10, metallic=0.84)
+            sc.add_cylinder(_p(gx - 0.11, 0.0), _p(gx + 0.11, 0.0), 0.21 * s, 0.21 * s, _c("gearbox", BRASS), segments=10, metallic=0.84)
             carrier_ang = spin_angle * 0.0625  # exact 16:1 reduction!
             for k in range(3):
                 pa = carrier_ang + k * (2.0 * math.pi / 3.0)
                 py = math.sin(pa) * 0.33
                 pz = math.cos(pa) * 0.33
-                sc.add_cylinder(_p(gx - 0.10, py, pz), _p(gx + 0.10, py, pz), 0.16 * s, 0.16 * s, STEEL_LIGHT, segments=8, metallic=0.84)
+                sc.add_cylinder(_p(gx - 0.10, py, pz), _p(gx + 0.10, py, pz), 0.16 * s, 0.16 * s, _c("gearbox", STEEL_LIGHT), segments=8, metallic=0.84)
 
         # 4. Torque clutch collar + helical compression springs + ball bearings
         clx = 0.82 + explode * 1.05
-        sc.add_cylinder(_p(clx - 0.18, 0.0), _p(clx + 0.20, 0.0), 0.50 * s, 0.48 * s, DRILL_GRIP, segments=8, metallic=0.45, alpha=0.40 if cutaway else 1.0)
-        sc.add_cylinder(_p(clx + 0.04, 0.0), _p(clx + 0.18, 0.0), 0.51 * s, 0.51 * s, DRILL_YELLOW, segments=8, metallic=0.35, alpha=0.48 if cutaway else 1.0)
+        sc.add_cylinder(_p(clx - 0.18, 0.0), _p(clx + 0.20, 0.0), 0.50 * s, 0.48 * s, _c("clutch", DRILL_GRIP), segments=8, metallic=0.45, alpha=_a("clutch", 0.40 if cutaway else 1.0))
+        sc.add_cylinder(_p(clx + 0.04, 0.0), _p(clx + 0.18, 0.0), 0.51 * s, 0.51 * s, _c("clutch", DRILL_YELLOW), segments=8, metallic=0.35, alpha=_a("clutch", 0.48 if cutaway else 1.0))
         if show_clutch_springs and (cutaway or explode > 0.15):
             for k in range(3):
                 ca = k * (2.0 * math.pi / 3.0) + 0.4
                 by = math.sin(ca) * 0.34
                 bz = math.cos(ca) * 0.34
                 hop = 0.10 * abs(math.sin(clutch_slip * 20.0 + k)) if clutch_slip > 0.0 else 0.0
-                sc.add_coil_spring(_p(clx - 0.26, by, bz), _p(clx + 0.04 - hop, by, bz), coil_radius=0.065 * s, wire_radius=0.018 * s, turns=2, rgb=STEEL_LIGHT)
-                sc.add_sphere(_p(clx + 0.10 - hop, by, bz), 0.072 * s, EMERALD if clutch_slip > 0.0 else STEEL_LIGHT, metallic=0.90)
+                sc.add_coil_spring(_p(clx - 0.26, by, bz), _p(clx + 0.04 - hop, by, bz), coil_radius=0.065 * s, wire_radius=0.018 * s, turns=2, rgb=_c("clutch", STEEL_LIGHT))
+                sc.add_sphere(_p(clx + 0.10 - hop, by, bz), 0.072 * s, _c("clutch", EMERALD) if clutch_slip > 0.0 else _c("clutch", STEEL_LIGHT), metallic=0.90)
 
         # 5. 3-Jaw Chuck + Hex Screwdriver Bit
         chkx = 1.40 + explode * 1.45
-        sc.add_cylinder(_p(chkx - 0.26, 0.0), _p(chkx + 0.34, 0.0), 0.40 * s, 0.30 * s, STEEL_DARK, segments=10, metallic=0.72, alpha=0.38 if cutaway else 1.0)
+        sc.add_cylinder(_p(chkx - 0.26, 0.0), _p(chkx + 0.34, 0.0), 0.40 * s, 0.30 * s, _c("chuck", STEEL_DARK), segments=10, metallic=0.72, alpha=_a("chuck", 0.38 if cutaway else 1.0))
         for k in range(3):
             ja = spin_angle * 0.0625 + k * (2.0 * math.pi / 3.0)
             p_in = _p(chkx + 0.36, math.sin(ja) * 0.10, math.cos(ja) * 0.10)
             p_out = _p(chkx - 0.18, math.sin(ja) * 0.24, math.cos(ja) * 0.24)
-            sc.add_cylinder(p_out, p_in, 0.065 * s, 0.055 * s, STEEL_LIGHT, segments=8, metallic=0.86)
+            sc.add_cylinder(p_out, p_in, 0.065 * s, 0.055 * s, _c("chuck", STEEL_LIGHT), segments=8, metallic=0.86)
+        for ki in range(5):  # knurled chuck sleeve
+            kx = chkx - 0.16 + ki * 0.085
+            kr = 0.405 - 0.10 * ((kx - (chkx - 0.26)) / 0.6)
+            sc.add_cylinder(_p(kx, 0.0), _p(kx + 0.022, 0.0), kr * s, kr * s, _c("chuck", (28, 36, 52)), segments=14, metallic=0.5, alpha=_a("chuck", 0.38 if cutaway else 1.0))
         if show_bit:
-            sc.add_cylinder(_p(chkx + 0.26, 0.0), _p(chkx + 1.15, 0.0), 0.072 * s, 0.055 * s, STEEL_LIGHT, segments=6, metallic=0.92)
-            sc.add_cylinder(_p(chkx + 1.15, 0.0), _p(chkx + 1.32, 0.0), 0.055 * s, 0.015 * s, STEEL_MID, segments=4, metallic=0.90)
+            sc.add_cylinder(_p(chkx + 0.26, 0.0), _p(chkx + 1.15, 0.0), 0.072 * s, 0.055 * s, _c("chuck", STEEL_LIGHT), segments=6, metallic=0.92)
+            sc.add_cylinder(_p(chkx + 1.15, 0.0), _p(chkx + 1.32, 0.0), 0.055 * s, 0.015 * s, _c("chuck", STEEL_MID), segments=4, metallic=0.90)
+
+    def _add_clutch_closeup(self, sc: Scene3D, t: float, mode: str, setting: float) -> dict:
+        """Working clutch model (side cutaway): driver plate with 3 balls, bit-side plate with 3 notches,
+        3 springs squeezed by the numbered dial. mode='locked': both plates turn together.
+        mode='slip': bit-side plate stops, balls ride out of the notches (springs compress) and snap into the next notch (CLICK)."""
+        pitch = 2.0 * math.pi / 3.0
+        drive = t * (1.3 if mode == "locked" else 4.2)
+        out = drive if mode == "locked" else 0.35
+        rel = drive - out
+        frac = (rel / pitch) % 1.0
+        if mode == "slip":
+            ramp = frac / 0.8 if frac < 0.8 else (1.0 - frac) / 0.2
+            ramp = max(0.0, min(1.0, ramp))
+            lift = 0.22 * (ramp * ramp * (3.0 - 2.0 * ramp))
+        else:
+            lift = 0.0
+        xl0, xl1 = -0.95, -0.68
+        ball_x = xl1 + 0.05
+        xf = -0.40 + lift
+        xb = xf + 0.26
+        nut_x = 1.62 - 0.115 * setting
+        R = 1.15
+        rr = 0.74
+        # gearbox output shaft + driver plate (spins, yellow)
+        sc.add_cylinder((-1.75, 0.0, 0.0), (xl0, 0.0, 0.0), 0.16, 0.16, STEEL_LIGHT, segments=12, metallic=0.85)
+        sc.add_cylinder((xl0, 0.0, 0.0), (xl1, 0.0, 0.0), R, R, DRILL_YELLOW, segments=36, metallic=0.30)
+        sc.add_box((xl0 + 0.135, R * math.sin(drive), R * math.cos(drive)), (0.32, 0.12, 0.12), DANGER, rot=(drive, 0.0, 0.0), metallic=0.2, texture=None)
+        # bit-side plate (blue-grey) with 3 notches
+        sc.add_cylinder((xf, 0.0, 0.0), (xb, 0.0, 0.0), R, R, (84, 112, 150), segments=36, metallic=0.55)
+        sc.add_box((xf + 0.13, R * math.sin(out), R * math.cos(out)), (0.32, 0.12, 0.12), CYAN, rot=(out, 0.0, 0.0), metallic=0.2, emissive=0.4, texture=None)
+        for k in range(3):
+            na = out + k * pitch
+            sc.add_cylinder((xf - 0.012, rr * math.sin(na), rr * math.cos(na)), (xf + 0.01, rr * math.sin(na), rr * math.cos(na)), 0.21, 0.21, (14, 20, 32), segments=14, metallic=0.1)
+        ball_pts = []
+        for k in range(3):
+            ba = drive + k * pitch
+            bp = (ball_x, rr * math.sin(ba), rr * math.cos(ba))
+            ball_pts.append(bp)
+            sc.add_sphere(bp, 0.21, EMERALD if (mode == "slip" and lift > 0.03) else STEEL_LIGHT, metallic=0.92)
+        # springs push the bit-side plate toward the balls; dial (nut) sets how hard
+        spring_pts = []
+        for k in range(3):
+            sa = out + k * pitch + pitch * 0.5
+            sy, sz = 0.80 * math.sin(sa), 0.80 * math.cos(sa)
+            sc.add_coil_spring((xb, sy, sz), (nut_x, sy, sz), coil_radius=0.11, wire_radius=0.032, turns=6, rgb=(255, 210, 90))
+            spring_pts.append((0.5 * (xb + nut_x), sy, sz))
+        # dial (adjustment collar) with tick marks
+        sc.add_cylinder((nut_x, 0.0, 0.0), (nut_x + 0.34, 0.0, 0.0), R + 0.06, R + 0.06, DRILL_GRIP, segments=36, metallic=0.40)
+        for ti in range(10):
+            ta = ti * (2.0 * math.pi / 10.0)
+            sc.add_box((nut_x + 0.17, (R + 0.06) * math.sin(ta), (R + 0.06) * math.cos(ta)), (0.30, 0.07, 0.07), STEEL_LIGHT, rot=(ta, 0.0, 0.0), metallic=0.3, texture=None)
+        # output spindle toward the chuck
+        sc.add_cylinder((nut_x + 0.34, 0.0, 0.0), (2.35, 0.0, 0.0), 0.22, 0.30, STEEL_MID, segments=14, metallic=0.80)
+        return {"frac": frac, "lift": lift, "ball": max(ball_pts, key=lambda q: q[2]), "spring": spring_pts[0], "nut": (nut_x + 0.17, R + 0.06, 0.0), "plate_l": (xl0 + 0.1, R, 0.0), "plate_r": (xb - 0.1, R, 0.0)}
 
     def _draw_anchored_label(self, draw: ImageDraw.ImageDraw, text: str, cx: int, cy: int, color: tuple[int, int, int], size: int = 42, plate: bool = True) -> None:
         f = load_font(self.font_black, size)
@@ -249,7 +323,7 @@ class CordlessDrillPlanetaryGearScene(EpisodeScene):
         # Tuple: (speed_label, metric_label, metric_value, is_slow, status, step_num, plaque_txt)
         telemetry_cfg: dict[str, tuple[str, str, str, bool, str, int | None, str | None]] = {
             "drill_wrist_risk_hero": ("1X REAL", "MOTOR", "15,360", False, "info", None, None),
-            "bolt_drill_slowdown": ("1024X", "MOTOR", "15,360", True, "info", 0, "TOO FAST TO SEE"),
+            "bolt_drill_slowdown": ("1024X", "MOTOR", "15,360", True, "info", 0, "WHAT'S INSIDE?"),
             "motor_coils_magnet": ("512X", "MOTOR", "15,360", True, "info", 1, "FAST... BUT WEAK?"),
             "planetary_gear_exploded": ("128X", "RATIO", "16:1 DROP", True, "info", 2, "HOW TO ADD TORQUE?"),
             "planetary_torque_16x": ("64X", "BIT", "960 RPM", True, "info", 2, "16X TORQUE GAIN"),
@@ -287,15 +361,35 @@ class CordlessDrillPlanetaryGearScene(EpisodeScene):
             add_crash_test_dummy(sc, pos=(-1.90, -1.40, 0.75), scale=0.86, yaw=0.55, pose="brace_impact", emotion="shock", t=t)
 
         elif scene_key == "bolt_drill_slowdown":
+            # EXPLODED VIEW (vertical: uses the 9:16 height). Parts separate along the drive axis (motor on top, bit pointing down),
+            # dashed assembly line + part tags; the next beats then explain each part one by one.
+            ex_s, ex_cx, ex_cy = 0.92, -0.55, 1.28
+            cam = Camera3D(eye=(0.0, 0.0, 7.7), target=(0.0, -0.25, 0.0), fov_deg=42.0)
+            sc = Scene3D(cam)
+            sc.add_floor_grid(y_level=-2.9, span=8.0, t=t)
+            ex_u = ease_out_cubic(clamp(beat_progress / 0.45))
             slow_spin = t * (20.0 * (1.0 - 0.92 * ease_out_cubic(beat_progress)))
-            self._add_drill_assembly(sc, (-0.05, -0.25, 0.0), spin_angle=slow_spin, explode=0.20 * ease_out_cubic(beat_progress), cutaway=True, scale=0.96, show_bit=False)
-            add_crash_test_dummy(sc, pos=(-1.95, -1.40, 0.7), scale=0.86, yaw=0.5, pose="point_right", emotion="engineer", t=t)
+            self._add_drill_assembly(sc, (ex_cx, ex_cy, 0.0), spin_angle=slow_spin, explode=1.0 * ex_u, cutaway=True, scale=ex_s, show_bit=True, kick_tilt_z=-math.pi / 2.0)
+            if ex_u > 0.25:  # dashed assembly axis
+                y_a, y_b = ex_cy + 1.0 * ex_s, ex_cy - (1.40 + 1.45 * ex_u + 1.32) * ex_s
+                n_d = 30
+                for di in range(0, n_d, 2):
+                    ya = y_a + (y_b - y_a) * di / n_d
+                    yb = y_a + (y_b - y_a) * (di + 0.6) / n_d
+                    sc.add_line_3d((ex_cx, ya, 0.0), (ex_cx, yb, 0.0), (0, 212, 255), width=3, depth_bias=-0.4)
+            add_crash_test_dummy(sc, pos=(1.55, -2.55, 0.9), scale=0.62, yaw=-0.45, pose="point_right", emotion="engineer", t=t)
+            exploded_tags = [
+                ("MOTOR", -0.62),
+                ("GEARBOX", 0.28 + 0.55 * ex_u),
+                ("CLUTCH", 0.82 + 1.05 * ex_u),
+                ("CHUCK", 1.40 + 1.45 * ex_u),
+            ]
 
         elif scene_key == "motor_coils_magnet":
             cam = Camera3D(eye=(0.35, 0.48, 5.4), target=(0.45, -0.15, 0.0), fov_deg=40.0)
             sc = Scene3D(cam)
             sc.add_floor_grid(y_level=-2.4, span=8.0, t=t)
-            self._add_drill_assembly(sc, (0.0, -0.15, 0.0), spin_angle=t * 10.0, explode=0.0, cutaway=True, scale=1.0, show_clutch_springs=False, show_bit=False)
+            self._add_drill_assembly(sc, (0.0, -0.15, 0.0), spin_angle=t * 10.0, explode=0.0, cutaway=True, scale=1.0, show_clutch_springs=False, show_bit=False, focus="motor")
 
         elif scene_key in ("planetary_gear_exploded", "planetary_torque_16x"):
             # E5 Keep-out: lift gears upward on planetary_torque_16x so bottom comparison panel NEVER overlaps a tooth!
@@ -321,16 +415,16 @@ class CordlessDrillPlanetaryGearScene(EpisodeScene):
             add_crash_test_dummy(sc, pos=(-1.50 - 0.15 * kick_u, -1.38 + 0.12 * kick_u, 0.72), scale=0.84, yaw=0.58, pose="panic_freefall", emotion="shock", tilt_z=0.20 * kick_u, t=t)
 
         elif scene_key in ("clutch_springs_balls", "clutch_slip_click"):
-            # E5 Keep-out: frame drill slightly higher on clutch_slip_click so gauge sits cleanly below (zero spring overlap!)
-            ty = -0.18 if scene_key == "clutch_springs_balls" else -0.68
-            cam = Camera3D(eye=(0.20, 0.52, 6.6 if scene_key == "clutch_springs_balls" else 7.2), target=(0.25, ty, 0.0), fov_deg=40.0)
+            cam = Camera3D(eye=(1.55, 1.1, 6.9), target=(0.25, -0.85, 0.0), fov_deg=40.0)
             sc = Scene3D(cam)
-            sc.add_floor_grid(y_level=-2.65, span=8.0, t=t)
+            sc.add_floor_grid(y_level=-2.05, span=8.0, t=t)
             slip_v = 1.0 if scene_key == "clutch_slip_click" else 0.0
-            self._add_drill_assembly(sc, (-0.45, -0.05, 0.0), spin_angle=t * 4.5, explode=0.25, cutaway=True, clutch_slip=slip_v, scale=0.98, show_clutch_springs=True, show_bit=False)
-            collar_x = -0.45 + (0.82 + 0.25 * 1.05) * 0.98
+            # dial walks 1 -> 4 on the explain beat, stays on 4 on the slip beat
+            dial = 4.0 if slip_v > 0.0 else 1.0 + 3.0 * clamp((beat_progress - 0.18) / 0.5)
+            dial_i = int(round(dial))
+            clutch_info = self._add_clutch_closeup(sc, t, "slip" if slip_v > 0.0 else "locked", dial)
             if slip_v > 0.0:
-                add_crash_test_dummy(sc, pos=(-1.55, -1.68, 0.85), scale=0.80, yaw=0.48, pose="relief_wave", emotion="relief", t=t)
+                add_crash_test_dummy(sc, pos=(-1.15, -2.05, 1.0), scale=0.60, yaw=0.40, pose="relief_wave", emotion="relief", t=t)
 
         elif scene_key == "drill_real_speed_finish":
             cam = Camera3D(eye=(0.15, 0.7, 8.0), target=(0.0, -0.35, 0.0), fov_deg=42.0)
@@ -352,33 +446,59 @@ class CordlessDrillPlanetaryGearScene(EpisodeScene):
         if scene_key in ("drill_wrist_risk_hero", "no_clutch_wrist_snap", "drill_real_speed_finish"):
             tip_u, tip_v, _, _ = cam.project_point((1.85, -0.20, 0.0))
             draw_sparks(draw, int(tip_u), int(tip_v + 120), t, 16, 150, 150, p, seed=11)
-        elif scene_key == "clutch_slip_click":
-            draw_sparks(draw, 585, 810, t, 12, 120, 120, p, seed=112)
 
         # F06: anchor a label to the kickback arrow (G2: no unlabeled arrows).
         if scene_key in ("drill_wrist_risk_hero", "no_clutch_wrist_snap"):
             ku, kv, _, _ = cam.project_point(kick_label)
             self._draw_anchored_label(draw, "KICKBACK", int(ku), int(kv), DANGER)
 
-        # F01: numbered torque collar (1..5, active = 4 = DIAL SETTING 4), anchored on the collar rim via 3D projection.
+        # Exploded-view part tags: right-side plates with horizontal leader lines (inside x<=855 safe zone)
+        if scene_key == "bolt_drill_slowdown" and beat_progress >= 0.46:
+            for ti, (tname, lx) in enumerate(exploded_tags):
+                if beat_progress < 0.46 + 0.07 * ti:
+                    continue
+                tu, tv, _, _ = cam.project_point((ex_cx, ex_cy - lx * ex_s, 0.0))
+                lab_x = 730
+                draw.line([(int(tu) + 70, int(tv)), (lab_x - 100, int(tv))], fill=CYAN, width=3)
+                draw.ellipse([int(tu) + 62, int(tv) - 8, int(tu) + 78, int(tv) + 8], fill=CYAN)
+                self._draw_anchored_label(draw, tname, lab_x, int(tv), CYAN, size=36)
+
+        # Clutch close-up overlay: part tags with leaders + numbered dial + one-line caption
         if scene_key in ("clutch_springs_balls", "clutch_slip_click"):
-            cu, cv, _, csc = cam.project_point((collar_x, -0.05 + 0.53, 0.0))
+            def _tag(pt, text, lab_x, dy=0, col=CYAN, size=34):
+                tu, tv, _, _ = cam.project_point(pt)
+                ly = int(tv) + dy
+                draw.line([(int(tu), int(tv)), (lab_x, ly)], fill=col, width=3)
+                draw.ellipse([int(tu) - 8, int(tv) - 8, int(tu) + 8, int(tv) + 8], fill=col)
+                self._draw_anchored_label(draw, text, lab_x, ly, col, size=size)
+
+            if beat_progress >= 0.10:
+                _tag(clutch_info["ball"], "BALL", 150, dy=-120)
+            if beat_progress >= 0.20 and scene_key == "clutch_springs_balls":
+                _tag(clutch_info["spring"], "SPRING", 770, dy=-170)
+            if scene_key == "clutch_springs_balls" and beat_progress >= 0.30:
+                _tag(clutch_info["nut"], "DIAL", 770, dy=-110)
+            if scene_key == "clutch_slip_click":
+                _tag(clutch_info["plate_l"], "MOTOR SIDE: SPINS", 250, dy=-75, col=(242, 184, 34), size=30)
+                _tag(clutch_info["plate_r"], "BIT SIDE: STOPS", 740, dy=-75, col=CYAN, size=30)
+            cu, cv, _, _ = cam.project_point(clutch_info["nut"])
             f_n = load_font(self.font_black, 44)
-            digits = "1  2  3  4  5"
-            bb = draw.textbbox((0, 0), digits, font=f_n)
-            tw, th_ = bb[2] - bb[0], bb[3] - bb[1]
-            px0 = int(max(70, min(cu - tw / 2, 850 - tw - 30)))
-            py0 = int(cv - 215)
-            draw.line([(int(cu), int(cv)), (int(cu), py0 + th_ + 26)], fill=CYAN, width=4)
-            draw.rounded_rectangle([px0 - 18, py0 - 12, px0 + tw + 18, py0 + th_ + 20], radius=12, fill=(14, 20, 34), outline=CYAN, width=3)
-            # draw each digit separately so the active one (4 = DIAL SETTING 4) is highlighted
+            x_cur = 0
+            parts = []
+            for dgt in "12345":
+                parts.append((dgt, draw.textlength(dgt + "   ", font=f_n)))
+            tw = sum(w for _, w in parts) - draw.textlength("   ", font=f_n)
+            px0 = int(max(90, min(540 - tw / 2, 850 - tw - 30)))
+            py0 = 1060
+            draw.rounded_rectangle([px0 - 18, py0 - 12, px0 + tw + 18, py0 + 64], radius=12, fill=(14, 20, 34), outline=CYAN, width=3)
             x_cur = px0
-            for ch in digits:
-                cb = draw.textbbox((0, 0), ch, font=f_n)
-                col = CYAN if ch == "4" else (255, 255, 255)
-                draw.text((x_cur - cb[0], py0 - bb[1]), ch, font=f_n, fill=col)
-                x_cur += draw.textlength(ch, font=f_n)
-            bx0 = px0 + (tw - 0) / 2
+            for dgt, w in parts:
+                draw.text((x_cur, py0), dgt, font=f_n, fill=CYAN if int(dgt) == dial_i else (255, 255, 255))
+                x_cur += w
+            cap = "TIGHTER SPRING = HARDER TO SLIP" if scene_key == "clutch_springs_balls" else "TOO MUCH TORQUE: BALLS POP OUT"
+            self._draw_anchored_label(draw, cap, 460, 1190, CYAN if scene_key == "clutch_springs_balls" else EMERALD, size=36)
+            if scene_key == "clutch_slip_click" and clutch_info["frac"] > 0.82:
+                self._draw_anchored_label(draw, "CLICK!", 700, 1310, EMERALD, size=60)
 
         # E6: NO residual telemetry HUD on verdict_cta_card!
         if b_idx >= 1 and scene_key != "verdict_cta_card":
@@ -417,9 +537,6 @@ class CordlessDrillPlanetaryGearScene(EpisodeScene):
                 palette=p,
                 font_path=self.font_black,
             )
-        elif scene_key == "clutch_slip_click" and beat_progress >= 0.22:
-            # Placed cleanly below the drill in open keep-out floor area (cy=1205, ZERO spring/ball overlap!)
-            draw_pressure_gauge(draw, 725, 1205, 92, 0.85, "CLUTCH", "SLIP SAFE", p, self.font_black, invert_scale=True)
         elif scene_key == "verdict_cta_card":
             # E6: Clean end-card — zero HUD, large legible Follow sign (@FAILSAFELAB >=42px) + honest comment prompt!
             draw_diegetic_follow_sign(draw, t, p, self.font_black, self.font_bold, x0=380, y0=425, width=470, height=465)
