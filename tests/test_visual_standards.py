@@ -19,6 +19,7 @@ from cts_factory.engine.dummy import add_crash_test_dummy
 from cts_factory.engine.materials import Palette
 from cts_factory.engine.primitives import (
     SEMANTIC_TOKENS,
+    draw_anchored_label,
     draw_chapter_plaque,
     draw_comment_prompt_card,
     draw_comparison_bars,
@@ -339,3 +340,163 @@ def test_all_registered_episodes_render_cover_hero_and_cta_beat() -> None:
             draw = ImageDraw.Draw(img)
             scene.render_frame(15, 2.0, beat.id, 0.65, 0.5, img, draw)
             assert float(np.asarray(img).std()) > 10.0, f"{slug} beat {beat.id} rendered blank"
+
+
+def _ep_num(slug: str) -> int:
+    digits = "".join(ch for ch in slug[2:4] if ch.isdigit())
+    return int(digits) if digits else 0
+
+
+def test_ep11_plus_zero_duplicate_callouts_honest_cta_and_no_exploded_view_plaque() -> None:
+    """Skill v2.0 Hard Rules H-05 (G1), H-06 (G8), H-07 (G2), H-09 (L2/G4) across all ep11+ episodes."""
+    ep11_plus = [s for s in list_scenes() if _ep_num(s) >= 11]
+    assert len(ep11_plus) >= 5, f"Expected ep11..ep15 registered, got {ep11_plus}"
+
+    for slug in ep11_plus:
+        # H-05 (G1): zero duplicate floating HUD callouts in script.json
+        script = EpisodeScript.load(REPO_ROOT / "episodios" / slug / "script.json")
+        for beat in script.beats:
+            assert beat.callout is None, f"H-05 (G1): {slug} beat {beat.id} must set callout=null"
+
+        # Source AST / literal audits
+        ep_file = REPO_ROOT / "src" / "cts_factory" / "episodes" / f"{slug}.py"
+        src = ep_file.read_text(encoding="utf-8")
+        tree = ast.parse(src, filename=str(ep_file))
+
+        # H-06 (G8): ep11+ must use honest draw_comment_prompt_card and NEVER fake clickable draw_cta_buttons
+        called_names = {
+            (n.func.id if isinstance(n.func, ast.Name) else n.func.attr)
+            for n in ast.walk(tree)
+            if isinstance(n, ast.Call) and isinstance(n.func, (ast.Name, ast.Attribute))
+        }
+        assert "draw_comment_prompt_card" in called_names, f"H-06 (G8): {slug} must use draw_comment_prompt_card()"
+        assert "draw_cta_buttons" not in called_names, f"H-06 (G8): {slug} must NOT use fake clickable draw_cta_buttons()"
+
+        # H-07 (G2): any episode drawing 3D force/flow arrows must anchor 2D labels to them
+        if "add_arrow_3d" in called_names:
+            assert (
+                "draw_anchored_label" in called_names or "_draw_tag" in called_names
+            ), f"H-07 (G2): {slug} calls add_arrow_3d() without draw_anchored_label() / _draw_tag()"
+
+        # H-09 (L2/G4): NEVER display the literal phrase "EXPLODED VIEW" on screen (only non-docstring string literals)
+        doc_nodes: set[int] = set()
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.body:
+                first = node.body[0]
+                if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant) and isinstance(first.value.value, str):
+                    doc_nodes.add(id(first.value))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in doc_nodes:
+                assert "EXPLODED VIEW" not in node.value.upper(), (
+                    f"H-09: {slug} must never render 'EXPLODED VIEW' text on screen (found {node.value!r})"
+                )
+
+
+def test_v2_hud_invariants_cyan_progress_zero_track_and_anchored_label_safe_zone() -> None:
+    """Skill v2.0 Hard Rules H-01/H-07 (anchored label safe zone), H-08 (cyan progress), H-10 (0.0 empty track)."""
+    brand, p, font_black = _load_brand_and_palette()
+    font_bold = str(brand.visual_style.resolve_font_path("secondary", repo_root=REPO_ROOT))
+
+    # H-08 (G6): Telemetry step-progress segments MUST stay info-cyan even when status="danger"
+    img = Image.new("RGB", (1080, 1920), (0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    draw_telemetry_speed_bar(
+        draw,
+        "ALERT!",
+        0.5,
+        "RISK",
+        "WRIST SNAP",
+        p,
+        font_bold,
+        font_black,
+        status="danger",
+        current_step=2,
+        total_steps=4,
+    )
+    arr = np.asarray(img)
+    prog_band = arr[244:276, 274:375, :]  # center progress segments (inside x=262..474, y=224..296)
+    cyan_rgb = np.array(SEMANTIC_TOKENS["info"], dtype=np.uint8)
+    danger_rgb = np.array(SEMANTIC_TOKENS["danger"], dtype=np.uint8)
+    cyan_hits = int(np.all(prog_band == cyan_rgb, axis=2).sum())
+    danger_hits = int(np.all(prog_band == danger_rgb, axis=2).sum())
+    assert cyan_hits > 200, f"H-08 (G6): expected lit cyan progress segments, got {cyan_hits} px"
+    assert danger_hits == 0, f"H-08 (G6): progress bar leaked danger red ({danger_hits} px)!"
+
+    # H-10 (L1): draw_comparison_bars with 0.0 MUST draw an empty track (zero bar-color fill pixels)
+    img_bars = Image.new("RGB", (1080, 1920), (0, 0, 0))
+    draw_bars = ImageDraw.Draw(img_bars)
+    zero_col = (0, 230, 255)
+    full_col = (52, 229, 139)
+    draw_comparison_bars(
+        draw_bars,
+        x0=72,
+        y0=1025,
+        width=780,
+        height=240,
+        items=[("ELECTRICITY USED", "0 WATTS", 0.0, zero_col), ("SWAY REDUCTION", "-40%", 1.0, full_col)],
+        progress=1.0,
+        palette=p,
+        font_path=font_black,
+    )
+    arr_bars = np.asarray(img_bars)
+    # Track 0 sits at ry = 1045, bar_y = 1079, bar_h = 34 (y=1083..1109 interior)
+    zero_track_interior = arr_bars[1083:1109, 100:820, :]
+    zero_fill_px = int(np.all(zero_track_interior == np.array(zero_col, dtype=np.uint8), axis=2).sum())
+    assert zero_fill_px == 0, f"H-10 (L1): 0.0 comparison bar drew {zero_fill_px} fill pixels instead of empty track!"
+    full_track_interior = arr_bars[1183:1209, 100:820, :]
+    full_fill_px = int(np.all(full_track_interior == np.array(full_col, dtype=np.uint8), axis=2).sum())
+    assert full_fill_px > 500, f"H-10 (L1): 1.0 comparison bar failed to draw fill pixels ({full_fill_px})"
+
+    # H-01 / H-07 (G2/G9): draw_anchored_label MUST strictly clamp inside x=48..860 even with off-screen cx
+    img_lbl = Image.new("RGB", (1080, 1920), (0, 0, 0))
+    draw_lbl = ImageDraw.Draw(img_lbl)
+    x0, y0, x1, y1 = draw_anchored_label(
+        draw_lbl,
+        "130 MPH TYPHOON WIND",
+        cx=1020,
+        cy=600,
+        color=p.cyan,
+        font_path=font_black,
+        size=32,
+        anchor_pt=(820, 680),
+    )
+    arr_lbl = np.asarray(img_lbl)
+    assert x1 <= 852 and x0 >= 48, f"H-07 (G2): draw_anchored_label box ({x0}..{x1}) escaped x=48..852"
+    assert int(arr_lbl[:, 870:, :].max()) == 0, "H-07 (G2): draw_anchored_label leaked pixels into x >= 870!"
+
+
+def test_ep11_plus_verdict_cta_card_zero_residual_telemetry_hud() -> None:
+    """Skill v2.0 Hard Rule H-06 (G8): ep11+ final verdict_cta_card MUST NEVER call draw_telemetry_speed_bar."""
+    import importlib
+
+    brand, _, _ = _load_brand_and_palette()
+    ep11_plus = [s for s in list_scenes() if _ep_num(s) >= 11]
+    assert len(ep11_plus) >= 5
+
+    for slug in ep11_plus:
+        script = EpisodeScript.load(REPO_ROOT / "episodios" / slug / "script.json")
+        scene = get_scene(slug)
+        scene.prepare(brand, script, None)
+        mod = importlib.import_module(scene.__class__.__module__)
+        orig_fn = getattr(mod, "draw_telemetry_speed_bar", None)
+        calls: list[tuple] = []
+
+        def _spy(*args, **kwargs):
+            calls.append((args, kwargs))
+            if orig_fn is not None:
+                return orig_fn(*args, **kwargs)
+            return None
+
+        if orig_fn is not None:
+            setattr(mod, "draw_telemetry_speed_bar", _spy)
+        try:
+            img = Image.new("RGB", (1080, 1920), (11, 18, 32))
+            draw = ImageDraw.Draw(img)
+            cta_beat = script.beats[-1]
+            scene.render_frame(15, 65.0, cta_beat.id, 0.65, 0.95, img, draw)
+        finally:
+            if orig_fn is not None:
+                setattr(mod, "draw_telemetry_speed_bar", orig_fn)
+
+        assert len(calls) == 0, f"H-06 (G8): {slug} drew residual telemetry HUD on final beat {cta_beat.id!r}!"
+
