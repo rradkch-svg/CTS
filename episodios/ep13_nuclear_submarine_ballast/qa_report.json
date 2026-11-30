@@ -11,17 +11,17 @@
     "audio_codec": "aac",
     "audio_sample_rate": 48000,
     "audio_channels": 2,
-    "duration_s": 77.562,
-    "size_bytes": 15371046
+    "duration_s": 77.533,
+    "size_bytes": 15275910
   },
   "ebur128": {
     "integrated_lufs": -14.6,
-    "lra_lu": 3.0,
+    "lra_lu": 2.9,
     "true_peak_dbtp": -1.4
   },
   "rms_scan": {
-    "min_rms_db": -31.85,
-    "median_rms_db": -17.93,
+    "min_rms_db": -31.81,
+    "median_rms_db": -17.87,
     "silence_gap_timestamps_s": [],
     "silence_gap_count": 0
   },

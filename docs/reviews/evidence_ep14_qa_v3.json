@@ -1,0 +1,37 @@
+{
+  "mp4_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep14_bullet_train_nose_boom/ep14_bullet_train_nose_boom.mp4",
+  "passed": true,
+  "violations": [],
+  "ffprobe": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "video_codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "duration_s": 77.533,
+    "size_bytes": 17120532
+  },
+  "ebur128": {
+    "integrated_lufs": -14.8,
+    "lra_lu": 2.8,
+    "true_peak_dbtp": -1.4
+  },
+  "rms_scan": {
+    "min_rms_db": -30.22,
+    "median_rms_db": -17.43,
+    "silence_gap_timestamps_s": [],
+    "silence_gap_count": 0
+  },
+  "visual_standards": {
+    "cover_size": [
+      1080,
+      1920
+    ],
+    "cover_1x1_std": 70.39,
+    "script_format_clean": true
+  },
+  "reel_watch_stdout": null
+}

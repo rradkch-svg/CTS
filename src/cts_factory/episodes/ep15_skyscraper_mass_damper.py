@@ -130,15 +130,16 @@ class SkyscraperMassDamperScene(EpisodeScene):
                 cz = 0.90 * math.sin(ang)
                 sc.add_cylinder((ax, top_y - 0.10, az), (cx, by + 0.04, cz), 0.042, 0.042, CABLE_STEEL, segments=8, metallic=0.88)
 
-        # 730-Ton Golden Sphere — EXACTLY 41 welded circular steel plates when assembling (L1/L2 exact count!)
+        # 730-Ton Golden Sphere — EXACTLY 41 welded circular steel plates forming a true 1:1 spherical profile (L1/L2 exact count!)
         if plates_explode > 0.01:
             n_plates = 41
+            sphere_r = 1.00
             for i in range(n_plates):
                 u = (i / (n_plates - 1)) * 2.0 - 1.0  # -1..+1
-                rad = 0.96 * math.sqrt(max(0.06, 1.0 - (u * 0.96) ** 2))
-                py = by + u * (0.94 + 0.88 * plates_explode)
+                rad = sphere_r * math.sqrt(max(0.04, 1.0 - (u * 0.975) ** 2))
+                py = by + u * (sphere_r * 0.96 + 0.42 * plates_explode)
                 col = TMD_GOLD if i % 2 == 0 else TMD_GOLD_DEEP
-                sc.add_cylinder((bx, py - 0.020, 0.0), (bx, py + 0.020, 0.0), rad, rad, col, segments=22, metallic=0.86)
+                sc.add_cylinder((bx, py - 0.022, 0.0), (bx, py + 0.022, 0.0), rad, rad, col, segments=24, metallic=0.86)
         else:
             sc.add_sphere((bx, by, 0.0), 0.95, TMD_GOLD, metallic=0.88)
             # Sleek contoured steel cradle band hugging the equator cleanly
@@ -271,7 +272,7 @@ class SkyscraperMassDamperScene(EpisodeScene):
     def render_cover_hero(self, img: Image.Image, draw: ImageDraw.ImageDraw, is_cover: bool = True) -> None:
         assert self.palette is not None and self.bg_studio_bgr is not None
         # Dedicated 1:1 safe-crop framing: entire TMD chamber strictly clear of top headline (y<=636) and bottom pill (y>=1424)
-        cam = Camera3D(eye=(0.0, 0.25, 9.8 if is_cover else 8.2), target=(0.0, 0.35 if is_cover else -0.1, 0.0), fov_deg=42.0)
+        cam = Camera3D(eye=(0.0, 0.20, 10.6 if is_cover else 8.2), target=(0.0, 0.52 if is_cover else -0.1, 0.0), fov_deg=42.0)
         sc = Scene3D(cam)
         self._add_tmd_chamber_3d(sc, tower_sway=0.24, ball_offset=-0.38, show_cables=True, show_pistons=True, heat_glow=0.55)
         img.paste(Image.fromarray(cv2.cvtColor(sc.render_to_bgr(self.bg_studio_bgr), cv2.COLOR_BGR2RGB)))
@@ -342,8 +343,8 @@ class SkyscraperMassDamperScene(EpisodeScene):
             self._add_exterior_tower_3d(sc, base_x=1.35, sway_top=sw, cracked=False, show_internal_ball=True, ball_lag=-sw * 0.65)
 
         elif scene_key == "sphere_41_plates_stack":
-            # Exact 41 circular golden steel plates stacking and welding into the 18-ft sphere!
-            exp = max(0.0, 1.0 - ease_out_cubic(beat_progress))
+            # Exact 41 circular golden steel plates stacking and welding cleanly into a round 18-ft sphere!
+            exp = max(0.02, 0.65 * (1.0 - ease_out_cubic(clamp(beat_progress / 0.72))))
             anchors = self._add_tmd_chamber_3d(sc, tower_sway=0.0, ball_offset=0.0, show_cables=False, show_pistons=False, plates_explode=exp)
 
         elif scene_key == "eight_cables_suspension":

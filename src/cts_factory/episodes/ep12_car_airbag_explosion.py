@@ -100,65 +100,102 @@ class CarAirbagExplosionScene(EpisodeScene):
         deflate: float = 0.0,
         t: float = 0.0,
     ) -> dict[str, tuple[float, float, float]]:
-        """Polished side cutaway cockpit: bucket seat, grounded BOLT (show_legs=False), 3-spoke wheel, cleanly positioned airbag, safe-zone wall."""
-        # Floor pan + side sill rail
-        sc.add_box((-0.25, -1.98, 0.0), (4.15, 0.30, 1.75), CAR_NAVY, metallic=0.42, texture=None)
-        sc.add_box((-0.25, -1.80, 0.78), (4.05, 0.14, 0.16), STEEL_DARK, metallic=0.55, texture=None)
-        # Sculpted dashboard + instrument cowl + firewall
-        sc.add_box((1.12, -0.82, 0.0), (0.76, 2.02, 1.65), DASH_DARK, metallic=0.35, texture=None)
-        sc.add_box((0.86, 0.14, 0.0), (0.58, 0.24, 1.50), TRIM_DARK, rot=(0.0, 0.0, 0.24), metallic=0.30, texture=None)
-        # Windshield A-pillar
-        sc.add_cylinder((1.24, 0.22, -0.72), (0.22, 1.48, -0.72), 0.095, 0.085, STEEL_MID, segments=14, metallic=0.78)
-        # Steering column + 3-spoke steering wheel hub
-        sc.add_cylinder((1.12, -0.52, 0.0), (0.48, -0.14, 0.0), 0.105, 0.105, STEEL_LIGHT, segments=16, metallic=0.86)
-        sc.add_cylinder((0.40, -0.10, 0.0), (0.52, -0.16, 0.0), 0.50, 0.50, TRIM_DARK, segments=26, metallic=0.40)
-        sc.add_cylinder((0.36, -0.08, 0.0), (0.44, -0.12, 0.0), 0.20, 0.20, STEEL_DARK, segments=18, metallic=0.65)
-        # Contoured bucket seat + headrest (flush contact for BOLT)
-        sc.add_box((-1.58, -0.88, 0.0), (0.34, 1.88, 1.12), DASH_DARK, rot=(0.0, 0.0, 0.14), metallic=0.22, texture=None)
-        sc.add_box((-1.68, 0.22, 0.0), (0.28, 0.44, 0.62), TRIM_DARK, rot=(0.0, 0.0, 0.14), metallic=0.22, texture=None)
-        sc.add_box((-1.02, -1.66, 0.0), (1.24, 0.34, 1.12), DASH_DARK, metallic=0.22, texture=None)
-        # Diagonal seat belt strap
-        sc.add_cylinder((-1.42, -0.35, 0.36), (-0.75, -1.35, 0.42), 0.045, 0.045, (28, 36, 52), segments=8, metallic=0.20)
+        """Full side-cutaway 3D sedan: painted body shell, wheels/tires/rims, hood/headlight, arched roof & translucent windshield, trunk/taillight, pedals, elevated BOLT with bent legs, and clean airbag."""
+        CAR_PAINT = (38, 108, 186)
+        CAR_PAINT_DARK = (24, 68, 126)
+        TIRE_BLACK = (20, 24, 32)
+        GLASS_BLUE = (110, 210, 248)
 
-        # BOLT seated flush on cushion (never floating, never swallowed by airbag!)
-        bx = -1.04 + bolt_lean * 0.36
-        pose = "panic_freefall" if rigid_danger else ("relief_wave" if (venting > 0.55 or deflate > 0.4) else "pilot_sub")
+        # 1. Underbody chassis + painted side rocker sill
+        sc.add_box((-0.15, -1.72, 0.0), (4.55, 0.24, 1.56), CAR_NAVY, metallic=0.42, texture=None)
+        sc.add_box((-0.15, -1.66, 0.72), (4.45, 0.16, 0.14), CAR_PAINT, metallic=0.58, texture="painted_metal")
+        # Far-side cabin wall (gives unmistakable enclosed car interior depth in cutaway!)
+        sc.add_box((-0.25, -0.82, -0.76), (3.55, 1.44, 0.10), CAR_PAINT_DARK, metallic=0.45, texture=None)
+        sc.add_box((-0.25, 0.44, -0.74), (2.25, 0.96, 0.06), GLASS_BLUE, metallic=0.20, alpha=0.20, texture=None)
+
+        # 2. Rear trunk deck + painted rear quarter panel + glowing red taillight
+        sc.add_box((-2.08, -0.88, 0.0), (0.82, 1.32, 1.52), CAR_PAINT, metallic=0.55, texture="painted_metal")
+        sc.add_box((-2.48, -0.52, 0.34), (0.08, 0.30, 0.62), DANGER, emissive=0.72, texture=None)
+        sc.add_box((-2.46, -1.42, 0.0), (0.14, 0.34, 1.56), TRIM_DARK, metallic=0.35, texture=None)
+
+        # 3. Sleek front hood (crumple zone) + front fender + bumper + glowing LED headlight!
+        sc.add_box((1.50, -0.92, 0.0), (1.42, 1.12, 1.52), CAR_PAINT, metallic=0.55, texture="painted_metal")
+        sc.add_box((1.46, -0.34, 0.0), (1.48, 0.16, 1.54), CAR_PAINT, rot=(0.0, 0.0, -0.11), metallic=0.62, texture="painted_metal")
+        sc.add_box((2.22, -1.36, 0.0), (0.16, 0.40, 1.58), TRIM_DARK, metallic=0.35, texture=None)
+        sc.add_box((2.20, -0.68, 0.46), (0.12, 0.22, 0.48), (255, 240, 185), emissive=0.88, texture=None)
+        sc.add_box((2.21, -1.00, 0.0), (0.08, 0.26, 0.88), STEEL_DARK, metallic=0.75, texture=None)
+
+        # 4. Sleek sedan roofline + angled A/C pillars + translucent windshield & rear glass
+        sc.add_box((-0.36, 1.12, 0.0), (1.76, 0.15, 1.44), CAR_PAINT, metallic=0.62, texture="painted_metal")
+        for pz in (-0.66, 0.66):
+            sc.add_cylinder((0.96, -0.24, pz), (0.42, 1.10, pz), 0.072, 0.068, CAR_PAINT, segments=12, metallic=0.60)
+            sc.add_cylinder((-1.88, -0.20, pz), (-1.16, 1.10, pz), 0.078, 0.072, CAR_PAINT, segments=12, metallic=0.60)
+        sc.add_box((0.69, 0.44, 0.0), (0.08, 1.44, 1.28), GLASS_BLUE, rot=(0.0, 0.0, 0.39), metallic=0.25, alpha=0.28, texture=None)
+        sc.add_box((-1.52, 0.45, 0.0), (0.08, 1.46, 1.28), GLASS_BLUE, rot=(0.0, 0.0, -0.49), metallic=0.25, alpha=0.24, texture=None)
+        # Far-side B-pillar only so driver stays 100% unobstructed
+        sc.add_cylinder((-0.60, -0.22, -0.68), (-0.60, 1.08, -0.68), 0.065, 0.065, TRIM_DARK, segments=10, metallic=0.50)
+
+        # 5. Front & Rear Wheels (black rubber tires + brushed alloy rims + lug hubs!)
+        for wx in (-1.56, 1.54):
+            for wz_off, z_sign in ((0.76, 1.0), (-0.76, -1.0)):
+                sc.add_cylinder((wx, -1.78, wz_off - 0.16), (wx, -1.78, wz_off + 0.16), 0.54, 0.54, TIRE_BLACK, segments=26, metallic=0.14)
+                sc.add_cylinder((wx, -1.78, wz_off + z_sign * 0.12), (wx, -1.78, wz_off + z_sign * 0.18), 0.34, 0.34, STEEL_LIGHT, segments=22, metallic=0.88)
+                sc.add_cylinder((wx, -1.78, wz_off + z_sign * 0.16), (wx, -1.78, wz_off + z_sign * 0.21), 0.11, 0.11, STEEL_DARK, segments=14, metallic=0.80)
+
+        # 6. Interior: Sculpted dashboard, instrument cowl, pedals, steering column & 3-spoke wheel
+        sc.add_box((0.76, -0.82, 0.0), (0.58, 1.32, 1.38), DASH_DARK, metallic=0.35, texture=None)
+        sc.add_box((0.58, -0.12, 0.0), (0.48, 0.20, 1.34), TRIM_DARK, rot=(0.0, 0.0, 0.20), metallic=0.30, texture=None)
+        # Foot pedals (brake & gas)
+        sc.add_cylinder((0.46, -1.16, 0.16), (0.34, -1.48, 0.16), 0.032, 0.032, STEEL_MID, segments=8, metallic=0.80)
+        sc.add_box((0.30, -1.50, 0.16), (0.08, 0.18, 0.14), STEEL_LIGHT, rot=(0.0, 0.0, -0.35), metallic=0.75, texture=None)
+        sc.add_cylinder((0.48, -1.18, -0.14), (0.38, -1.50, -0.14), 0.030, 0.030, STEEL_MID, segments=8, metallic=0.80)
+        sc.add_box((0.34, -1.52, -0.14), (0.08, 0.18, 0.12), STEEL_LIGHT, rot=(0.0, 0.0, -0.35), metallic=0.75, texture=None)
+        # Steering column + 3-spoke wheel hub
+        sc.add_cylinder((0.82, -0.36, 0.0), (0.36, 0.00, 0.0), 0.092, 0.092, STEEL_LIGHT, segments=16, metallic=0.86)
+        sc.add_cylinder((0.28, 0.04, 0.0), (0.40, -0.02, 0.0), 0.42, 0.42, TRIM_DARK, segments=26, metallic=0.40)
+        sc.add_cylinder((0.24, 0.06, 0.0), (0.32, 0.02, 0.0), 0.17, 0.17, STEEL_DARK, segments=18, metallic=0.65)
+
+        # 7. Contoured high-back bucket seat + headrest + diagonal seat belt
+        sc.add_box((-1.44, -0.62, 0.0), (0.28, 1.46, 0.96), DASH_DARK, rot=(0.0, 0.0, 0.14), metallic=0.22, texture=None)
+        sc.add_box((-1.56, 0.34, 0.0), (0.24, 0.40, 0.56), TRIM_DARK, rot=(0.0, 0.0, 0.14), metallic=0.22, texture=None)
+        sc.add_box((-0.90, -1.32, 0.0), (1.16, 0.28, 0.96), DASH_DARK, metallic=0.22, texture=None)
+        sc.add_cylinder((-1.30, -0.02, 0.34), (-0.64, -0.96, 0.40), 0.042, 0.042, (24, 30, 44), segments=8, metallic=0.20)
+
+        # 8. BOLT seated at natural driver height WITH ARTICULATED BENT LEGS resting on pedals (face 100% clear of airbag!)
+        bx = -0.96 + bolt_lean * 0.22
+        pose = "drive_car_shock" if rigid_danger else ("drive_car_relief" if (venting > 0.55 or deflate > 0.4) else "drive_car")
         emotion = "shock" if (bolt_lean > 0.25 or rigid_danger) else ("relief" if (venting > 0.55 or deflate > 0.4) else "engineer")
-        add_crash_test_dummy(sc, pos=(bx, -1.42, 0.05), scale=0.80, yaw=1.18, pose=pose, emotion=emotion, show_legs=False, t=t)
+        add_crash_test_dummy(sc, pos=(bx, -0.98, 0.04), scale=0.80, yaw=1.34, pose=pose, emotion=emotion, show_legs=True, ground_shadow=False, t=t)
 
         anchors: dict[str, tuple[float, float, float]] = {
-            "bolt_head": (bx, -0.10, 0.10),
-            "wheel": (0.42, -0.10, 0.0),
+            "bolt_head": (bx, 0.12, 0.10),
+            "wheel": (0.32, 0.04, 0.0),
         }
 
         if inflate > 0.02:
             e_inf = ease_out_cubic(clamp(inflate))
-            # Cushion emerges forward from the steering hub, never clipping behind wheel or swallowing BOLT!
-            r = (0.16 + 0.48 * e_inf) * (1.0 - 0.14 * venting) * (1.0 - 0.38 * deflate)
-            bag_x = 0.26 - 0.30 * e_inf + 0.10 * deflate
-            bag_y = -0.06 - 0.36 * deflate
+            # Pearlescent woven nylon airbag emerging cleanly in front of steering wheel (never covering BOLT's visor!)
+            r = (0.14 + 0.38 * e_inf) * (1.0 - 0.14 * venting) * (1.0 - 0.38 * deflate)
+            bag_x = 0.18 - 0.22 * e_inf + 0.08 * deflate
+            bag_y = 0.06 - 0.28 * deflate
             bag_col = DANGER if rigid_danger else NYLON_BAG
-            sc.add_sphere((bag_x, bag_y, 0.0), r, bag_col, metallic=0.10, emissive=0.28 if rigid_danger else 0.03)
-            # Subtle stitched center tether seam so it reads as a woven nylon cushion, not a glowing orb
-            if not rigid_danger and r > 0.30:
-                sc.add_cylinder((bag_x - 0.03, bag_y, r * 0.88), (bag_x + 0.03, bag_y, r * 0.90), r * 0.28, r * 0.28, NYLON_FOLD, segments=20, metallic=0.05)
+            sc.add_sphere((bag_x, bag_y, 0.0), r, bag_col, metallic=0.06, emissive=0.28 if rigid_danger else 0.03)
             anchors["bag"] = (bag_x, bag_y + r * 0.85, 0.0)
             if venting > 0.08:
-                # Dark visible rear vent ports on wheel-facing side of cushion
-                for vy in (0.28, -0.34):
-                    sc.add_sphere((bag_x + r * 0.72, bag_y + vy * 0.85, 0.28), 0.10, (16, 22, 34), metallic=0.1)
-                sc.add_arrow_3d((bag_x + r * 0.76, bag_y + 0.24, 0.30), (bag_x + r * 0.76 + 0.46, bag_y + 0.64, 0.36), CYAN, shaft_r=0.045, head_r=0.12)
-                sc.add_arrow_3d((bag_x + r * 0.76, bag_y - 0.28, 0.30), (bag_x + r * 0.76 + 0.46, bag_y - 0.68, 0.36), CYAN, shaft_r=0.045, head_r=0.12)
-                anchors["vent"] = (bag_x + r * 0.76 + 0.40, bag_y + 0.66, 0.36)
+                for vy in (0.22, -0.26):
+                    sc.add_sphere((bag_x + r * 0.72, bag_y + vy * 0.85, 0.26), 0.085, (16, 22, 34), metallic=0.1)
+                sc.add_arrow_3d((bag_x + r * 0.74, bag_y + 0.18, 0.28), (bag_x + r * 0.74 + 0.42, bag_y + 0.56, 0.34), CYAN, shaft_r=0.040, head_r=0.10)
+                sc.add_arrow_3d((bag_x + r * 0.74, bag_y - 0.22, 0.28), (bag_x + r * 0.74 + 0.42, bag_y - 0.60, 0.34), CYAN, shaft_r=0.040, head_r=0.10)
+                anchors["vent"] = (bag_x + r * 0.74 + 0.36, bag_y + 0.58, 0.34)
             if rigid_danger:
-                sc.add_arrow_3d((bx + 0.22, 0.18, 0.35), (bx - 0.68, 0.48, 0.35), DANGER, shaft_r=0.065, head_r=0.16)
-                anchors["rebound"] = (bx - 0.22, 0.56, 0.35)
+                sc.add_arrow_3d((bx + 0.22, 0.46, 0.35), (bx - 0.66, 0.76, 0.35), DANGER, shaft_r=0.065, head_r=0.16)
+                anchors["rebound"] = (bx - 0.22, 0.84, 0.35)
 
         if with_wall:
-            # Concrete barrier strictly inside safe zone (x <= 850) with matte concrete texture
-            sc.add_box((1.92, -0.30, 0.0), (0.48, 3.10, 1.85), CONCRETE, texture="concrete", metallic=0.05)
-            sc.add_box((1.66, -0.30, 0.0), (0.06, 3.10, 1.85), AMBER, metallic=0.15, texture=None)
-            anchors["wall"] = (1.72, 1.05, 0.0)
+            # Concrete crash-test barrier flush against front bumper inside right margin
+            sc.add_box((2.58, -0.45, 0.0), (0.44, 3.10, 1.85), CONCRETE, texture="concrete", metallic=0.05)
+            sc.add_box((2.34, -0.45, 0.0), (0.06, 3.10, 1.85), AMBER, metallic=0.15, texture=None)
+            anchors["wall"] = (2.38, 0.96, 0.0)
         return anchors
 
     def _add_exploded_airbag_module(self, sc: Scene3D, explode_u: float, t: float) -> list[tuple[str, tuple[float, float, float]]]:
@@ -333,16 +370,14 @@ class CarAirbagExplosionScene(EpisodeScene):
         sc.add_cylinder((1.42, -0.15, 0.0), (1.92, -0.35, 0.0), 0.14, 0.14, STEEL_LIGHT, segments=16, metallic=0.85)
         sc.add_cylinder((1.22, -0.05, 0.0), (1.38, -0.12, 0.0), 0.88, 0.88, TRIM_DARK, segments=28, metallic=0.40)
 
-        # Yielding nylon cushion (softly compresses along X as BOLT's head contacts it!)
-        r_bag = 1.12 - 0.16 * ev
-        bag_cx = 0.22 + 0.14 * ev
-        sc.add_sphere((bag_cx, 0.02, 0.0), r_bag, NYLON_BAG, metallic=0.08, emissive=0.02)
-        # Woven perimeter seam ring
-        sc.add_cylinder((bag_cx - 0.04, 0.02, r_bag * 0.92), (bag_cx + 0.04, 0.02, r_bag * 0.94), r_bag * 0.34, r_bag * 0.34, NYLON_FOLD, segments=24, metallic=0.05)
+        # Yielding nylon cushion (softly compresses along X as BOLT's head contacts it — clean pearlescent surface!)
+        r_bag = 1.06 - 0.15 * ev
+        bag_cx = 0.24 + 0.14 * ev
+        sc.add_sphere((bag_cx, 0.08, 0.0), r_bag, NYLON_BAG, metallic=0.06, emissive=0.02)
 
         # TWO EXPLICIT DARK REAR VENT PORTS with reinforced rings on the back face of the cushion!
-        v_top = (bag_cx + r_bag * 0.68, 0.56, 0.42)
-        v_bot = (bag_cx + r_bag * 0.68, -0.52, 0.42)
+        v_top = (bag_cx + r_bag * 0.68, 0.58, 0.42)
+        v_bot = (bag_cx + r_bag * 0.68, -0.46, 0.42)
         for vp in (v_top, v_bot):
             sc.add_sphere(vp, 0.19, STEEL_DARK, metallic=0.30)
             sc.add_sphere((vp[0] + 0.04, vp[1], vp[2] + 0.05), 0.135, (10, 14, 24), metallic=0.05)
@@ -359,8 +394,10 @@ class CarAirbagExplosionScene(EpisodeScene):
                     py = vp[1] + (p_end[1] - vp[1]) * u_puff
                     sc.add_sphere((px, py, vp[2] + 0.06), 0.095 * (1.0 - 0.35 * u_puff), CYAN, metallic=0.05, emissive=0.55)
 
-        # BOLT leaning softly into the yielding cushion from the left
-        add_crash_test_dummy(sc, pos=(-1.28 + 0.32 * ev, -1.25, 0.15), scale=0.88, yaw=1.22, pose="relief_wave" if ev > 0.65 else "pilot_sub", emotion="relief" if ev > 0.55 else "engineer", show_legs=False, t=t)
+        # Seat cushion & backrest + BOLT seated with bent legs leaning softly into the yielding cushion!
+        sc.add_box((-1.55, -1.26, 0.0), (1.05, 0.24, 0.90), DASH_DARK, metallic=0.22, texture=None)
+        sc.add_box((-1.92, -0.55, 0.0), (0.26, 1.38, 0.90), DASH_DARK, rot=(0.0, 0.0, 0.14), metallic=0.22, texture=None)
+        add_crash_test_dummy(sc, pos=(-1.28 + 0.30 * ev, -0.92, 0.12), scale=0.86, yaw=1.34, pose="drive_car_relief" if ev > 0.65 else "drive_car", emotion="relief" if ev > 0.55 else "engineer", show_legs=True, ground_shadow=False, t=t)
 
         return {
             "vent_top": v_top,
@@ -370,11 +407,11 @@ class CarAirbagExplosionScene(EpisodeScene):
 
     def render_cover_hero(self, img: Image.Image, draw: ImageDraw.ImageDraw, is_cover: bool = True) -> None:
         assert self.palette is not None and self.bg_alert_bgr is not None
-        # Dedicated 1:1 safe-crop framing: cockpit + BOLT + airbag + barrier strictly clear of headline (y<=636) and pill (y>=1424)
-        cam = Camera3D(eye=(-0.15, 0.42, 8.8 if is_cover else 8.0), target=(0.05, 0.20 if is_cover else -0.35, 0.0), fov_deg=42.0)
+        # Dedicated 1:1 safe-crop framing: full cutaway car + BOLT + airbag + barrier strictly clear of headline (y<=636) and pill (y>=1424)
+        cam = Camera3D(eye=(0.05, 0.22, 10.6 if is_cover else 9.6), target=(0.08, 0.18 if is_cover else -0.25, 0.0), fov_deg=42.0)
         sc = Scene3D(cam)
-        sc.add_floor_grid(y_level=-2.15, span=8.0, t=0.4)
-        self._add_cockpit_and_airbag(sc, inflate=0.92, venting=0.0, bolt_lean=0.35, with_wall=True, t=0.4)
+        sc.add_floor_grid(y_level=-2.35, span=8.0, t=0.4)
+        self._add_cockpit_and_airbag(sc, inflate=0.92, venting=0.0, bolt_lean=0.30, with_wall=True, t=0.4)
         img.paste(Image.fromarray(cv2.cvtColor(sc.render_to_bgr(self.bg_alert_bgr), cv2.COLOR_BGR2RGB)))
 
     def render_frame(
@@ -420,16 +457,16 @@ class CarAirbagExplosionScene(EpisodeScene):
         elif scene_key in ("airbag_vent_holes_cutaway", "force_reduction_bars", "bolt_safe_cockpit_finish", "verdict_cta_card"):
             bg = self.bg_safe_bgr
 
-        cam = Camera3D(eye=(-0.15 + 0.16 * math.sin(t * 0.6), 0.42, 8.4), target=(0.05, -0.35, 0.0), fov_deg=42.0)
+        cam = Camera3D(eye=(0.05 + 0.14 * math.sin(t * 0.6), 0.25, 10.0), target=(0.05, -0.32, 0.0), fov_deg=42.0)
         sc = Scene3D(cam)
-        sc.add_floor_grid(y_level=-2.15, span=8.0, t=t)
+        sc.add_floor_grid(y_level=-2.35, span=8.0, t=t)
 
         anchors: dict[str, tuple[float, float, float]] = {}
         exploded_tags: list[tuple[str, tuple[float, float, float]]] = []
         pothole_fire = False
 
         if scene_key == "airbag_impact_hero":
-            anchors = self._add_cockpit_and_airbag(sc, inflate=0.25 + 0.75 * ease_out_cubic(beat_progress), venting=0.0, bolt_lean=0.35, with_wall=True, t=t)
+            anchors = self._add_cockpit_and_airbag(sc, inflate=0.25 + 0.75 * ease_out_cubic(beat_progress), venting=0.0, bolt_lean=0.30, with_wall=True, t=t)
 
         elif scene_key == "bolt_crash_slowdown":
             # Vertical exploded view of steering-wheel airbag assembly (plaque = "WHAT'S INSIDE?", never "EXPLODED VIEW")
@@ -473,20 +510,20 @@ class CarAirbagExplosionScene(EpisodeScene):
             anchors = self._add_tear_seam_closeup(sc, open_u=beat_progress)
 
         elif scene_key == "sealed_bag_rebound_risk":
-            anchors = self._add_cockpit_and_airbag(sc, inflate=1.0, bolt_lean=0.45 - 0.45 * abs(math.sin(beat_progress * 5.0)), rigid_danger=True, t=t)
+            anchors = self._add_cockpit_and_airbag(sc, inflate=1.0, bolt_lean=0.40 - 0.40 * abs(math.sin(beat_progress * 5.0)), rigid_danger=True, t=t)
 
         elif scene_key == "airbag_vent_holes_cutaway":
-            cam = Camera3D(eye=(0.25, 0.25, 6.1), target=(0.0, -0.18, 0.0), fov_deg=41.0)
+            cam = Camera3D(eye=(0.25, 0.25, 6.4), target=(0.0, -0.22, 0.0), fov_deg=41.0)
             sc = Scene3D(cam)
             sc.add_floor_grid(y_level=-2.35, span=8.0, t=t)
             anchors = self._add_vented_cushion_closeup(sc, vent_u=beat_progress, t=t)
 
         elif scene_key == "force_reduction_bars":
-            # Frame cockpit strictly in the upper half so delayed comparison bars sit cleanly below (ZERO overlap!)
-            cam = Camera3D(eye=(-0.15, 0.42, 8.8), target=(0.05, -1.10, 0.0), fov_deg=42.0)
+            # Frame full cutaway car strictly in the upper half so delayed comparison bars sit cleanly below (ZERO overlap!)
+            cam = Camera3D(eye=(0.0, 0.25, 10.6), target=(0.0, -1.25, 0.0), fov_deg=42.0)
             sc = Scene3D(cam)
-            sc.add_floor_grid(y_level=-2.15, span=8.0, t=t)
-            anchors = self._add_cockpit_and_airbag(sc, inflate=1.0, venting=ease_out_cubic(beat_progress), bolt_lean=0.38, t=t)
+            sc.add_floor_grid(y_level=-2.35, span=8.0, t=t)
+            anchors = self._add_cockpit_and_airbag(sc, inflate=1.0, venting=ease_out_cubic(beat_progress), bolt_lean=0.30, t=t)
 
         elif scene_key == "bolt_safe_cockpit_finish":
             anchors = self._add_cockpit_and_airbag(sc, inflate=0.90, venting=0.85, deflate=0.72 * ease_out_cubic(beat_progress), bolt_lean=0.05, t=t)

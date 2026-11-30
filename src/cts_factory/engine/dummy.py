@@ -231,6 +231,30 @@ def add_crash_test_dummy(
         l_ft = (-0.24, -0.78 + bob, 0.36)
         r_kn = (0.24, -0.32 + bob, 0.44)
         r_ft = (0.24, -0.78 + bob, 0.36)
+    elif pose in ("drive_car", "drive_car_relief", "drive_car_shock"):
+        # Seated driver pose with bent thighs over cushion & shins reaching the pedals (use with show_legs=True!)
+        steer = math.sin(t * 6.5) * 0.05
+        if pose == "drive_car_relief":
+            w = math.sin(t * 7.0) * 0.09
+            l_el = (-0.42, 0.48 + bob, 0.32)
+            l_ha = (-0.22, 0.54 + bob, 0.68)
+            r_el = (0.60, 0.92 + bob, 0.24)
+            r_ha = (0.40 + w, 1.32 + bob, 0.34)
+        elif pose == "drive_car_shock":
+            wave = math.sin(t * 16.0) * 0.10
+            l_el = (-0.62, 0.96 + bob + wave, 0.28)
+            l_ha = (-0.46, 1.32 + bob - wave, 0.44)
+            r_el = (0.62, 0.96 + bob - wave, 0.28)
+            r_ha = (0.46, 1.32 + bob + wave, 0.44)
+        else:
+            l_el = (-0.44, 0.46 + bob, 0.32)
+            l_ha = (-0.24, 0.54 + bob + steer, 0.72)
+            r_el = (0.44, 0.46 + bob, 0.32)
+            r_ha = (0.24, 0.54 + bob - steer, 0.72)
+        l_kn = (-0.22, -0.04 + bob * 0.2, 0.64)
+        l_ft = (-0.22, -0.56 + bob * 0.1, 0.96)
+        r_kn = (0.22, -0.04 + bob * 0.2, 0.64)
+        r_ft = (0.22, -0.56 + bob * 0.1, 0.96)
     elif pose == "sprint_escape":
         run = math.sin(t * 20.0)
         run_b = abs(math.cos(t * 20.0)) * 0.14
@@ -255,7 +279,7 @@ def add_crash_test_dummy(
         r_ft = (0.24, -1.16, 0.0)
 
     # Grounded soft ambient-occlusion contact shadow beneath boots
-    if ground_shadow and show_legs and pose not in ("panic_freefall", "pilot_sub"):
+    if ground_shadow and show_legs and pose not in ("panic_freefall", "pilot_sub", "drive_car", "drive_car_relief", "drive_car_shock"):
         scene.add_ground_shadow(_pt(0.0, -1.24, 0.0), 0.62 * scale, 0.55 * scale, opacity=0.52)
 
     # Sculpted 3D Torso, Chrome Belt Ring & Pelvis

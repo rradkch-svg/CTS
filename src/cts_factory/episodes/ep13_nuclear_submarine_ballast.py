@@ -258,10 +258,14 @@ class NuclearSubmarineBallastScene(EpisodeScene):
             for side in (-1.0, 1.0):
                 sc.add_box((side * xc, sy, -0.04), (w_slice, 0.17, 0.42), col, metallic=0.12, emissive=em, alpha=0.82 if is_water else 0.55, texture=None)
 
-        # Inner titanium crew pressure hull + smiling BOLT safely inside dry crew room!
+        # Inner titanium crew pressure hull + steel deck floor + full standing BOLT (never floating without legs!)
         sc.add_cylinder((0.0, 0.0, -0.28), (0.0, 0.0, 0.28), R_in, R_in, SUB_INNER, segments=28, metallic=0.84)
         sc.add_cylinder((0.0, 0.0, 0.24), (0.0, 0.0, 0.31), R_in - 0.10, R_in - 0.10, (18, 28, 44), segments=28, metallic=0.25)
-        add_crash_test_dummy(sc, pos=(0.0, -0.45, 0.36), scale=0.48, yaw=0.0, pose="relief_wave" if air_blow else "explain", emotion="relief" if air_blow else "engineer", show_legs=False, t=t)
+        # Interior steel deck walkway & subtle control console inside the pressure hull
+        sc.add_box((0.0, -0.58, 0.32), (1.30, 0.09, 0.28), SUB_INNER, metallic=0.78, texture=None)
+        sc.add_box((-0.44, -0.34, 0.28), (0.24, 0.38, 0.14), STEEL_DARK, metallic=0.60, texture=None)
+        sc.add_box((-0.44, -0.24, 0.35), (0.18, 0.12, 0.03), CYAN, emissive=0.55, texture=None)
+        add_crash_test_dummy(sc, pos=(0.08, -0.02, 0.36), scale=0.43, yaw=0.0, pose="relief_wave" if air_blow else "explain", emotion="relief" if air_blow else "engineer", show_legs=True, ground_shadow=False, t=t)
 
         # Top hydraulic vent valve cap (visibly lifts open on vents_open!)
         lift = 0.28 if vents_open else 0.0
@@ -273,11 +277,11 @@ class NuclearSubmarineBallastScene(EpisodeScene):
         # Animated flow arrows & bubbles
         if vents_open:
             # Air escaping UP out top vent + seawater rushing IN bottom flood port!
-            sc.add_arrow_3d((0.0, R_out + 0.10, 0.25), (0.0, R_out + 0.88, 0.25), CYAN, shaft_r=0.065, head_r=0.16)
-            sc.add_arrow_3d((0.0, -R_out - 0.85, 0.25), (0.0, -R_out - 0.05, 0.25), WATER_BLUE, shaft_r=0.07, head_r=0.17)
+            sc.add_arrow_3d((0.0, R_out + 0.10, 0.25), (0.0, R_out + 0.82, 0.25), CYAN, shaft_r=0.065, head_r=0.16)
+            sc.add_arrow_3d((0.0, -R_out - 0.66, 0.25), (0.0, -R_out - 0.05, 0.25), WATER_BLUE, shaft_r=0.07, head_r=0.17)
             pulse = (t * 2.5) % 1.0
             for k in range(3):
-                by = R_out + 0.15 + 0.72 * ((pulse + k / 3.0) % 1.0)
+                by = R_out + 0.15 + 0.68 * ((pulse + k / 3.0) % 1.0)
                 sc.add_sphere((0.18 * math.sin(k * 2.1 + t * 4.0), by, 0.32), 0.08, CYAN, emissive=0.55)
 
         if air_blow:
@@ -285,11 +289,11 @@ class NuclearSubmarineBallastScene(EpisodeScene):
             for side in (-1.0, 1.0):
                 sc.add_cylinder((side * 0.56, 0.55, 0.42), (side * 0.56, 1.02, 0.42), 0.13, 0.13, AIR_GOLD, segments=14, metallic=0.86, emissive=0.65)
                 sc.add_arrow_3d((side * 0.62, 0.98, 0.42), (side * 1.18, 0.82, 0.32), AIR_GOLD, shaft_r=0.055, head_r=0.14)
-            # Seawater violently blasted DOWN out of the bottom flood port!
-            sc.add_arrow_3d((0.0, -R_out + 0.15, 0.25), (0.0, -R_out - 0.92, 0.25), WATER_BLUE, shaft_r=0.08, head_r=0.19)
+            # Seawater violently blasted DOWN out of the bottom flood port (clamped clear of lower captions!)
+            sc.add_arrow_3d((0.0, -R_out + 0.12, 0.25), (0.0, -R_out - 0.64, 0.25), WATER_BLUE, shaft_r=0.08, head_r=0.19)
             pulse = (t * 3.2) % 1.0
             for k in range(3):
-                by = -R_out - 0.10 - 0.78 * ((pulse + k / 3.0) % 1.0)
+                by = -R_out - 0.08 - 0.56 * ((pulse + k / 3.0) % 1.0)
                 sc.add_sphere((0.20 * math.sin(k * 2.3 + t * 5.0), by, 0.32), 0.095, WATER_BLUE, emissive=0.45)
 
         if show_buoyancy_arrows:

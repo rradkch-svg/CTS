@@ -12,7 +12,7 @@
     "audio_sample_rate": 48000,
     "audio_channels": 2,
     "duration_s": 77.533,
-    "size_bytes": 16837781
+    "size_bytes": 17120532
   },
   "ebur128": {
     "integrated_lufs": -14.8,
@@ -20,8 +20,8 @@
     "true_peak_dbtp": -1.4
   },
   "rms_scan": {
-    "min_rms_db": -30.21,
-    "median_rms_db": -17.5,
+    "min_rms_db": -30.22,
+    "median_rms_db": -17.43,
     "silence_gap_timestamps_s": [],
     "silence_gap_count": 0
   },
@@ -30,7 +30,7 @@
       1080,
       1920
     ],
-    "cover_1x1_std": 70.41,
+    "cover_1x1_std": 70.39,
     "script_format_clean": true
   },
   "reel_watch_stdout": null
