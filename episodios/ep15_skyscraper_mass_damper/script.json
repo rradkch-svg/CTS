@@ -35,8 +35,18 @@
       "camera_preset": "FRAME0_HERO",
       "scene_key": "tmd_sphere_hero",
       "sfx_cues": [
-        { "name": "pressure_rumble", "offset_s": 0.15, "gain_db": -6.5, "pan": 0.0 },
-        { "name": "metal_clank", "offset_s": 1.6, "gain_db": -6.5, "pan": 0.0 }
+        {
+          "name": "pressure_rumble",
+          "offset_s": 0.15,
+          "gain_db": -6.5,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 1.6,
+          "gain_db": -6.5,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.18
@@ -49,10 +59,20 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "bolt_tower_typhoon_sway",
       "sfx_cues": [
-        { "name": "whoosh_cut", "offset_s": 0.2, "gain_db": -6.5, "pan": 0.0 },
-        { "name": "hull_creak", "offset_s": 1.4, "gain_db": -7.5, "pan": 0.0 }
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.2,
+          "gain_db": -6.5,
+          "pan": 0.0
+        },
+        {
+          "name": "hull_creak",
+          "offset_s": 1.4,
+          "gain_db": -7.5,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "TYPHOON GUST", "value": "130 MPH SWAY" },
+      "callout": null,
       "pause_after_s": 0.22
     },
     {
@@ -63,10 +83,20 @@
       "camera_preset": "MACRO_CUTAWAY",
       "scene_key": "brittle_vs_flexible_tower",
       "sfx_cues": [
-        { "name": "glass_crack", "offset_s": 2.1, "gain_db": -7.0, "pan": 0.0 },
-        { "name": "ui_tick", "offset_s": 0.3, "gain_db": -10.5, "pan": 0.0 }
+        {
+          "name": "glass_crack",
+          "offset_s": 2.1,
+          "gain_db": -7.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 0.3,
+          "gain_db": -10.5,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "STEP 1", "value": "STIFF = FAILURE" },
+      "callout": null,
       "pause_after_s": 0.22
     },
     {
@@ -77,10 +107,20 @@
       "camera_preset": "EXPLODED_BLUEPRINT",
       "scene_key": "sphere_41_plates_stack",
       "sfx_cues": [
-        { "name": "metal_clank", "offset_s": 0.5, "gain_db": -6.5, "pan": 0.0 },
-        { "name": "metal_clank", "offset_s": 1.7, "gain_db": -7.0, "pan": 0.0 }
+        {
+          "name": "metal_clank",
+          "offset_s": 0.5,
+          "gain_db": -6.5,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 1.7,
+          "gain_db": -7.0,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "STEP 2", "value": "41 STEEL PLATES" },
+      "callout": null,
       "pause_after_s": 0.24
     },
     {
@@ -91,10 +131,20 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "eight_cables_suspension",
       "sfx_cues": [
-        { "name": "servo_hum", "offset_s": 0.3, "gain_db": -10.0, "pan": 0.0 },
-        { "name": "ui_tick", "offset_s": 2.3, "gain_db": -10.5, "pan": 0.0 }
+        {
+          "name": "servo_hum",
+          "offset_s": 0.3,
+          "gain_db": -10.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.3,
+          "gain_db": -10.5,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "SUSPENSION", "value": "8 STEEL CABLES" },
+      "callout": null,
       "pause_after_s": 0.24
     },
     {
@@ -105,10 +155,20 @@
       "camera_preset": "MACRO_CUTAWAY",
       "scene_key": "pendulum_tuning_arc",
       "sfx_cues": [
-        { "name": "deep_sonar_pulse", "offset_s": 0.4, "gain_db": -9.5, "pan": 0.0 },
-        { "name": "ui_tick", "offset_s": 2.4, "gain_db": -10.5, "pan": 0.0 }
+        {
+          "name": "deep_sonar_pulse",
+          "offset_s": 0.4,
+          "gain_db": -9.5,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.4,
+          "gain_db": -10.5,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "STEP 3", "value": "TUNED PENDULUM" },
+      "callout": null,
       "pause_after_s": 0.24
     },
     {
@@ -119,10 +179,20 @@
       "camera_preset": "IMPACT_CLOSEUP",
       "scene_key": "counter_phase_swing",
       "sfx_cues": [
-        { "name": "whoosh_cut", "offset_s": 0.3, "gain_db": -7.5, "pan": 0.0 },
-        { "name": "pressure_rumble", "offset_s": 1.4, "gain_db": -8.0, "pan": 0.0 }
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.3,
+          "gain_db": -7.5,
+          "pan": 0.0
+        },
+        {
+          "name": "pressure_rumble",
+          "offset_s": 1.4,
+          "gain_db": -8.0,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "COUNTER-FORCE", "value": "OPPOSITE SWING" },
+      "callout": null,
       "pause_after_s": 0.24
     },
     {
@@ -133,10 +203,20 @@
       "camera_preset": "MACRO_CUTAWAY",
       "scene_key": "hydraulic_dampers_heat",
       "sfx_cues": [
-        { "name": "hydraulic_hiss", "offset_s": 0.4, "gain_db": -6.5, "pan": 0.0 },
-        { "name": "hydraulic_hiss", "offset_s": 1.8, "gain_db": -7.0, "pan": 0.0 }
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 0.4,
+          "gain_db": -6.5,
+          "pan": 0.0
+        },
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 1.8,
+          "gain_db": -7.0,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "STEP 4", "value": "8 OIL DAMPERS" },
+      "callout": null,
       "pause_after_s": 0.24
     },
     {
@@ -147,10 +227,20 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "blackout_passive_damper",
       "sfx_cues": [
-        { "name": "wedge_lock_slam", "offset_s": 0.4, "gain_db": -6.5, "pan": 0.0 },
-        { "name": "ui_tick", "offset_s": 2.4, "gain_db": -10.0, "pan": 0.0 }
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 0.4,
+          "gain_db": -6.5,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.4,
+          "gain_db": -10.0,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "FAIL-SAFE", "value": "100% PASSIVE" },
+      "callout": null,
       "pause_after_s": 0.24
     },
     {
@@ -161,10 +251,20 @@
       "camera_preset": "EXPLODED_BLUEPRINT",
       "scene_key": "sway_comparison_bars",
       "sfx_cues": [
-        { "name": "ui_tick", "offset_s": 0.5, "gain_db": -9.5, "pan": 0.0 },
-        { "name": "ui_tick", "offset_s": 1.8, "gain_db": -9.5, "pan": 0.0 }
+        {
+          "name": "ui_tick",
+          "offset_s": 0.5,
+          "gain_db": -9.5,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 1.8,
+          "gain_db": -9.5,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "RESULT", "value": "40% LESS SWAY" },
+      "callout": null,
       "pause_after_s": 0.24
     },
     {
@@ -175,10 +275,20 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "bolt_steady_deck_finish",
       "sfx_cues": [
-        { "name": "ui_tick", "offset_s": 0.3, "gain_db": -10.5, "pan": 0.0 },
-        { "name": "metal_clank", "offset_s": 2.2, "gain_db": -9.5, "pan": 0.0 }
+        {
+          "name": "ui_tick",
+          "offset_s": 0.3,
+          "gain_db": -10.5,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.2,
+          "gain_db": -9.5,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "FLOOR 88", "value": "DAMPED SAFE" },
+      "callout": null,
       "pause_after_s": 0.22
     },
     {
@@ -189,9 +299,14 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "verdict_cta_card",
       "sfx_cues": [
-        { "name": "ui_tick", "offset_s": 0.1, "gain_db": -10.0, "pan": 0.0 }
+        {
+          "name": "ui_tick",
+          "offset_s": 0.1,
+          "gain_db": -10.0,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "YOUR CALL", "value": "YES OR NO" },
+      "callout": null,
       "pause_after_s": 0.35
     }
   ]
