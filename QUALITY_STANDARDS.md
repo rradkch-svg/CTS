@@ -24,8 +24,9 @@ This document defines the **mandatory minimum quality floor** for every current 
 
 ## 2. BOLT (`UNIT-01`) Character & Narrative Standards
 
-1. **Zero Vehicle / Cockpit Leg Clipping:**
-   - Whenever BOLT sits inside a vehicle, cockpit, coaster car, capsule hatch, or submarine, **MUST pass `show_legs=False`** to [`add_crash_test_dummy(...)`](src/cts_factory/engine/dummy.py) so legs NEVER poke through floors or hulls.
+1. **BOLT Physical Constitution (No Leg Clipping & No Amputated Floating Torsos):**
+   - **Open side cutaways / visible interiors** (`ep12+`): **NEVER** hide legs with `show_legs=False` when the lower cabin or chamber is visible — use `pose="drive_car" | "drive_car_relief" | "drive_car_shock"` with **`show_legs=True`** (bent knees + boots resting on pedals) for seated drivers, or place a real metal deck/floor with standing BOLT (`show_legs=True`) inside circular cutaway chambers (`ep13 v3`).
+   - **Opaque enclosed vehicles/hatches:** Pass `show_legs=False` to [`add_crash_test_dummy(...)`](src/cts_factory/engine/dummy.py) **ONLY** when an opaque hull, hatch, or car body physically hides BOLT's lower half so straight legs never poke through hulls/floors.
 2. **Grounded Contact & Unobstructed Face:**
    - Standing BOLT MUST have boots resting flush on real solid geometry (floor, cab deck, steel catwalk, observation deck) — never floating in mid-air.
    - `brace_impact` hands MUST stay wide of the curved glass visor (`abs(x) >= 0.45`) so BOLT's expressive LED eyes are never hidden.

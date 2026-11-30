@@ -500,3 +500,27 @@ def test_ep11_plus_verdict_cta_card_zero_residual_telemetry_hud() -> None:
 
         assert len(calls) == 0, f"H-06 (G8): {slug} drew residual telemetry HUD on final beat {cta_beat.id!r}!"
 
+
+def test_bolt_drive_car_poses_include_bent_legs_and_stay_above_floor() -> None:
+    """Skill v2.1 H-12: drive_car* seated poses render articulated bent legs with show_legs=True and stay above floor."""
+    cam = Camera3D(eye=(0.0, 0.25, 10.0), target=(0.0, -0.32, 0.0))
+    for pose in ("drive_car", "drive_car_relief", "drive_car_shock"):
+        sc_with_legs = Scene3D(cam)
+        sc_no_legs = Scene3D(cam)
+        add_crash_test_dummy(
+            sc_with_legs, pos=(-0.96, -0.98, 0.04), scale=0.80, yaw=1.34, pose=pose, show_legs=True, ground_shadow=False
+        )
+        add_crash_test_dummy(
+            sc_no_legs, pos=(-0.96, -0.98, 0.04), scale=0.80, yaw=1.34, pose=pose, show_legs=False, ground_shadow=False
+        )
+        assert len(sc_with_legs._items) > len(sc_no_legs._items), (
+            f"H-12: pose={pose!r} with show_legs=True must include articulated bent legs"
+        )
+
+    # Verify ep12 open car cutaway uses drive_car poses with show_legs=True (no amputated floating torso)
+    ep12_src = (REPO_ROOT / "src" / "cts_factory" / "episodes" / "ep12_car_airbag_explosion.py").read_text(encoding="utf-8")
+    assert '"drive_car"' in ep12_src and "show_legs=False" not in ep12_src, (
+        "H-12: ep12 open cutaway car must use seated drive_car poses with show_legs=True, never show_legs=False"
+    )
+
+

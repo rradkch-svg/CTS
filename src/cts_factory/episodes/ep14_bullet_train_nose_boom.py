@@ -139,9 +139,9 @@ class BulletTrainNoseBoomScene(EpisodeScene):
             for wz in (-0.42, 0.42):
                 sc.add_cylinder((bx, wheel_y, wz - 0.05), (bx, wheel_y, wz + 0.05), 0.18, 0.18, STEEL_LIGHT, segments=16, metallic=0.88)
 
-        # Smooth 10-segment nose cone (separates forward along +X in exploded mode!)
-        x_base = body_x + body_len * 0.5 + 0.52 * ex
-        nose_len = 0.68 + 1.55 * m
+        # Smooth 10-segment Shinkansen nose cone with continuous blue side livery stripe
+        x_base = body_x + body_len * 0.5 + 0.50 * ex
+        nose_len = 0.68 + 1.58 * m
         segs = 10
         for i in range(segs):
             u0 = i / segs
@@ -150,21 +150,30 @@ class BulletTrainNoseBoomScene(EpisodeScene):
             x1 = x_base + u1 * nose_len
             r0_blunt = 0.65 * math.sqrt(max(0.05, 1.0 - (u0 * 0.96) ** 2))
             r1_blunt = 0.65 * math.sqrt(max(0.04, 1.0 - (u1 * 0.96) ** 2))
-            r0_beak = 0.65 * ((1.0 - u0) ** 1.42)
-            r1_beak = 0.65 * ((1.0 - u1) ** 1.42)
+            r0_beak = 0.65 * ((1.0 - u0) ** 1.38)
+            r1_beak = 0.65 * ((1.0 - u1) ** 1.38)
             r0 = r0_blunt * (1.0 - m) + r0_beak * m
             r1 = r1_blunt * (1.0 - m) + r1_beak * m
             y0 = -0.25 - 0.24 * m * (u0 ** 1.2)
             y1 = -0.25 - 0.24 * m * (u1 ** 1.2)
             col = SHINKANSEN_BLUE if (m > 0.45 and i >= segs - 2) else TRAIN_WHITE
             sc.add_cylinder((x0, y0, 0.0), (x1, y1, 0.0), max(0.055, r0), max(0.038, r1), col, segments=18, metallic=0.62)
+            # Continuous Shinkansen blue racing stripe along the tapered nose flanks
+            if m > 0.35 and i < segs - 2:
+                sc.add_cylinder((x0, y0 - 0.08, r0 * 0.88), (x1, y1 - 0.08, r1 * 0.88), 0.065, 0.055, SHINKANSEN_BLUE, segments=8, metallic=0.55)
 
-        # Canopy cockpit bubble (lifts cleanly above nose in exploded mode!)
-        canopy_x = x_base + 0.26 + 0.28 * m
-        canopy_y = 0.14 - 0.06 * m + 0.58 * ex
-        sc.add_sphere((canopy_x, canopy_y, 0.0), 0.32, GLASS_COCKPIT, metallic=0.90)
+        # Sleek elongated teardrop glass cockpit canopy (never a floating black ball!)
+        canopy_x = x_base + 0.22 + 0.34 * m
+        canopy_y = 0.15 - 0.08 * m + 0.56 * ex
+        sc.add_capsule((canopy_x - 0.26, canopy_y + 0.06, 0.0), (canopy_x + 0.36, canopy_y - 0.08, 0.0), 0.21, 0.13, GLASS_COCKPIT, segments=14, metallic=0.88, rim_rgb=CYAN)
+        sc.add_capsule((canopy_x - 0.28, canopy_y - 0.04, 0.0), (canopy_x + 0.38, canopy_y - 0.14, 0.0), 0.12, 0.08, SHINKANSEN_BLUE, segments=12, metallic=0.70)
+        if ex > 0.15:
+            # Vertical dashed guide tying canopy cleanly down to its nose recess
+            for k in range(4):
+                ya = canopy_y - 0.16 - k * 0.11 * ex
+                sc.add_cylinder((canopy_x, ya, 0.0), (canopy_x, ya - 0.05, 0.0), 0.025, 0.025, CYAN, segments=8, emissive=0.5)
         tip_pt = (x_base + nose_len - 0.06, -0.34 - 0.16 * m, 0.0)
-        sc.add_sphere(tip_pt, 0.09, CYAN if m > 0.5 else AMBER, emissive=0.75)
+        sc.add_sphere(tip_pt, 0.085, CYAN if m > 0.5 else AMBER, emissive=0.75)
 
         if ex > 0.12:
             # Dashed cyan assembly axis connecting fuselage -> nose cone
@@ -175,7 +184,7 @@ class BulletTrainNoseBoomScene(EpisodeScene):
         return {
             "nose": (x_base + nose_len * 0.55, -0.25, 0.25),
             "tip": tip_pt,
-            "canopy": (canopy_x, canopy_y + 0.24, 0.10),
+            "canopy": (canopy_x + 0.05, canopy_y + 0.20, 0.10),
             "chassis": (body_x, -0.76 - 0.35 * ex, 0.45),
             "bogies": (body_x + 0.60, wheel_y, 0.42),
         }
@@ -187,31 +196,37 @@ class BulletTrainNoseBoomScene(EpisodeScene):
         dive_pitch: float = -0.68,
         beak_scale: float = 1.0,
     ) -> dict[str, tuple[float, float, float]]:
-        """Sculpted high-contrast 3D Kingfisher diving bird with iconic long wedge beak."""
+        """Sculpted organic 3D Kingfisher diving bird with swept aerodynamic wings, cobalt plumage, orange belly & dual-mandible wedge beak."""
         cx, cy, cz = pos
         cp, sp = math.cos(dive_pitch), math.sin(dive_pitch)
 
         def _xf(dx: float, dy: float, dz: float = 0.0) -> tuple[float, float, float]:
             return (cx + dx * cp - dy * sp, cy + dx * sp + dy * cp, cz + dz)
 
-        # Cobalt tail & sleek streamlined back + warm orange chest
-        sc.add_cylinder(_xf(-0.85, 0.0), _xf(0.32, 0.0), 0.16, 0.40, KINGFISHER_BLUE, segments=20, metallic=0.32)
-        sc.add_sphere(_xf(0.24, -0.10), 0.37, KINGFISHER_ORANGE, metallic=0.22)
-        # Crown head + white throat patch + crisp eye
-        sc.add_sphere(_xf(0.66, 0.12), 0.30, KINGFISHER_BLUE, metallic=0.35)
-        sc.add_sphere(_xf(0.60, -0.02, 0.18), 0.14, TRAIN_WHITE, metallic=0.10)
-        sc.add_sphere(_xf(0.76, 0.19, 0.24), 0.075, (10, 14, 22), metallic=0.92)
-        # Folded aerodynamic dive wings
-        for wz in (-0.34, 0.34):
-            sc.add_box(_xf(-0.22, 0.16, wz), (0.92, 0.09, 0.26), KINGFISHER_BLUE, rot=(0.0, 0.0, dive_pitch + 0.15), metallic=0.40, texture=None)
-        # Long dark steel-grey tapered wedge beak (high contrast against translucent water!)
-        b_len = 1.22 * beak_scale
-        sc.add_cylinder(_xf(0.88, 0.12), _xf(0.88 + b_len, 0.09), 0.145, 0.022, (34, 44, 62), segments=18, metallic=0.78)
-        sc.add_cylinder(_xf(0.88, 0.16, 0.02), _xf(0.88 + b_len * 0.92, 0.11, 0.02), 0.055, 0.012, STEEL_LIGHT, segments=10, metallic=0.88)
+        # Streamlined teardrop torso + tapered feathered tail fan
+        sc.add_capsule(_xf(-0.88, 0.02), _xf(0.36, 0.04), 0.13, 0.38, KINGFISHER_BLUE, segments=18, metallic=0.35, rim_rgb=CYAN)
+        sc.add_capsule(_xf(-1.26, 0.05), _xf(-0.78, 0.02), 0.05, 0.15, (20, 92, 178), segments=12, metallic=0.32)
+        sc.add_capsule(_xf(-1.18, -0.02, 0.12), _xf(-0.76, 0.0, 0.06), 0.04, 0.11, (20, 92, 178), segments=10, metallic=0.32)
+        # Warm orange sculpted breast belly
+        sc.add_capsule(_xf(-0.22, -0.14), _xf(0.34, -0.12), 0.20, 0.30, KINGFISHER_ORANGE, segments=16, metallic=0.22)
+        # Sleek head + white neck patch + bright eye highlight
+        sc.add_sphere(_xf(0.62, 0.12), 0.29, KINGFISHER_BLUE, metallic=0.36, rim_rgb=CYAN)
+        sc.add_sphere(_xf(0.50, -0.04, 0.18), 0.15, TRAIN_WHITE, metallic=0.10)
+        sc.add_sphere(_xf(0.74, 0.19, 0.24), 0.072, (10, 14, 22), metallic=0.92)
+        sc.add_sphere(_xf(0.76, 0.21, 0.28), 0.025, TRAIN_WHITE, emissive=0.8)
+        # Swept aerodynamic dive wings tucked back in a V-profile (upper covert + primary tips)
+        for wz in (-1.0, 1.0):
+            sc.add_capsule(_xf(0.24, 0.18, wz * 0.22), _xf(-0.56, 0.42, wz * 0.56), 0.16, 0.10, KINGFISHER_BLUE, segments=12, metallic=0.40)
+            sc.add_capsule(_xf(-0.48, 0.40, wz * 0.54), _xf(-1.12, 0.56, wz * 0.72), 0.10, 0.04, (24, 88, 168), segments=10, metallic=0.42)
+        # Iconic long dark-slate tapered wedge beak (upper & lower mandibles with specular ridge)
+        b_len = 1.26 * beak_scale
+        sc.add_cylinder(_xf(0.84, 0.14), _xf(0.84 + b_len, 0.10), 0.135, 0.018, (30, 40, 58), segments=18, metallic=0.78)
+        sc.add_cylinder(_xf(0.84, 0.06), _xf(0.84 + b_len * 0.94, 0.09), 0.085, 0.014, (58, 70, 92), segments=14, metallic=0.65)
+        sc.add_cylinder(_xf(0.84, 0.18, 0.02), _xf(0.84 + b_len * 0.92, 0.11, 0.02), 0.045, 0.010, STEEL_LIGHT, segments=10, metallic=0.88)
         return {
-            "beak": _xf(0.88 + b_len * 0.55, 0.12, 0.10),
-            "tip": _xf(0.88 + b_len, 0.09, 0.0),
-            "head": _xf(0.66, 0.38, 0.0),
+            "beak": _xf(0.84 + b_len * 0.55, 0.12, 0.10),
+            "tip": _xf(0.84 + b_len, 0.10, 0.0),
+            "head": _xf(0.62, 0.38, 0.0),
         }
 
     def _add_clean_water_tank(self, sc: Scene3D, y_surf: float = -0.58) -> None:
