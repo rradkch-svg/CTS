@@ -24,12 +24,14 @@ Rules are strictly separated into:
    - **`65–80 seconds`** (hard floor `>= 62s` for TikTok Creator Rewards eligibility while staying punchy on Shorts & Reels). *(v1.0 — enforced by `qa/validator.py`)*
 4. **Frame 0 (`0.0s`) = Feed Cover (Most Important Retention Lever):**
    - Never open on an empty wide shot or slow fade-in.
-   - Open at `t = 0.0s` on peak-tension 3D action + short high-contrast two-tone hook text across the top (`y = 305..460`), immediately paired with a sharp spoken hook. *(v1.0 — enforced by `test_top_hook_clears_instagram_reels_grid_play_badge`)*
+   - Open at `t = 0.0s` on peak-tension 3D action + short high-contrast two-tone hook text across the top (`x = 215..865`, `y = 305..485`, clearing the Instagram Reels grid `[▶]` badge), immediately paired with a sharp spoken hook. *(v1.0 — enforced by `test_top_hook_clears_instagram_reels_grid_play_badge`)*
 5. **Interactive BOLT Beats & Zero Mid-Video Subscribe Prompts:**
    - Never ask viewers to "like and subscribe" mid-video.
    - Include playful narrator-to-BOLT interaction beats tied directly to the mechanism. *(v1.0)*
-6. **1-Word Ending CTA:**
-   - End with a low-friction **1-word / 1-number comment prompt** directly tied to the story (e.g., `"Comment YES or NO"`). *(v1.0 — enforced by `test_live_deliverables_en_us_purity_cta_sync_and_reels_hygiene`)*
+6. **Cross-Platform Ending Follow + 1-Word Comment CTA (`ep11+`):**
+   - Never say `"Subscribe"` (breaks native feel on TikTok & Instagram).
+   - Close seamlessly in the final ~2 seconds (while BOLT waves beside `draw_diegetic_follow_sign` + `draw_comment_prompt_card`) with our canonical cross-platform line + 1-word prompt:
+     > `"Follow FailSafe Lab before the next machine breaks — and comment YES or NO."` *(enforced by `test_live_deliverables_en_us_purity_cta_sync_and_reels_hygiene`)*
 
 ---
 
