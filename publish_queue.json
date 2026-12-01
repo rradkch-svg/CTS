@@ -595,7 +595,7 @@
     {
       "episode_id": "ep13",
       "slug": "ep13_nuclear_submarine_ballast",
-      "status": "pending",
+      "status": "published",
       "platforms": [
         "youtube",
         "tiktok",
@@ -603,9 +603,51 @@
       ],
       "batch": "daily",
       "publish_after_utc": null,
-      "published_at_utc": null,
-      "provider": null,
-      "external_ids": {},
+      "published_at_utc": "2026-12-01T10:55:48Z",
+      "provider": "buffer",
+      "external_ids": {
+        "ok": true,
+        "provider": "buffer",
+        "dispatch_state": "published",
+        "effective_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "succeeded_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "results": {
+          "youtube": {
+            "success": true,
+            "channel_id": "6b09076c8541f09ecbbbaae1",
+            "channel_name": "FailSafe Lab",
+            "post_id": "6b0ea79d5aac232d6824dc6a",
+            "status": "sent",
+            "due_at": "2026-12-01T10:55:25.362Z"
+          },
+          "tiktok": {
+            "success": true,
+            "channel_id": "6b09087f8541f09ecbbbb1ec",
+            "channel_name": "failsafe.lab",
+            "post_id": "6b0ea79f43c6b67a312f8b31",
+            "status": "sending",
+            "due_at": "2026-12-01T10:55:27.831Z"
+          },
+          "instagram": {
+            "success": true,
+            "channel_id": "6b0907358541f09ecbbba952",
+            "channel_name": "failsafelab",
+            "post_id": "6b0ea7aa8d6489daf8656136",
+            "status": "sending",
+            "due_at": "2026-12-01T10:55:38.394Z"
+          }
+        },
+        "notes": [],
+        "warnings": []
+      },
       "last_error": null
     },
     {
