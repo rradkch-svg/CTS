@@ -576,4 +576,31 @@ def test_rack_focus_depth_of_field_and_industrial_primitives() -> None:
     )
 
 
+def test_bolt_fluid_pose_blending_and_smootherstep_rack_focus() -> None:
+    """Verify BOLT layered pose blending (inspect_lean -> startle_recoil) and C2 smootherstep Rack Focus interpolation."""
+    from cts_factory.engine.renderer3d import rack_focus_depth, smootherstep
+
+    assert smootherstep(1.0, 2.0, 1.0) == 0.0
+    assert smootherstep(1.0, 2.0, 1.5) == 0.5
+    assert smootherstep(1.0, 2.0, 2.0) == 1.0
+    assert abs(rack_focus_depth(4.0, 8.0, 1.5, 1.0, 2.0) - 6.0) < 1e-6
+
+    cam = Camera3D(eye=(0.0, 0.2, 6.0), target=(0.0, 0.0, 0.0), width=540, height=960)
+    sc0 = Scene3D(cam)
+    sc_mid = Scene3D(cam)
+    sc1 = Scene3D(cam)
+    add_crash_test_dummy(sc0, pos=(0.0, -0.5, 0.0), pose="inspect_lean", pose_to="startle_recoil", pose_blend=0.0, t=0.5, look_yaw=0.25, look_pitch=-0.12)
+    add_crash_test_dummy(sc_mid, pos=(0.0, -0.5, 0.0), pose="inspect_lean", pose_to="startle_recoil", pose_blend=0.5, t=0.5, look_yaw=0.0, look_pitch=0.05)
+    add_crash_test_dummy(sc1, pos=(0.0, -0.5, 0.0), pose="inspect_lean", pose_to="startle_recoil", pose_blend=1.0, t=0.5, look_yaw=-0.25, look_pitch=0.14)
+    assert len(sc0._items) == len(sc_mid._items) == len(sc1._items) and len(sc0._items) > 40
+
+    bg = np.full((960, 540, 3), (20, 14, 10), dtype=np.uint8)
+    f0 = sc0.render_to_bgr(bg)
+    fm = sc_mid.render_to_bgr(bg)
+    f1 = sc1.render_to_bgr(bg)
+    assert float(np.mean(np.abs(f0.astype(np.float32) - fm.astype(np.float32)))) > 0.5
+    assert float(np.mean(np.abs(fm.astype(np.float32) - f1.astype(np.float32)))) > 0.5
+
+
+
 

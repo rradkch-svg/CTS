@@ -319,6 +319,31 @@ def _get_vignette_u8(h: int, w: int, strength: float) -> np.ndarray:
     return mask3
 
 
+def smootherstep(edge0: float, edge1: float, x: float) -> float:
+    """Quintic Perlin smootherstep (C2-continuous: zero velocity & zero acceleration snap at endpoints)."""
+    t = max(0.0, min(1.0, (x - edge0) / max(1e-6, edge1 - edge0)))
+    return t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
+
+
+def rack_focus_depth(z_from: float, z_to: float, t: float, t_start: float, t_end: float) -> float:
+    """Silky C2-continuous cinema follow-focus depth pull from z_from to z_to."""
+    f = smootherstep(t_start, t_end, t)
+    return z_from + (z_to - z_from) * f
+
+
+def _blend_u8_mask(a_bgr: np.ndarray, b_bgr: np.ndarray, w_u8: np.ndarray) -> np.ndarray:
+    """Fast C++ OpenCV SIMD alpha blend of two BGR frames by a single-channel uint8 weight mask."""
+    if int(w_u8.max()) == 0:
+        return a_bgr
+    inv = 255 - w_u8
+    w3 = cv2.merge([w_u8, w_u8, w_u8])
+    iw3 = cv2.merge([inv, inv, inv])
+    return cv2.add(
+        cv2.multiply(a_bgr, iw3, scale=1.0 / 255.0, dtype=cv2.CV_8U),
+        cv2.multiply(b_bgr, w3, scale=1.0 / 255.0, dtype=cv2.CV_8U),
+    )
+
+
 def _apply_rack_focus_dof(
     img_bgr: np.ndarray,
     z_buf_q: np.ndarray,
@@ -327,74 +352,66 @@ def _apply_rack_focus_dof(
     dof_range: float = 1.6,
     dof_bokeh_boost: float = 0.30,
 ) -> np.ndarray:
-    """True depth-map cinematic Rack Focus (Depth of Field) with anti-halo near/far CoC & bokeh highlight lift."""
+    """True depth-map cinematic Rack Focus (Depth of Field) with 4-stop smooth optical pyramid & anti-halo near/far CoC."""
     H, W = img_bgr.shape[:2]
     strength = float(np.clip(dof_strength, 0.0, 1.0))
     if strength <= 1e-3:
         return img_bgr
 
-    band = max(0.08, float(dof_range) * 0.22)
+    band = max(0.08, float(dof_range) * 0.20)
     denom = max(0.18, float(dof_range))
     delta = np.abs(z_buf_q - float(focus_depth))
-    coc_raw = np.clip((delta - band) / denom, 0.0, 1.0)
-    coc_base = (coc_raw ** 1.15) * strength
+    coc_lin = np.clip((delta - band) / denom, 0.0, 1.0)
+    # Smooth C1 Hermite depth falloff (eliminates abrupt focus-edge snapping!)
+    coc_base = (coc_lin * coc_lin * (3.0 - 2.0 * coc_lin)) * strength
 
     # Separate near-plane (foreground) vs far-plane (background) CoC to avoid ugly halo artifacts:
     # - Out-of-focus foreground softly bleeds over the sharp background (dilate + feather).
-    # - Sharp foreground stays razor-crisp against a creamy blurred background (no background bleed onto sharp hero).
-    near_mask = z_buf_q < (float(focus_depth) - band * 0.5)
+    # - Sharp foreground stays razor-crisp against a creamy blurred background.
+    near_mask = z_buf_q < (float(focus_depth) - band * 0.45)
     coc_near = np.where(near_mask, coc_base, 0.0).astype(np.float32)
     coc_far = np.where(~near_mask, coc_base, 0.0).astype(np.float32)
 
-    if float(np.max(coc_near)) > 0.02:
+    if float(np.max(coc_near)) > 0.015:
         k_dil = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
         coc_near = cv2.dilate(coc_near, k_dil, iterations=1)
-        coc_near = cv2.GaussianBlur(coc_near, (9, 9), 2.4)
-    if float(np.max(coc_far)) > 0.02:
-        coc_far_blur = cv2.GaussianBlur(coc_far, (5, 5), 1.2)
-        # Keep in-focus foreground razor crisp against blurred background
+        coc_near = cv2.GaussianBlur(coc_near, (11, 11), 2.9)
+    if float(np.max(coc_far)) > 0.015:
+        coc_far_blur = cv2.GaussianBlur(coc_far, (7, 7), 1.5)
         sharp_fg = (delta <= band * 1.15) & (z_buf_q < 18.0)
-        coc_far = np.where(sharp_fg, coc_far * 0.15, coc_far_blur)
+        coc_far = np.where(sharp_fg, coc_far * 0.14, coc_far_blur)
 
     coc_q = np.clip(np.maximum(coc_near, coc_far), 0.0, 1.0)
     if float(np.max(coc_q)) <= 0.01:
         return img_bgr
 
-    # Half-res multi-stage optical blur + specular highlight bokeh preservation
+    # Half-res 4-stop optical blur pyramid (slightly stronger creamy cinema bokeh + specular highlight preservation)
     hw, hh = max(1, W // 2), max(1, H // 2)
     half = cv2.resize(img_bgr, (hw, hh), interpolation=cv2.INTER_AREA)
     if dof_bokeh_boost > 0.01:
         hf = half.astype(np.float32)
-        hl = np.clip(hf - 182.0, 0.0, 73.0) * (float(dof_bokeh_boost) * 2.1)
+        hl = np.clip(hf - 180.0, 0.0, 75.0) * (float(dof_bokeh_boost) * 2.25)
         half_bokeh = np.clip(hf + hl, 0.0, 255.0).astype(np.uint8)
     else:
         half_bokeh = half
 
-    blur_mid_h = cv2.GaussianBlur(half_bokeh, (0, 0), sigmaX=2.8)
-    blur_far_h = cv2.GaussianBlur(half_bokeh, (0, 0), sigmaX=8.2)
-    blur_mid = cv2.resize(blur_mid_h, (W, H), interpolation=cv2.INTER_LINEAR)
-    blur_far = cv2.resize(blur_far_h, (W, H), interpolation=cv2.INTER_LINEAR)
+    blur_soft = cv2.resize(cv2.GaussianBlur(half_bokeh, (0, 0), sigmaX=2.0), (W, H), interpolation=cv2.INTER_LINEAR)
+    blur_mid = cv2.resize(cv2.GaussianBlur(half_bokeh, (0, 0), sigmaX=5.2), (W, H), interpolation=cv2.INTER_LINEAR)
+    blur_far = cv2.resize(cv2.GaussianBlur(half_bokeh, (0, 0), sigmaX=11.4), (W, H), interpolation=cv2.INTER_LINEAR)
     coc_full = cv2.resize(coc_q, (W, H), interpolation=cv2.INTER_LINEAR)
 
-    # Fast C++ SIMD 3-stop optical transition: sharp (0.0) -> mid bokeh (0.5) -> far bokeh (1.0)
-    w1_u8 = np.clip(np.round(coc_full * 510.0), 0, 255).astype(np.uint8)
-    w2_u8 = np.clip(np.round((coc_full - 0.5) * 510.0), 0, 255).astype(np.uint8)
-    inv_w1 = (255 - w1_u8)
-    inv_w2 = (255 - w2_u8)
-    w1_3 = cv2.merge([w1_u8, w1_u8, w1_u8])
-    iw1_3 = cv2.merge([inv_w1, inv_w1, inv_w1])
-    stage1 = cv2.add(
-        cv2.multiply(img_bgr, iw1_3, scale=1.0 / 255.0, dtype=cv2.CV_8U),
-        cv2.multiply(blur_mid, w1_3, scale=1.0 / 255.0, dtype=cv2.CV_8U),
-    )
-    if int(w2_u8.max()) == 0:
-        return stage1
-    w2_3 = cv2.merge([w2_u8, w2_u8, w2_u8])
-    iw2_3 = cv2.merge([inv_w2, inv_w2, inv_w2])
-    return cv2.add(
-        cv2.multiply(stage1, iw2_3, scale=1.0 / 255.0, dtype=cv2.CV_8U),
-        cv2.multiply(blur_far, w2_3, scale=1.0 / 255.0, dtype=cv2.CV_8U),
-    )
+    # Velvety Hermite-eased 4-stop blend: sharp (0.0) -> soft (0.34) -> mid (0.68) -> far (1.0)
+    t1 = np.clip(coc_full / 0.34, 0.0, 1.0)
+    w1_u8 = np.round((t1 * t1 * (3.0 - 2.0 * t1)) * 255.0).astype(np.uint8)
+    out = _blend_u8_mask(img_bgr, blur_soft, w1_u8)
+
+    t2 = np.clip((coc_full - 0.34) / 0.34, 0.0, 1.0)
+    w2_u8 = np.round((t2 * t2 * (3.0 - 2.0 * t2)) * 255.0).astype(np.uint8)
+    out = _blend_u8_mask(out, blur_mid, w2_u8)
+
+    t3 = np.clip((coc_full - 0.68) / 0.32, 0.0, 1.0)
+    w3_u8 = np.round((t3 * t3 * (3.0 - 2.0 * t3)) * 255.0).astype(np.uint8)
+    return _blend_u8_mask(out, blur_far, w3_u8)
 
 
 def _polish_frame(
