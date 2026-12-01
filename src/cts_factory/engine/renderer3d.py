@@ -800,8 +800,9 @@ class Scene3D:
         turns: int = 5,
         rgb: tuple[int, int, int] = (176, 194, 216),
         metallic: float = 0.78,
+        steps_per_turn: int = 14,
     ) -> None:
-        """True 3D helical steel coil spring connecting p0 to p1."""
+        """True 3D smooth helical steel coil spring connecting p0 to p1."""
         a = np.array(p0, dtype=np.float32)
         b = np.array(p1, dtype=np.float32)
         axis = b - a
@@ -812,7 +813,7 @@ class Scene3D:
         ref = np.array([0.0, 1.0, 0.0], dtype=np.float32) if abs(w_ax[1]) < 0.9 else np.array([1.0, 0.0, 0.0], dtype=np.float32)
         u_ax = _normalize(np.cross(ref, w_ax))
         v_ax = _normalize(np.cross(w_ax, u_ax))
-        steps = max(12, turns * 8)
+        steps = max(16, turns * max(8, steps_per_turn))
         pts = []
         for s in range(steps + 1):
             frac = s / float(steps)
@@ -820,7 +821,7 @@ class Scene3D:
             pt = a + axis * frac + coil_radius * (math.cos(ang) * u_ax + math.sin(ang) * v_ax)
             pts.append(tuple(pt.tolist()))
         for q0, q1 in zip(pts[:-1], pts[1:]):
-            self.add_cylinder(q0, q1, wire_radius, wire_radius, rgb, segments=6, metallic=metallic, caps=False)
+            self.add_cylinder(q0, q1, wire_radius, wire_radius, rgb, segments=8, metallic=metallic, caps=False)
 
     def add_floor_grid(
         self,

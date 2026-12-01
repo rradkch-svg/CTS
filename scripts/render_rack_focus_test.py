@@ -182,29 +182,29 @@ def _add_truck_wheel_axle_assembly(
 
 
 def _render_shot1(t: float, bg_bgr: np.ndarray, brand: BrandConfig, palette: Palette, font_bold: str, font_black: str) -> Image.Image:
-    """SHOT 1 (0.0-4.6s): Foreground Fluid BOLT + Snapping Air Line -> Coordinated Dolly+Rack Focus -> Rear Truck Brake Drum."""
+    """SHOT 1 (0.0-4.6s): Fluid BOLT (left, zero clipping) + Air Coupler -> Synchronized Dolly-Rack -> Rear Semi-Truck Brake Drum."""
     snap_t = max(0.0, t - 1.60)
     lock_t = max(0.0, t - 3.25)
     shake_x = 0.0
     shake_y = 0.0
     if 0.0 < snap_t < 0.36:
-        amp = (1.0 - snap_t / 0.36) ** 1.4 * 0.055
+        amp = (1.0 - snap_t / 0.36) ** 1.4 * 0.052
         shake_x += math.sin(t * 72.0) * amp
         shake_y += math.cos(t * 88.0) * amp
     if 0.0 < lock_t < 0.48:
-        amp = (1.0 - lock_t / 0.48) ** 1.4 * 0.078
+        amp = (1.0 - lock_t / 0.48) ** 1.4 * 0.075
         shake_x += math.sin(t * 64.0) * amp
         shake_y += math.cos(t * 78.0) * amp
 
-    # Coordinated Cinema Dolly-Rack: camera trucks right, pushes slightly forward & pans target IN LOCKSTEP with focus pull!
+    # Coordinated Dolly-Rack: camera starts framed on foreground BOLT+Coupler (left-center), then glides RIGHT & IN toward rear Brake Drum!
     pull_f = smootherstep(1.98, 3.22, t)
     drift = smootherstep(0.0, 4.6, t)
-    cam_x = _lerp(-1.38, -0.36, pull_f) + _lerp(-0.08, 0.14, drift) + shake_x
-    cam_y = _lerp(0.24, 0.56, pull_f) + math.sin(t * 1.6) * 0.02 + shake_y
-    cam_z = _lerp(6.92, 6.08, pull_f) - drift * 0.18
-    tgt_x = _lerp(-0.42, 0.46, pull_f)
-    tgt_y = _lerp(-0.34, -0.22, pull_f)
-    tgt_z = _lerp(0.75, -1.55, pull_f)
+    cam_x = _lerp(-0.92, 0.24, pull_f) + _lerp(-0.06, 0.10, drift) + shake_x
+    cam_y = _lerp(0.24, 0.50, pull_f) + math.sin(t * 1.6) * 0.018 + shake_y
+    cam_z = _lerp(6.85, 5.75, pull_f) - drift * 0.14
+    tgt_x = _lerp(-0.56, 0.58, pull_f)
+    tgt_y = _lerp(-0.36, -0.22, pull_f)
+    tgt_z = _lerp(1.45, -1.75, pull_f)
 
     cam = Camera3D(eye=(cam_x, cam_y, cam_z), target=(tgt_x, tgt_y, tgt_z), fov_deg=41.0, width=W, height=H, cy_offset=42.0)
     sc = Scene3D(cam)
@@ -217,31 +217,32 @@ def _render_shot1(t: float, bg_bgr: np.ndarray, brand: BrandConfig, palette: Pal
         decel = ease_out_cubic(clamp((t - 3.25) / 0.28, 0.0, 1.0))
         wheel_angle = 3.25 * 5.2 + decel * 0.55
     locked_heat = smootherstep(3.20, 3.68, t)
-    wheel_center = (0.42, -0.28, -1.95)
+    wheel_center = (0.48, -0.28, -1.95)
     _add_truck_wheel_axle_assembly(sc, wheel_center, wheel_angle=wheel_angle, locked_heat=locked_heat, scale=1.02)
 
-    # Metallic friction spark shower erupting from the locked brake drum at t >= 3.22s!
     if t >= 3.22:
-        sc.add_spark_burst((0.88, -0.72, -1.55), (0.35, -0.15, 0.85), t_local=t - 3.22, count=22, spread=0.75, speed=2.8, seed=41)
-        sc.add_spark_burst((0.88, 0.15, -1.50), (0.20, 0.65, 0.65), t_local=t - 3.22, count=14, spread=0.65, speed=2.3, seed=73)
+        sc.add_spark_burst((0.94, -0.72, -1.55), (0.35, -0.15, 0.85), t_local=t - 3.22, count=22, spread=0.75, speed=2.8, seed=41)
+        sc.add_spark_burst((0.94, 0.15, -1.50), (0.20, 0.65, 0.65), t_local=t - 3.22, count=14, spread=0.65, speed=2.3, seed=73)
 
-    # --- FOREGROUND HERO (z = +2.25): Fluid Articulated BOLT + Bright Red High-Pressure Air Hose ---
+    # --- FOREGROUND HERO (100% spatial clearance between BOLT on left & red air hose curving up from bottom-front!) ---
     hose_snapped = t >= 1.60
     sep = ease_out_cubic(clamp((t - 1.60) / 0.38, 0.0, 1.0)) if hose_snapped else 0.0
-    hose_coupler_pt = (-0.52, -0.26, 2.38)
+    hose_coupler_pt = (-0.16, -0.44, 2.40)
 
-    left_end = (-0.52 - 0.12 * sep, -0.26 - 0.10 * sep + math.sin(t * 36.0) * 0.05 * (1.0 - sep * 0.5) * (1.0 if hose_snapped else 0.0), 2.38 + 0.14 * sep)
-    right_start = (-0.52 + 0.14 * sep, -0.26 + 0.06 * sep, 2.38 - 0.16 * sep)
+    whip = math.sin(t * 36.0) * 0.05 * (1.0 - sep * 0.5) * (1.0 if hose_snapped else 0.0)
+    left_end = (hose_coupler_pt[0] - 0.10 * sep, hose_coupler_pt[1] - 0.10 * sep + whip, hose_coupler_pt[2] + 0.14 * sep)
+    right_start = (hose_coupler_pt[0] + 0.16 * sep, hose_coupler_pt[1] + 0.05 * sep, hose_coupler_pt[2] - 0.16 * sep)
 
+    # Hose enters cleanly from bottom-front floor (x >= -0.42) — NEVER crossing BOLT's body or limbs!
     sc.add_tube_3d(
-        [(-2.35, -1.30, 2.65), (-1.45, -0.68, 2.52), (-0.88, -0.34, 2.42), left_end],
+        [(-0.42, -1.68, 3.22), (-0.36, -1.16, 2.92), (-0.28, -0.74, 2.64), left_end],
         radius=0.068,
         rgb=HOSE_RED,
         segments=14,
         metallic=0.32,
     )
     sc.add_cylinder(
-        (left_end[0] - 0.16, left_end[1] - 0.02, left_end[2] + 0.02),
+        (left_end[0] - 0.06, left_end[1] - 0.14, left_end[2] + 0.08),
         left_end,
         0.095,
         0.088,
@@ -250,7 +251,7 @@ def _render_shot1(t: float, bg_bgr: np.ndarray, brand: BrandConfig, palette: Pal
         metallic=0.88,
     )
     sc.add_tube_3d(
-        [right_start, (0.05, -0.58, 1.10), (0.82, -0.35, -0.35), (1.32, 0.28, -1.65)],
+        [right_start, (0.38, -0.62, 1.32), (0.98, -0.34, -0.18), (1.38, 0.28, -1.65)],
         radius=0.064,
         rgb=HOSE_RED,
         segments=12,
@@ -258,7 +259,7 @@ def _render_shot1(t: float, bg_bgr: np.ndarray, brand: BrandConfig, palette: Pal
     )
     sc.add_cylinder(
         right_start,
-        (right_start[0] + 0.16, right_start[1] - 0.04, right_start[2] - 0.08),
+        (right_start[0] + 0.16, right_start[1] - 0.04, right_start[2] - 0.10),
         0.095,
         0.088,
         BRASS,
@@ -274,7 +275,7 @@ def _render_shot1(t: float, bg_bgr: np.ndarray, brand: BrandConfig, palette: Pal
             for pi in range(9):
                 p_age = ((blast_age * 2.2 + pi * 0.13) % 1.0)
                 mx = left_end[0] + 0.14 + p_age * (0.85 + (pi % 3) * 0.22)
-                my = left_end[1] + math.sin(pi * 2.3 + t * 5.0) * 0.28 * p_age + 0.10 * p_age
+                my = left_end[1] + 0.18 * p_age + math.sin(pi * 2.3 + t * 5.0) * 0.26 * p_age
                 mz = left_end[2] - p_age * 0.18 + math.cos(pi * 1.9) * 0.14 * p_age
                 sc.add_volumetric_mist(
                     (mx, my, mz),
@@ -284,17 +285,17 @@ def _render_shot1(t: float, bg_bgr: np.ndarray, brand: BrandConfig, palette: Pal
                     bloom=(p_age < 0.35),
                 )
         if blast_age < 0.65:
-            sc.add_spark_burst(hose_coupler_pt, (0.6, 0.45, 0.3), t_local=blast_age, count=16, spread=0.95, speed=2.6, seed=11)
+            sc.add_spark_burst(hose_coupler_pt, (0.55, 0.50, 0.30), t_local=blast_age, count=16, spread=0.95, speed=2.6, seed=11)
 
-    # FLUID BOLT ANIMATION: curious athletic inspection -> layered spring recoil with follow-through -> head turns to watch wheel lock!
+    # FLUID BOLT standing cleanly on the LEFT (x = -1.30, >1.1 world units clear of hose coupler!)
     recoil_blend = clamp((t - 1.58) / 0.48, 0.0, 1.0) if t >= 1.58 else 0.0
     recoil_slide = -0.24 * smootherstep(1.58, 2.08, t)
     look_back_f = smootherstep(2.25, 3.20, t)
-    bolt_yaw = _lerp(0.56, 0.44, recoil_blend) + 0.18 * look_back_f
-    bolt_look_yaw = _lerp(0.24, -0.06, smootherstep(1.58, 1.95, t)) + 0.56 * look_back_f
-    bolt_look_pitch = _lerp(-0.14, 0.16, smootherstep(1.58, 1.92, t)) - 0.12 * look_back_f
+    bolt_yaw = _lerp(0.68, 0.50, recoil_blend) + 0.18 * look_back_f
+    bolt_look_yaw = _lerp(0.28, -0.05, smootherstep(1.58, 1.95, t)) + 0.52 * look_back_f
+    bolt_look_pitch = _lerp(-0.14, 0.15, smootherstep(1.58, 1.92, t)) - 0.10 * look_back_f
     bolt_emotion = "curious" if t < 1.60 else ("shock" if t < 2.55 else ("brace" if t < 3.35 else "relief"))
-    bolt_pos = (-1.04 + recoil_slide, -0.88, 2.24 + 0.08 * smootherstep(1.58, 2.08, t))
+    bolt_pos = (-1.30 + recoil_slide, -0.88, 2.08 + 0.08 * smootherstep(1.58, 2.08, t))
 
     add_crash_test_dummy(
         sc,
@@ -312,7 +313,7 @@ def _render_shot1(t: float, bg_bgr: np.ndarray, brand: BrandConfig, palette: Pal
         look_pitch=bolt_look_pitch,
     )
 
-    # --- VELVETY 4-STOP RACK FOCUS (slightly stronger creamy bokeh, zero top pill!) ---
+    # --- VELVETY 4-STOP RACK FOCUS ---
     z_near = cam.depth_of(hose_coupler_pt)
     z_far = cam.depth_of((wheel_center[0], wheel_center[1], wheel_center[2] + 0.35))
     focus_z = _lerp(z_near, z_far, pull_f)
@@ -329,11 +330,9 @@ def _render_shot1(t: float, bg_bgr: np.ndarray, brand: BrandConfig, palette: Pal
     img = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
     draw = ImageDraw.Draw(img)
 
-    # Top Hook (frames 0..72 -> 0.0..2.4s)
     if t < 2.45:
         draw_top_hook(draw, "SNAP THIS HOSE — IT BRAKES", brand, palette, repo_root=REPO_ROOT)
 
-    # Telemetry bar only (no redundant focus pill!)
     psi = int(round(_lerp(120.0, 0.0, smootherstep(1.60, 2.45, t))))
     status = "danger" if psi < 35 else "info"
     draw_telemetry_speed_bar(
@@ -351,12 +350,11 @@ def _render_shot1(t: float, bg_bgr: np.ndarray, brand: BrandConfig, palette: Pal
         total_steps=3,
     )
 
-    # Anchored 3D callout tracking whichever plane is IN FOCUS!
     if pull_f < 0.30:
         u, v, _, _ = cam.project_point(hose_coupler_pt)
         lbl = "LINE SNAPPED!" if hose_snapped else "120 PSI AIR LINE"
         col = DANGER if hose_snapped else CYAN
-        draw_anchored_label(draw, lbl, int(u) + 190, int(v) - 175, col, font_black, size=32, anchor_pt=(int(u), int(v)))
+        draw_anchored_label(draw, lbl, int(u) + 120, int(v) - 185, col, font_black, size=32, anchor_pt=(int(u), int(v)))
     elif pull_f > 0.72:
         u, v, _, _ = cam.project_point((wheel_center[0] + 0.15, wheel_center[1] + 0.15, wheel_center[2] + 0.45))
         lbl = "DRUM LOCKED!" if t >= 3.25 else "BRAKE DRUM"
@@ -367,9 +365,9 @@ def _render_shot1(t: float, bg_bgr: np.ndarray, brand: BrandConfig, palette: Pal
 
 
 def _render_shot2(t: float, bg_bgr: np.ndarray, palette: Palette, font_bold: str, font_black: str) -> Image.Image:
-    """SHOT 2 (4.6-9.2s): Oblique 3/4 Exploded Air-Brake Chamber with Synchronized Camera Track + 3-Plane Rack Focus."""
+    """SHOT 2 (4.6-9.2s): Exploded Air-Brake Chamber — Camera Orbits WITH Each Analyzed Part (Peeling Foreground Aside!)."""
     lt = t - 4.6
-    ex = ease_out_cubic(clamp(lt / 1.05, 0.0, 1.0))
+    ex = ease_out_cubic(clamp(lt / 1.00, 0.0, 1.0))
     ax_yaw = 0.46
     R_ax = rot_matrix(0.0, ax_yaw, 0.0)
 
@@ -377,24 +375,28 @@ def _render_shot2(t: float, bg_bgr: np.ndarray, palette: Palette, font_bold: str
         local = np.array([lx, ly, z_off + lz], dtype=np.float32)
         return tuple((R_ax @ local).tolist())
 
-    front_z = 1.78 * ex
+    front_z = 1.85 * ex
     mid_z = 0.0
-    rear_z = -1.78 * ex
-    front_pt = _ax(front_z)
-    mid_pt = _ax(mid_z)
-    rear_pt = _ax(rear_z)
+    rear_z = -1.85 * ex
+    front_pt = _ax(front_z)   # Front-RIGHT (+0.82, 0, +1.66)
+    mid_pt = _ax(mid_z)       # CENTER      ( 0.00, 0,  0.00)
+    rear_pt = _ax(rear_z)     # Back-LEFT   (-0.82, 0, -1.66)
 
-    # Silky 1.15s quintic Rack Focus sweeps synchronized directly with camera orbit + target tracking!
-    p1 = smootherstep(1.12, 2.26, lt)
-    p2 = smootherstep(2.85, 3.98, lt)
-    orbit = _lerp(_lerp(-0.62, -0.44, p1), -0.26, p2)
-    cam_r = _lerp(_lerp(8.15, 8.35, p1), 8.60, p2)
-    tgt_x = _lerp(_lerp(front_pt[0] * 0.48, mid_pt[0], p1), rear_pt[0] * 0.55, p2)
-    tgt_y = _lerp(_lerp(-0.08, -0.02, p1), 0.14, p2)
-    tgt_z = _lerp(_lerp(front_pt[2] * 0.42, 0.0, p1), rear_pt[2] * 0.45, p2)
+    # Silky 1.12s quintic Rack Focus sweeps WITH matching cinema turntable orbit (ZERO occlusion + FULL depth bokeh at all 3 stops!):
+    # - Shoes (Front-RIGHT): camera at FRONT-RIGHT (+0.14 rad) showing full curved shoes face-on!
+    # - Spring (CENTER):     camera sweeps LEFT (-0.56 rad) opening full 3/4 view of all 5 circular gold coils!
+    # - 120 PSI Port (LEFT): camera wraps cleanly around left flank (-1.68 rad) so Rear Chamber + 120 PSI Port become razor-sharp hero foreground while spring recedes into creamy right-back bokeh!
+    p1 = smootherstep(1.10, 2.22, lt)
+    p2 = smootherstep(2.82, 3.94, lt)
+    orbit = _lerp(_lerp(0.14, -0.56, p1), -1.68, p2)
+    cam_r = _lerp(_lerp(7.55, 8.20, p1), 7.55, p2)
+    cam_y = _lerp(_lerp(0.95, 1.24, p1), 1.56, p2)
+    tgt_x = _lerp(_lerp(front_pt[0] * 0.55, mid_pt[0], p1), rear_pt[0] * 0.78, p2)
+    tgt_y = _lerp(_lerp(-0.04, 0.0, p1), 0.24, p2)
+    tgt_z = _lerp(_lerp(front_pt[2] * 0.55, 0.0, p1), rear_pt[2] * 0.78, p2)
 
     cam = Camera3D(
-        eye=(math.sin(orbit) * cam_r + tgt_x * 0.35, 1.28 + 0.14 * p2, math.cos(orbit) * cam_r + tgt_z * 0.20),
+        eye=(tgt_x + math.sin(orbit) * cam_r, cam_y, tgt_z + math.cos(orbit) * cam_r),
         target=(tgt_x, tgt_y, tgt_z),
         fov_deg=41.0,
         width=W,
@@ -404,22 +406,25 @@ def _render_shot2(t: float, bg_bgr: np.ndarray, palette: Palette, font_bold: str
     sc = Scene3D(cam)
     sc.add_floor_grid(y_level=-1.95, span=10.0, step=1.0, rgb=(34, 72, 126), t=t, particles=True)
 
-    # Guide centerline laser rod connecting exploded stations
     sc.add_line_3d(front_pt, rear_pt, (56, 148, 205), width=2, bloom=False)
 
-    # --- REAR STATION (far back-left): Rear Cast-Iron Chamber Cap + 8 Chrome Flange Bolts + Brass 120 PSI Air Port ---
+    # --- REAR STATION (Back-LEFT): Rear Cast-Iron Chamber Cap + Rear Caging Bolt + 8 Flange Bolts + Brass 120 PSI Air Port ---
     sc.add_ground_shadow((rear_pt[0], -1.94, rear_pt[2]), 0.95, 0.95, opacity=0.45)
     sc.add_cylinder(_ax(rear_z, 0, 0, -0.68), _ax(rear_z, 0, 0, 0.18), 0.86, 0.90, CAST_IRON, segments=22, metallic=0.68, texture="cast_iron")
+    # Machined rear end-cap recess, central caging bolt & 6 perimeter studs (visible as camera wraps around!)
+    sc.add_torus(_ax(rear_z, 0, 0, -0.66), 0.78, 0.055, CAST_IRON_DARK, rot=(0.0, ax_yaw, 0.0), major_segments=20, minor_segments=8, metallic=0.72)
+    sc.add_cylinder(_ax(rear_z, 0, 0, -0.82), _ax(rear_z, 0, 0, -0.66), 0.22, 0.25, STEEL_MID, segments=6, metallic=0.88)
+    sc.add_bolt_ring(_ax(rear_z, 0, 0, -0.68), 0.56, count=6, bolt_r=0.046, bolt_len=-0.10, rot=(0.0, ax_yaw, 0.0), rgb=RIM_CHROME, metallic=0.90)
     sc.add_torus(_ax(rear_z, 0, 0, 0.18), 0.91, 0.068, RIM_CHROME, rot=(0.0, ax_yaw, 0.0), major_segments=22, minor_segments=8, metallic=0.90)
     sc.add_bolt_ring(_ax(rear_z, 0, 0, 0.18), 0.78, count=8, bolt_r=0.052, bolt_len=0.14, rot=(0.0, ax_yaw, 0.0), rgb=RIM_CHROME, metallic=0.92)
-    sc.add_cylinder(_ax(rear_z, 0, 0.80, -0.25), _ax(rear_z, 0, 1.24, -0.25), 0.13, 0.11, BRASS, segments=10, metallic=0.88)
-    sc.add_torus(_ax(rear_z, 0, 1.24, -0.25), 0.13, 0.036, CYAN, rot=(math.pi * 0.5, ax_yaw, 0.0), major_segments=16, minor_segments=8, emissive=0.75, bloom=True)
+    sc.add_cylinder(_ax(rear_z, 0, 0.80, -0.25), _ax(rear_z, 0, 1.26, -0.25), 0.14, 0.12, BRASS, segments=12, metallic=0.88)
+    sc.add_torus(_ax(rear_z, 0, 1.26, -0.25), 0.14, 0.038, CYAN, rot=(math.pi * 0.5, ax_yaw, 0.0), major_segments=18, minor_segments=8, emissive=0.78, bloom=True)
     if lt > 2.5:
         for pi in range(4):
             ph = ((lt * 1.4 + pi * 0.25) % 1.0)
-            sc.add_volumetric_mist(_ax(rear_z, 0, 1.58 - ph * 0.44, -0.25), 0.17 + 0.08 * (1.0 - ph), CYAN, opacity=0.38 * (1.0 - ph), bloom=True)
+            sc.add_volumetric_mist(_ax(rear_z, 0, 1.60 - ph * 0.44, -0.25), 0.17 + 0.08 * (1.0 - ph), CYAN, opacity=0.38 * (1.0 - ph), bloom=True)
 
-    # --- MIDDLE STATION (center HERO): GIANT 2,500-LB GOLDEN STEEL COIL SPRING (100% UNOBSTRUCTED!) ---
+    # --- MIDDLE STATION (CENTER HERO): Smooth Circular 2,500-LB Gold Steel Coil Spring ---
     sc.add_ground_shadow((mid_pt[0], -1.94, mid_pt[2]), 1.10, 1.10, opacity=0.54)
     sc.add_cylinder(_ax(mid_z, 0, 0, -0.78), _ax(mid_z, 0, 0, -0.62), 0.76, 0.76, STEEL_MID, segments=22, metallic=0.82)
     pulse = 0.05 * math.sin(lt * 5.0)
@@ -436,7 +441,7 @@ def _render_shot2(t: float, bg_bgr: np.ndarray, palette: Palette, font_bold: str
     sc.add_cylinder(_ax(mid_z, 0, 0, 0.62 + pulse), _ax(mid_z, 0, 0, 0.76 + pulse), 0.74, 0.70, CAST_IRON_DARK, segments=22, metallic=0.52)
     sc.add_torus(_ax(mid_z, 0, 0, 0.69 + pulse), 0.74, 0.055, HOSE_CYAN, rot=(0.0, ax_yaw, 0.0), major_segments=22, minor_segments=8, metallic=0.35, emissive=0.52, bloom=True)
 
-    # --- FRONT STATION (near front-right): Pushrod + Brass S-Cam + Dual Curved Cast-Iron Brake Shoes ---
+    # --- FRONT STATION (Front-RIGHT): Pushrod + Brass S-Cam + Dual Curved Cast-Iron Brake Shoes ---
     sc.add_ground_shadow((front_pt[0], -1.94, front_pt[2]), 0.90, 0.90, opacity=0.45)
     sc.add_cylinder(_ax(front_z, 0, 0, -0.58), _ax(front_z, 0, 0, 0.14), 0.105, 0.105, STEEL_BRIGHT, segments=14, metallic=0.90)
     sc.add_cylinder(_ax(front_z, 0, 0, 0.04), _ax(front_z, 0, 0, 0.34), 0.23, 0.23, BRASS, segments=16, metallic=0.90)
@@ -468,7 +473,6 @@ def _render_shot2(t: float, bg_bgr: np.ndarray, palette: Palette, font_bold: str
     img = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
     draw = ImageDraw.Draw(img)
 
-    # Chapter plaque ("WHAT'S INSIDE?" — strictly NO "EXPLODED VIEW" and NO focus pill!)
     draw_chapter_plaque(draw, "WHAT'S INSIDE?", palette, font_black, step_num=2)
     draw_telemetry_speed_bar(
         draw,
@@ -485,22 +489,21 @@ def _render_shot2(t: float, bg_bgr: np.ndarray, palette: Palette, font_bold: str
         total_steps=3,
     )
 
-    # Anchored label follows the exact plane currently in razor focus!
     if p1 < 0.30:
-        u, v, _, _ = cam.project_point((front_pt[0] + 0.50, front_pt[1] + 0.45, front_pt[2]))
-        draw_anchored_label(draw, "BRAKE SHOES", int(u) + 80, int(v) - 180, STEEL_BRIGHT, font_black, size=32, anchor_pt=(int(u), int(v)))
+        u, v, _, _ = cam.project_point((front_pt[0] + 0.35, front_pt[1] + 0.55, front_pt[2]))
+        draw_anchored_label(draw, "BRAKE SHOES", int(u) - 90, int(v) - 185, STEEL_BRIGHT, font_black, size=32, anchor_pt=(int(u), int(v)))
     elif p1 > 0.70 and p2 < 0.30:
         u, v, _, _ = cam.project_point((mid_pt[0], mid_pt[1] + 0.56, mid_pt[2]))
-        draw_anchored_label(draw, "2,500 LB SPRING", int(u) - 140, int(v) - 210, AMBER, font_black, size=32, anchor_pt=(int(u), int(v)))
+        draw_anchored_label(draw, "2,500 LB SPRING", int(u) - 120, int(v) - 210, AMBER, font_black, size=32, anchor_pt=(int(u), int(v)))
     elif p2 > 0.70:
-        u, v, _, _ = cam.project_point((rear_pt[0], rear_pt[1] + 1.15, rear_pt[2] - 0.25))
-        draw_anchored_label(draw, "120 PSI AIR PORT", int(u) - 180, int(v) - 140, CYAN, font_black, size=32, anchor_pt=(int(u), int(v)))
+        u, v, _, _ = cam.project_point(_ax(rear_z, 0, 1.24, -0.25))
+        draw_anchored_label(draw, "120 PSI AIR PORT", int(u) - 60, int(v) - 155, CYAN, font_black, size=32, anchor_pt=(int(u), int(v)))
 
     return img
 
 
 def _render_shot3(t: float, bg_bgr: np.ndarray, palette: Palette, font_bold: str, font_black: str) -> Image.Image:
-    """SHOT 3 (9.2-14.0s): Cutaway Climax — 120->0 PSI Spring Fires -> Coordinated Camera Push+Rack Focus -> Drum Locks!"""
+    """SHOT 3 (9.2-14.0s): Cutaway Climax — Camera Moves WITH Focus from Left Chamber -> Center-Right Locking Drum!"""
     lt = t - 9.2
     drop_f = smootherstep(1.30, 2.05, lt)
     fire_f = ease_out_cubic(clamp((lt - 1.38) / 1.15, 0.0, 1.0))
@@ -512,19 +515,19 @@ def _render_shot3(t: float, bg_bgr: np.ndarray, palette: Palette, font_bold: str
         shake_x = math.sin(lt * 76.0) * amp
         shake_y = math.cos(lt * 92.0) * amp
 
-    # Coordinated Action Dolly-Rack: glides & pushes right along the firing pushrod into the glowing brake drum!
+    # Coordinated Dolly-Track WITH Action: starts left-front viewing cutaway chamber, then glides RIGHT & IN onto locking drum!
     pull_f = smootherstep(1.65, 2.80, lt)
     cam_eye = (
-        _lerp(-2.35, -1.10, pull_f) + shake_x,
-        _lerp(0.76, 0.56, pull_f) + shake_y,
-        _lerp(6.32, 5.48, pull_f),
+        _lerp(-1.68, 0.42, pull_f) + shake_x,
+        _lerp(0.58, 0.42, pull_f) + shake_y,
+        _lerp(6.28, 4.92, pull_f),
     )
     cam_tgt = (
-        _lerp(-0.36, 0.86, pull_f),
-        _lerp(-0.10, -0.05, pull_f),
-        _lerp(0.58, -1.25, pull_f),
+        _lerp(-0.46, 1.08, pull_f),
+        _lerp(-0.08, -0.04, pull_f),
+        _lerp(0.68, -1.42, pull_f),
     )
-    cam = Camera3D(eye=cam_eye, target=cam_tgt, fov_deg=41.0, width=W, height=H, cy_offset=60.0)
+    cam = Camera3D(eye=cam_eye, target=cam_tgt, fov_deg=41.0, width=W, height=H, cy_offset=55.0)
     sc = Scene3D(cam)
     sc.add_floor_grid(y_level=-1.82, span=10.0, step=1.0, rgb=(34, 72, 126), t=t, particles=True)
 
@@ -540,7 +543,6 @@ def _render_shot3(t: float, bg_bgr: np.ndarray, palette: Palette, font_bold: str
 
     piston_x = ch_x + _lerp(-0.18, 0.56, fire_f)
 
-    # Glowing cyan pressurized air cavity + arrows holding the giant spring compressed!
     air_alpha = (1.0 - drop_f) * 0.52
     if air_alpha > 0.03:
         cavity_w = max(0.08, (ch_x + 0.88) - (piston_x + 0.08))
@@ -550,7 +552,6 @@ def _render_shot3(t: float, bg_bgr: np.ndarray, palette: Palette, font_bold: str
             for ay in (-0.28, 0.28):
                 sc.add_arrow_3d((ch_x + 0.82, ch_y + ay, ch_z + 0.12), (piston_x + 0.16, ch_y + ay, ch_z + 0.12), CYAN, shaft_r=0.042, head_r=0.105)
 
-    # Volumetric cyan air blast dumping out of top brass vent port when pressure drops!
     if lt >= 1.30:
         dump_age = lt - 1.30
         dump_fade = clamp(1.0 - max(0.0, dump_age - 0.85) / 1.1, 0.0, 1.0)
@@ -658,7 +659,6 @@ def _render_shot3(t: float, bg_bgr: np.ndarray, palette: Palette, font_bold: str
         total_steps=3,
     )
 
-    # Large, crisp, mobile-legible PSI dial (268px diameter — effortless to read on a smartphone!)
     draw_pressure_gauge(
         draw,
         cx=206,
@@ -805,13 +805,13 @@ def main() -> None:
     mp4_out = out_dir / "test_rack_focus_ep16_demo.mp4"
     sheet_out = out_dir / "contact_sheet_rack_focus_test.png"
 
-    # Key frames for 6-panel v2 review contact sheet (BOLT fluid recoil, dolly+rack, mobile gauge)
+    # Key frames for 6-panel v3 review contact sheet (verifying zero BOLT clipping + all 3 Shot 2 camera angles!)
     key_targets = {
-        36: "1A • t=1.2s • BOLT INSPECT (NEAR)",
-        57: "1B • t=1.9s • RECOIL + SNAP (NEAR)",
+        36: "1A • t=1.2s • BOLT + HOSE (CLEAR)",
         108: "1C • t=3.6s • DOLLY+RACK -> DRUM",
-        216: "2B • t=7.2s • TRACK -> GOLD SPRING",
-        306: "3A • t=10.2s • BIG GAUGE + CHAMBER",
+        165: "2A • t=5.5s • SHOES (ORBIT RIGHT)",
+        219: "2B • t=7.3s • SPRING (ORBIT MID)",
+        267: "2C • t=8.9s • 120 PSI PORT (LEFT)",
         378: "3B • t=12.6s • PUSH+RACK -> LOCKED!",
     }
     captured: list[tuple[str, Image.Image]] = []
