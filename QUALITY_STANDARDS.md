@@ -59,14 +59,20 @@ This document defines the **mandatory minimum quality floor** for every current 
 1. **Semantic Badge Coloring ([`resolve_callout_accent`](src/cts_factory/engine/renderer.py)):**
    - Safe / passed / solution / CTA badges MUST render in **emerald** (or cyan for neutral telemetry) — NEVER red danger borders.
    - Failure / overload / warning / climax badges render in **danger crimson**.
-2. **Legible Self-Contained Gauges:**
+2. **Legible Self-Contained Gauges (Mobile-First):**
    - All dial text MUST auto-fit strictly inside the dial circle, with the needle drawn behind a dark readout backing plate.
+   - Whenever a circular gauge (`draw_pressure_gauge`) is used in `ep16+`, use **`radius >= 124` (`~250–272 px` diameter)** so readings remain effortlessly legible on smartphone screens without covering the 3D hero.
    - Live gauge numbers MUST match the beat's HUD callout value (no contradictory numbers on screen).
    - Use `invert_scale=True` when high percentage means safety/protection (e.g., `98% PUSHED`, `99% CAUGHT`, `ZERO POWER` lock).
-3. **Typography & Units:**
+3. **Cinema Rack Focus, Camera Alignment & Fluid BOLT (`ep16+`):**
+   - Use 4-stop depth-map Rack Focus (`Scene3D.render_to_bgr(..., focus_depth=..., dof_strength=..., vignette=..., depth_haze=...)`) driven by C2-continuous [`smootherstep`](src/cts_factory/engine/renderer3d.py) / [`rack_focus_depth`](src/cts_factory/engine/renderer3d.py) pulls (`1.0–1.25 s`) on shots with clear foreground/midground/background depth separation.
+   - **Camera Follows Focus (Zero Occlusion):** Whenever focus transitions from part A to part B, the camera MUST track/orbit in the **same direction as B** (peeling A cleanly aside into peripheral bokeh — never orbiting behind A to block B).
+   - **No Superfluous Focus Pills:** Never render a permanent `RACK FOCUS / FOCUS LOCK` HUD badge; rely on clean optical focus unless a HUD cue is narratively required.
+   - **Fluid BOLT v3 & Zero 3D Clipping:** Use organic layered pose transitions (`pose_to` + `pose_blend`, `inspect_lean`, `startle_recoil`, independent `look_yaw`/`look_pitch`) with verified `>= 0.25` world-unit clearance between BOLT and nearby hoses/tools/parts.
+4. **Typography & Units:**
    - Always use real typographic symbols (`°F`, `°`) instead of `DEG F` / `DEG` in all new scripts and on-screen telemetry.
    - Avoid splitting numbers from their units across lines in top hooks (e.g., keep `40 FT` together).
-4. **Cross-Platform Ending CTA (YouTube Shorts + TikTok + Instagram Reels — `ep11+`):**
+5. **Cross-Platform Ending CTA (YouTube Shorts + TikTok + Instagram Reels — `ep11+`):**
    - Never say `"Subscribe"` mid-video or at the end (sounds recycled on TikTok/Instagram).
    - In the final ~2 seconds (seamlessly attached to the ending question with BOLT waving), close with the canonical cross-platform line:
      > **`"Follow FailSafe Lab before the next machine breaks — and comment YES or NO."`**
