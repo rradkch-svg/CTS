@@ -1,0 +1,79 @@
+{
+  "total_duration_s": 67.45,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook_gear_grind_vs_smooth",
+      "start_s": 0.05,
+      "end_s": 7.06,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep21_manual_gearbox_synchro/cache/tts/b01_hook_gear_grind_vs_smooth_369528b0b97c.wav",
+      "narration_text": "Slam mismatched steel gears at three thousand RPM and they shred to dust — unless this tiny brass cone steps in."
+    },
+    {
+      "id": "b02_bolt_stick_shift_mystery",
+      "start_s": 7.2,
+      "end_s": 13.5,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep21_manual_gearbox_synchro/cache/tts/b02_bolt_stick_shift_mystery_14f5cbb37ae2.wav",
+      "narration_text": "Wait, Bolt — every gear in a manual transmission is ALREADY meshed! So what really moves when you shift?"
+    },
+    {
+      "id": "b03_inside_synchro_exploded",
+      "start_s": 13.64,
+      "end_s": 20.87,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep21_manual_gearbox_synchro/cache/tts/b03_inside_synchro_exploded_0641a5c2d05b.wav",
+      "narration_text": "Slide the shaft apart. Between the free-spinning gear and sliding collar sits the secret: a toothed brass synchronizer ring."
+    },
+    {
+      "id": "b04_no_synchro_teeth_clash",
+      "start_s": 21.01,
+      "end_s": 28.55,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep21_manual_gearbox_synchro/cache/tts/b04_no_synchro_teeth_clash_dffbfc196f9b.wav",
+      "narration_text": "Without that brass ring, one shaft spins twelve hundred RPM while the gear screams three thousand — dog teeth clash in sparks!"
+    },
+    {
+      "id": "b05_shift_fork_pushes_brass_cone",
+      "start_s": 28.69,
+      "end_s": 35.03,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep21_manual_gearbox_synchro/cache/tts/b05_shift_fork_pushes_brass_cone_2c026843db4f.wav",
+      "narration_text": "Now watch WITH the synchro. Your shift fork nudges the sleeve forward, pressing the brass cone onto the steel gear shoulder."
+    },
+    {
+      "id": "b06_blocker_teeth_hold_collar_back",
+      "start_s": 35.17,
+      "end_s": 41.91,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep21_manual_gearbox_synchro/cache/tts/b06_blocker_teeth_hold_collar_back_efb3dfb58d76.wav",
+      "narration_text": "While speeds mismatch, friction twists the brass ring sideways — physically blocking the collar from crashing into the gear!"
+    },
+    {
+      "id": "b07_mini_clutch_matches_rpm",
+      "start_s": 42.05,
+      "end_s": 47.78,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep21_manual_gearbox_synchro/cache/tts/b07_mini_clutch_matches_rpm_a28ff8fcc4e3.wav",
+      "narration_text": "Like a mini cone clutch, brass friction drags the gear down until both shafts spin at the exact same speed."
+    },
+    {
+      "id": "b08_zero_mismatch_silky_lock_climax",
+      "start_s": 47.92,
+      "end_s": 53.97,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep21_manual_gearbox_synchro/cache/tts/b08_zero_mismatch_silky_lock_climax_7c86cdac1096.wav",
+      "narration_text": "Zero mismatch means zero blocking twist — the brass teeth align, and the steel collar slides home with a silky click!"
+    },
+    {
+      "id": "b09_shift_sync_comparison_bars",
+      "start_s": 54.11,
+      "end_s": 60.48,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep21_manual_gearbox_synchro/cache/tts/b09_shift_sync_comparison_bars_95a10294643f.wav",
+      "narration_text": "In a tenth of a second, one grooved brass cone cuts tooth clash to zero — letting every driver shift smoothly."
+    },
+    {
+      "id": "b10_cta_loop",
+      "start_s": 60.62,
+      "end_s": 66.62,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep21_manual_gearbox_synchro/cache/tts/b10_cta_loop_1409a40cad4e.wav",
+      "narration_text": "Can you drive a stick shift smoothly without grinding? Follow FailSafe Lab before the next machine breaks — and comment YES or NO."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep21_manual_gearbox_synchro/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep21_manual_gearbox_synchro/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep21_manual_gearbox_synchro/narration_envelope.npy"
+}

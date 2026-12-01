@@ -1,0 +1,79 @@
+{
+  "total_duration_s": 69.92,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook_rusted_bolt_break",
+      "start_s": 0.05,
+      "end_s": 6.32,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep17_impact_wrench_hammer/cache/tts/b01_hook_rusted_bolt_break_7987f357e7dc.wav",
+      "narration_text": "A three-foot breaker bar can't budge this rusted bolt — yet this cordless wrench snaps it loose without twisting your wrist."
+    },
+    {
+      "id": "b02_drill_vs_impact_twist",
+      "start_s": 6.46,
+      "end_s": 12.2,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep17_impact_wrench_hammer/cache/tts/b02_drill_vs_impact_twist_ee221af9d24a.wav",
+      "narration_text": "Wait, Bolt — a regular drill pushing twelve hundred foot-pounds would rip straight out of your hand. Why doesn't this?"
+    },
+    {
+      "id": "b03_inside_nose_exploded",
+      "start_s": 12.34,
+      "end_s": 19.12,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep17_impact_wrench_hammer/cache/tts/b03_inside_nose_exploded_c84cf4d2350f.wav",
+      "narration_text": "Crack open the nose cone. Behind the output anvil sits a steel rotary hammer, a coil spring, and a V-groove shaft."
+    },
+    {
+      "id": "b04_free_spin_normal_drive",
+      "start_s": 19.26,
+      "end_s": 25.31,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep17_impact_wrench_hammer/cache/tts/b04_free_spin_normal_drive_a3dd103095f9.wav",
+      "narration_text": "When the bolt turns freely, the hammer lugs stay locked against the anvil ears, spinning smoothly like a normal drill."
+    },
+    {
+      "id": "b05_bolt_jams_cam_retracts",
+      "start_s": 25.45,
+      "end_s": 33.62,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep17_impact_wrench_hammer/cache/tts/b05_bolt_jams_cam_retracts_ad7b29864d11.wav",
+      "narration_text": "The instant rust jams the bolt dead, steel balls climb the V-shaped cam groove, pulling the heavy hammer backward!"
+    },
+    {
+      "id": "b06_hammer_clears_anvil_ears",
+      "start_s": 33.76,
+      "end_s": 40.31,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep17_impact_wrench_hammer/cache/tts/b06_hammer_clears_anvil_ears_492a00937f40.wav",
+      "narration_text": "Once the hammer clears the stuck anvil ears, the compressed spring launches that spinning steel chunk violently forward again."
+    },
+    {
+      "id": "b07_micro_impact_spike",
+      "start_s": 40.45,
+      "end_s": 48.16,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep17_impact_wrench_hammer/cache/tts/b07_micro_impact_spike_fa12312a6984.wav",
+      "narration_text": "WHAM! Steel hammer smashes steel anvil in one millisecond, spiking torque past twelve hundred foot-pounds fifty times every second!"
+    },
+    {
+      "id": "b08_why_zero_wrist_kickback",
+      "start_s": 48.3,
+      "end_s": 55.35,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep17_impact_wrench_hammer/cache/tts/b08_why_zero_wrist_kickback_df52ea986f0b.wav",
+      "narration_text": "Because the hammer flies airborne during each strike, zero continuous torque ever twists the handle — your wrist barely feels a tap!"
+    },
+    {
+      "id": "b09_torque_vs_wrist_comparison",
+      "start_s": 55.49,
+      "end_s": 61.77,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep17_impact_wrench_hammer/cache/tts/b09_torque_vs_wrist_comparison_cb7762fafa03.wav",
+      "narration_text": "Three thousand rapid micro-impacts shatter fused rust bonds effortlessly while keeping handle kickback near zero."
+    },
+    {
+      "id": "b10_cta_loop",
+      "start_s": 61.91,
+      "end_s": 69.09,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep17_impact_wrench_hammer/cache/tts/b10_cta_loop_d79a32b409d2.wav",
+      "narration_text": "Would you change a flat tire with only a manual wrench? Follow FailSafe Lab before the next machine breaks — and comment YES or NO."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep17_impact_wrench_hammer/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep17_impact_wrench_hammer/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep17_impact_wrench_hammer/narration_envelope.npy"
+}

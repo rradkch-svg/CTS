@@ -1,0 +1,79 @@
+{
+  "total_duration_s": 66.55,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook_wet_runway_reverser",
+      "start_s": 0.05,
+      "end_s": 6.24,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep18_jet_thrust_reverser/cache/tts/b01_hook_wet_runway_reverser_98b4254e6d0e.wav",
+      "narration_text": "Four hundred tons hit a wet runway at one seventy miles per hour — watch the engine shell split open to stop it."
+    },
+    {
+      "id": "b02_hydroplane_wheel_brakes_fail",
+      "start_s": 6.38,
+      "end_s": 12.96,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep18_jet_thrust_reverser/cache/tts/b02_hydroplane_wheel_brakes_fail_00bbdc6950e5.wav",
+      "narration_text": "Wait, Bolt — on standing water, rubber tires hydroplane like skis. So how do jet engines blast air in reverse?"
+    },
+    {
+      "id": "b03_inside_nacelle_exploded",
+      "start_s": 13.1,
+      "end_s": 21.21,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep18_jet_thrust_reverser/cache/tts/b03_inside_nacelle_exploded_aec61ee94386.wav",
+      "narration_text": "Look inside the engine shell. Behind the giant titanium fan hide angled cascade grids, hinged blocker doors, and a sliding cowl."
+    },
+    {
+      "id": "b04_turbine_never_reverses",
+      "start_s": 21.35,
+      "end_s": 28.22,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep18_jet_thrust_reverser/cache/tts/b04_turbine_never_reverses_6f74ebef5784.wav",
+      "narration_text": "First myth busted: the spinning turbine NEVER reverses direction. That giant fan keeps screaming forward at thousands of RPM."
+    },
+    {
+      "id": "b05_85_percent_cold_bypass_air",
+      "start_s": 28.36,
+      "end_s": 34.36,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep18_jet_thrust_reverser/cache/tts/b05_85_percent_cold_bypass_air_d7a77c1a747c.wav",
+      "narration_text": "Nearly eighty-five percent of a jet's thrust is cold bypass air rushing cleanly around the hot burning core."
+    },
+    {
+      "id": "b06_hydraulic_cowl_slides_back",
+      "start_s": 34.5,
+      "end_s": 41.5,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep18_jet_thrust_reverser/cache/tts/b06_hydraulic_cowl_slides_back_6e15e49b1e82.wav",
+      "narration_text": "Seconds after touchdown, hydraulic actuators slide the outer sleeve backward, exposing dozens of curved aluminum cascade vanes underneath."
+    },
+    {
+      "id": "b07_blocker_doors_slam_shut",
+      "start_s": 41.64,
+      "end_s": 47.77,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep18_jet_thrust_reverser/cache/tts/b07_blocker_doors_slam_shut_f7b7c33e199b.wav",
+      "narration_text": "At the exact same instant, twelve hinged blocker doors fold straight down across the bypass duct, slamming the rear exit shut!"
+    },
+    {
+      "id": "b08_forward_reverse_blast_climax",
+      "start_s": 47.91,
+      "end_s": 53.5,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep18_jet_thrust_reverser/cache/tts/b08_forward_reverse_blast_climax_d630b50772b6.wav",
+      "narration_text": "With the rear blocked, tons of freezing fan air slam through angled vanes, blasting diagonally FORWARD to brake the jet!"
+    },
+    {
+      "id": "b09_wet_runway_distance_payoff",
+      "start_s": 53.64,
+      "end_s": 59.23,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep18_jet_thrust_reverser/cache/tts/b09_wet_runway_distance_payoff_2fb169395ab3.wav",
+      "narration_text": "On wet ice, thrust reversers shave thousands of feet off landing distance while keeping glowing wheel brakes from overheating."
+    },
+    {
+      "id": "b10_cta_loop",
+      "start_s": 59.37,
+      "end_s": 65.72,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep18_jet_thrust_reverser/cache/tts/b10_cta_loop_fa7bba42cba2.wav",
+      "narration_text": "Would you stay calm landing on an icy runway? Follow FailSafe Lab before the next machine breaks — and comment YES or NO."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep18_jet_thrust_reverser/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep18_jet_thrust_reverser/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep18_jet_thrust_reverser/narration_envelope.npy"
+}

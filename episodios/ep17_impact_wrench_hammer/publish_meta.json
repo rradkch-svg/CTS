@@ -1,0 +1,26 @@
+{
+  "episode_id": "ep17",
+  "slug": "ep17_impact_wrench_hammer",
+  "channel_name": "FailSafe Lab",
+  "handle": "@FailSafeLab",
+  "language": "en-US",
+  "youtube_title": "How an Impact Wrench BREAKS Rusted Bolts",
+  "youtube_title_length": 40,
+  "youtube_description": "",
+  "ig_tiktok_caption": "A three-foot breaker bar won't budge a rusted lug bolt — yet a cordless impact wrench snaps it loose in one second without twisting your wrist! Inside the nose cone hides a spring-loaded rotary steel hammer riding a V-shaped cam groove, striking the anvil 3,000 times a minute. Would you change a flat tire with only a manual lug wrench? Comment YES or NO.",
+  "hashtags": [
+    "#engineering",
+    "#howitworks",
+    "#tools",
+    "#mechanicalengineering",
+    "#physics",
+    "#failsafelab"
+  ],
+  "pinned_comment": "Be honest — if you got a flat tire on a freezing highway, would you trust a tiny manual lug wrench or pack a cordless impact? Comment YES or NO",
+  "related_video_slot": "ep18_jet_thrust_reverser",
+  "schedule_hour": "12:00",
+  "ai_disclosure": false,
+  "never_delete_stalled_shorts": true,
+  "review_metrics_after_hours": 48,
+  "stayed_to_watch_target_pct": 75.0
+}

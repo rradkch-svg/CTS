@@ -285,17 +285,20 @@ def _draw_textured_quad(
     x1 = min(W, int(np.max(poly[:, 0])) + 2)
     y1 = min(H, int(np.max(poly[:, 1])) + 2)
     rw, rh = x1 - x0, y1 - y0
-    if rw < 22 or rh < 22:
+    if rw < 32 or rh < 32:
         cv2.fillConvexPoly(canvas, poly, base_bgr, lineType=cv2.LINE_AA)
         return
 
-    tex = get_material_texture(texture_kind, 128)
-    th, tw = tex.shape[:2]
-    src = np.array([[0, 0], [tw - 1, 0], [tw - 1, th - 1], [0, th - 1]], dtype=np.float32)
     dst = (poly - np.array([[x0, y0]], dtype=np.int32)).astype(np.float32)
-    if abs(cv2.contourArea(dst)) < 64.0:
+    area = abs(cv2.contourArea(dst))
+    if area < 600.0:
         cv2.fillConvexPoly(canvas, poly, base_bgr, lineType=cv2.LINE_AA)
         return
+
+    tex_sz = 64 if max(rw, rh) < 180 else 128
+    tex = get_material_texture(texture_kind, tex_sz)
+    th, tw = tex.shape[:2]
+    src = np.array([[0, 0], [tw - 1, 0], [tw - 1, th - 1], [0, th - 1]], dtype=np.float32)
 
     # Pre-tint texture by lit face BGR color in uint8
     tinted = np.clip(tex * np.array(base_bgr, dtype=np.float32)[None, None, :], 0, 255).astype(np.uint8)
@@ -441,19 +444,20 @@ def _apply_rack_focus_dof(
     blur_far_h = cv2.resize(cv2.GaussianBlur(qtr_bokeh, (0, 0), sigmaX=5.7), (hw, hh), interpolation=cv2.INTER_LINEAR)
 
     # Blend the 3 bokeh tiers at half-res first (4x fewer pixels!) then upscale ONCE to full-res!
-    coc_h = cv2.resize(coc_q, (hw, hh), interpolation=cv2.INTER_LINEAR)
-    t2 = np.clip((coc_h - 0.34) / 0.34, 0.0, 1.0)
-    w2_u8 = np.round((t2 * t2 * (3.0 - 2.0 * t2)) * 255.0).astype(np.uint8)
-    bokeh_h = _blend_u8_mask(blur_soft_h, blur_mid_h, w2_u8)
+    t2_q = np.clip((coc_q - 0.34) / 0.34, 0.0, 1.0)
+    w2_q = np.round((t2_q * t2_q * (3.0 - 2.0 * t2_q)) * 255.0).astype(np.uint8)
+    w2_h = cv2.resize(w2_q, (hw, hh), interpolation=cv2.INTER_LINEAR)
+    bokeh_h = _blend_u8_mask(blur_soft_h, blur_mid_h, w2_h)
 
-    t3 = np.clip((coc_h - 0.68) / 0.32, 0.0, 1.0)
-    w3_u8 = np.round((t3 * t3 * (3.0 - 2.0 * t3)) * 255.0).astype(np.uint8)
-    bokeh_h = _blend_u8_mask(bokeh_h, blur_far_h, w3_u8)
+    t3_q = np.clip((coc_q - 0.68) / 0.32, 0.0, 1.0)
+    w3_q = np.round((t3_q * t3_q * (3.0 - 2.0 * t3_q)) * 255.0).astype(np.uint8)
+    w3_h = cv2.resize(w3_q, (hw, hh), interpolation=cv2.INTER_LINEAR)
+    bokeh_h = _blend_u8_mask(bokeh_h, blur_far_h, w3_h)
 
     bokeh_full = cv2.resize(bokeh_h, (W, H), interpolation=cv2.INTER_LINEAR)
-    coc_full = cv2.resize(coc_q, (W, H), interpolation=cv2.INTER_LINEAR)
-    t1 = np.clip(coc_full / 0.34, 0.0, 1.0)
-    w1_u8 = np.round((t1 * t1 * (3.0 - 2.0 * t1)) * 255.0).astype(np.uint8)
+    t1_q = np.clip(coc_q / 0.34, 0.0, 1.0)
+    w1_q = np.round((t1_q * t1_q * (3.0 - 2.0 * t1_q)) * 255.0).astype(np.uint8)
+    w1_u8 = cv2.resize(w1_q, (W, H), interpolation=cv2.INTER_LINEAR)
     return _blend_u8_mask(img_bgr, bokeh_full, w1_u8)
 
 

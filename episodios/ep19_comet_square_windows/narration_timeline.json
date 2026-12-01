@@ -1,0 +1,79 @@
+{
+  "total_duration_s": 66.5,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook_square_corner_rip",
+      "start_s": 0.05,
+      "end_s": 6.27,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep19_comet_square_windows/cache/tts/b01_hook_square_corner_rip_8f41169b9848.wav",
+      "narration_text": "Every airplane window is oval for a reason. In nineteen fifty-four, sharp square corners tore brand-new jets apart mid-air."
+    },
+    {
+      "id": "b02_bolt_pressurized_balloon",
+      "start_s": 6.6712,
+      "end_s": 13.7912,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep19_comet_square_windows/cache/tts/b02_bolt_pressurized_balloon_1e4320017381.wav",
+      "narration_text": "Wait, Bolt — at thirty-five thousand feet, outside air is razor thin. So your jet cabin inflates like an aluminum balloon!"
+    },
+    {
+      "id": "b03_inside_fuselage_exploded",
+      "start_s": 14.1924,
+      "end_s": 21.5624,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep19_comet_square_windows/cache/tts/b03_inside_fuselage_exploded_1c28d9fa8f05.wav",
+      "narration_text": "Peel back the jet skin. Three thin layers carry the sky: outer aluminum sheet, riveted frame ribs, and a square cutout."
+    },
+    {
+      "id": "b04_8psi_hoop_stress_skin",
+      "start_s": 21.9636,
+      "end_s": 28.1636,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep19_comet_square_windows/cache/tts/b04_8psi_hoop_stress_skin_ab2a74ddb6ee.wav",
+      "narration_text": "Eight point two PSI sounds tiny — until it pushes outward across every square inch, stretching the fuselage tight every flight."
+    },
+    {
+      "id": "b05_stress_lines_jam_90deg_corner",
+      "start_s": 28.5648,
+      "end_s": 34.6947,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep19_comet_square_windows/cache/tts/b05_stress_lines_jam_90deg_corner_7f99cfc5725d.wav",
+      "narration_text": "Stress flows through solid metal like water. Hit a sharp ninety-degree window corner, and all that force bottlenecks to triple load!"
+    },
+    {
+      "id": "b06_metal_fatigue_thousand_cycles",
+      "start_s": 35.0959,
+      "end_s": 41.6559,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep19_comet_square_windows/cache/tts/b06_metal_fatigue_thousand_cycles_b2211ed00c04.wav",
+      "narration_text": "Climb, inflate, land, deflate — after twelve hundred flights, microscopic cracks start chewing straight out from one corner rivet!"
+    },
+    {
+      "id": "b07_critical_crack_unzip_climax",
+      "start_s": 42.0571,
+      "end_s": 46.9971,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep19_comet_square_windows/cache/tts/b07_critical_crack_unzip_climax_5ee267057a12.wav",
+      "narration_text": "Once that crack hits critical length, cabin pressure unzips the aluminum roof like a popped soda can in milliseconds!"
+    },
+    {
+      "id": "b08_oval_window_smooth_flow_fix",
+      "start_s": 47.3983,
+      "end_s": 53.3883,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep19_comet_square_windows/cache/tts/b08_oval_window_smooth_flow_fix_6b0da73d4a83.wav",
+      "narration_text": "Round those corners into a smooth oval, and stress streamlines glide cleanly around — cutting peak corner load by two-thirds!"
+    },
+    {
+      "id": "b09_square_vs_oval_stress_bars",
+      "start_s": 53.7895,
+      "end_s": 59.4795,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep19_comet_square_windows/cache/tts/b09_square_vs_oval_stress_bars_f421b82904b5.wav",
+      "narration_text": "One simple geometry lesson saved millions — turning sharp stress traps into smooth ovals on every modern jet."
+    },
+    {
+      "id": "b10_cta_loop",
+      "start_s": 59.8807,
+      "end_s": 65.5207,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep19_comet_square_windows/cache/tts/b10_cta_loop_f2a68e01aec6.wav",
+      "narration_text": "Would you board a jet with square windows now? Follow FailSafe Lab before the next machine breaks — and comment YES or NO."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep19_comet_square_windows/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep19_comet_square_windows/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep19_comet_square_windows/narration_envelope.npy"
+}

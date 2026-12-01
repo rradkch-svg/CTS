@@ -1,0 +1,171 @@
+{
+  "episode_id": "ep18",
+  "slug": "ep18_jet_thrust_reverser",
+  "title": "How a 400-Ton Jet STOPS on a Wet Runway",
+  "hook_text": "400 TONS — REVERSE JET BLAST!",
+  "cta_text": "Comment YES or NO",
+  "bpm": 118,
+  "cover_headline": [
+    "400-TON JET. WET ICE.",
+    "BLAST AIR FORWARD!"
+  ],
+  "publish_meta": {
+    "youtube_title": "How a 400-Ton Jet STOPS on a Wet Runway",
+    "youtube_description": "",
+    "ig_tiktok_caption": "When a 400-ton jumbo jet touches down at 170 MPH on a rain-slick runway, wheel brakes alone can hydroplane straight off the tarmac! Watch the engine cowling slide open: folding blocker doors slam shut inside the bypass duct and cascade vanes hurl freezing air FORWARD without ever reversing the spinning turbine! Would you fly in a thunderstorm landing? Comment YES or NO.",
+    "hashtags": [
+      "#engineering",
+      "#aviation",
+      "#howitworks",
+      "#jetengine",
+      "#physics",
+      "#failsafelab"
+    ],
+    "pinned_comment": "Be honest — do you love or hate that roaring engine blast the second a jet hits a rainy runway? Would you sit by the wing? Comment YES or NO",
+    "related_video_slot": "ep19_comet_square_windows",
+    "schedule_hour": "12:00",
+    "ai_disclosure": false
+  },
+  "beats": [
+    {
+      "id": "b01_hook_wet_runway_reverser",
+      "act": "hook",
+      "narration_text": "Four hundred tons hit a wet runway at one seventy miles per hour — watch the engine shell split open to stop it.",
+      "voice_direction": "Fast intense urgent hook at 1.06x pace; punch on engine shell split open.",
+      "camera_preset": "FRAME0_HERO",
+      "scene_key": "jet_cowl_split_wet_hero",
+      "sfx_cues": [
+        { "name": "hydraulic_hiss", "offset_s": 2.2, "gain_db": -4.0, "pan": 0.1 },
+        { "name": "pressure_rumble", "offset_s": 2.6, "gain_db": -4.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b02_hydroplane_wheel_brakes_fail",
+      "act": "hook",
+      "narration_text": "Wait, Bolt — on standing water, rubber tires hydroplane like skis. So how do jet engines blast air in reverse?",
+      "voice_direction": "Snappy curious 1.06x pace with playful cue to Bolt.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "wet_tire_hydroplane_problem",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.0, "gain_db": -8.0, "pan": 0.0 },
+        { "name": "alarm_ping", "offset_s": 2.6, "gain_db": -8.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b03_inside_nacelle_exploded",
+      "act": "mechanism",
+      "narration_text": "Look inside the engine shell. Behind the giant titanium fan hide angled cascade grids, hinged blocker doors, and a sliding cowl.",
+      "voice_direction": "Crisp 1.06x visual reveal synced with 3-station exploded nacelle sweep.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "reverser_nacelle_exploded_3plane",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.1, "gain_db": -7.5, "pan": 0.0 },
+        { "name": "metal_clank", "offset_s": 2.4, "gain_db": -7.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b04_turbine_never_reverses",
+      "act": "mechanism",
+      "narration_text": "First myth busted: the spinning turbine NEVER reverses direction. That giant fan keeps screaming forward at thousands of RPM.",
+      "voice_direction": "Energetic myth-busting 1.06x emphasis on NEVER reverses direction.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "bypass_fan_forward_myth",
+      "sfx_cues": [
+        { "name": "servo_hum", "offset_s": 0.3, "gain_db": -7.0, "pan": 0.0 },
+        { "name": "pressure_rumble", "offset_s": 1.8, "gain_db": -8.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b05_85_percent_cold_bypass_air",
+      "act": "mechanism",
+      "narration_text": "Nearly eighty-five percent of a jet's thrust is cold bypass air rushing cleanly around the hot burning core.",
+      "voice_direction": "Clear 'aha!' 1.06x emphasis on eighty-five percent cold bypass air.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "cold_bypass_duct_airflow",
+      "sfx_cues": [
+        { "name": "hydraulic_hiss", "offset_s": 0.6, "gain_db": -7.5, "pan": -0.1 },
+        { "name": "whoosh_cut", "offset_s": 2.4, "gain_db": -8.0, "pan": 0.1 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b06_hydraulic_cowl_slides_back",
+      "act": "mechanism",
+      "narration_text": "Seconds after touchdown, hydraulic actuators slide the outer sleeve backward, exposing dozens of curved aluminum cascade vanes underneath.",
+      "voice_direction": "Clean mechanical 1.06x pace describing sliding cowl and vanes.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "translating_cowl_cascade_reveal",
+      "sfx_cues": [
+        { "name": "hydraulic_hiss", "offset_s": 0.4, "gain_db": -5.5, "pan": 0.0 },
+        { "name": "metal_clank", "offset_s": 2.2, "gain_db": -6.5, "pan": 0.1 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b07_blocker_doors_slam_shut",
+      "act": "escalation",
+      "narration_text": "At the exact same instant, twelve hinged blocker doors fold straight down across the bypass duct, slamming the rear exit shut!",
+      "voice_direction": "Urgent dramatic 1.08x escalation on slamming the rear exit shut.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "blocker_doors_fold_shut",
+      "sfx_cues": [
+        { "name": "wedge_lock_slam", "offset_s": 1.2, "gain_db": -3.5, "pan": 0.0 },
+        { "name": "pressure_rumble", "offset_s": 2.0, "gain_db": -5.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b08_forward_reverse_blast_climax",
+      "act": "climax",
+      "narration_text": "With the rear blocked, tons of freezing fan air slam through angled vanes, blasting diagonally FORWARD to brake the jet!",
+      "voice_direction": "Explosive triumphant 1.08x climax on blasting diagonally FORWARD.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "forward_cascade_blast_climax",
+      "sfx_cues": [
+        { "name": "pressure_rumble", "offset_s": 0.3, "gain_db": -2.5, "pan": 0.0 },
+        { "name": "hydraulic_hiss", "offset_s": 0.8, "gain_db": -3.5, "pan": -0.2 },
+        { "name": "whoosh_cut", "offset_s": 2.4, "gain_db": -5.0, "pan": 0.2 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b09_wet_runway_distance_payoff",
+      "act": "climax",
+      "narration_text": "On wet ice, thrust reversers shave thousands of feet off landing distance while keeping glowing wheel brakes from overheating.",
+      "voice_direction": "Authoritative satisfying 1.06x aviation engineering payoff.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "wet_runway_stopping_comparison",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.1, "gain_db": -8.0, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.2, "gain_db": -9.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b10_cta_loop",
+      "act": "cta",
+      "narration_text": "Would you stay calm landing on an icy runway? Follow FailSafe Lab before the next machine breaks — and comment YES or NO.",
+      "voice_direction": "Warm snappy 1.06x cross-platform close with crisp punch on YES or NO.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "verdict_cta_card",
+      "sfx_cues": [
+        { "name": "ui_tick", "offset_s": 0.1, "gain_db": -9.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.08
+    }
+  ]
+}

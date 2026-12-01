@@ -1,0 +1,173 @@
+{
+  "episode_id": "ep16",
+  "slug": "ep16_semi_truck_air_brakes",
+  "title": "Why Semi-Trucks LOCK Up If Brake Lines Snap",
+  "hook_text": "SNAP THIS HOSE — IT BRAKES!",
+  "cta_text": "Comment YES or NO",
+  "bpm": 112,
+  "cover_headline": [
+    "80,000 LB RIG.",
+    "SNAP THE LINE = LOCK!"
+  ],
+  "publish_meta": {
+    "youtube_title": "Why Semi-Trucks LOCK Up If Brake Lines Snap",
+    "youtube_description": "",
+    "ig_tiktok_caption": "Cut a normal car's brake line and you lose your brakes. Snap an 80,000-pound semi-truck's air line and every wheel SLAMS shut instantly! Inside each brake chamber sits a 2,500-pound steel spring held back by 120 PSI of air. Lose pressure and pure physics locks the rig dead. Would you trust a semi with hydraulic brakes? Comment YES or NO.",
+    "hashtags": [
+      "#engineering",
+      "#howitworks",
+      "#trucks",
+      "#mechanicalengineering",
+      "#physics",
+      "#failsafelab"
+    ],
+    "pinned_comment": "Be honest — would you trust an 80,000 lb semi-truck running normal hydraulic car brakes instead of air brakes? Comment YES or NO",
+    "related_video_slot": "ep17_impact_wrench_hammer",
+    "schedule_hour": "12:00",
+    "ai_disclosure": false
+  },
+  "beats": [
+    {
+      "id": "b01_hook_snap_locks",
+      "act": "hook",
+      "narration_text": "Cut a car's brake line and you crash. Snap an eighty-thousand-pound semi-truck's air line, and every wheel locks dead.",
+      "voice_direction": "Fast crisp urgent hook at 1.06x pace; sharp dramatic punch on every wheel locks dead.",
+      "camera_preset": "FRAME0_HERO",
+      "scene_key": "hose_snap_truck_lock_hero",
+      "sfx_cues": [
+        { "name": "cable_snap", "offset_s": 2.4, "gain_db": -4.0, "pan": -0.2 },
+        { "name": "hydraulic_hiss", "offset_s": 2.5, "gain_db": -5.0, "pan": -0.15 },
+        { "name": "wedge_lock_slam", "offset_s": 4.2, "gain_db": -3.5, "pan": 0.25 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b02_car_vs_truck_danger",
+      "act": "hook",
+      "narration_text": "Wait, Bolt — why doesn't a snapped hose leave a loaded forty-ton truck hurtling downhill with zero brakes?",
+      "voice_direction": "Snappy curious 1.06x pace; playful warning cue to Bolt.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "car_vs_truck_hydraulic_fail",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.0, "gain_db": -8.0, "pan": 0.0 },
+        { "name": "alarm_ping", "offset_s": 2.6, "gain_db": -8.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b03_inside_chamber_exploded",
+      "act": "mechanism",
+      "narration_text": "Look inside the rear brake chamber. Behind the curved brake shoes hides a giant steel coil spring and an air port.",
+      "voice_direction": "Crisp 1.06x visual reveal matching the 3-station exploded camera sweep.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "air_chamber_exploded_3plane",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.1, "gain_db": -7.5, "pan": 0.0 },
+        { "name": "metal_clank", "offset_s": 2.4, "gain_db": -7.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b04_2500lb_spring_weapon",
+      "act": "mechanism",
+      "narration_text": "That single steel coil is compressed with twenty-five hundred pounds of force — strong enough to crush a steel beam.",
+      "voice_direction": "Energetic 1.06x emphasis on twenty-five hundred pounds of force.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "giant_spring_force_closeup",
+      "sfx_cues": [
+        { "name": "metal_clank", "offset_s": 0.3, "gain_db": -6.5, "pan": 0.0 },
+        { "name": "pressure_rumble", "offset_s": 1.6, "gain_db": -8.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b05_120psi_air_holds_open",
+      "act": "mechanism",
+      "narration_text": "To let the truck roll, an onboard compressor pumps one hundred twenty PSI of air into the chamber, squishing the spring back.",
+      "voice_direction": "Clear 'aha!' 1.06x pace on one hundred twenty PSI holding the spring open.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "air_120psi_compresses_spring",
+      "sfx_cues": [
+        { "name": "hydraulic_hiss", "offset_s": 0.6, "gain_db": -6.5, "pan": -0.1 },
+        { "name": "servo_hum", "offset_s": 2.2, "gain_db": -8.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b06_normal_service_braking",
+      "act": "mechanism",
+      "narration_text": "During normal driving, tapping the brake pedal feeds a separate front service chamber to twist the brass S-cam smoothly.",
+      "voice_direction": "Clean steady 1.06x pace explaining dual-chamber normal braking.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "service_brake_scam_action",
+      "sfx_cues": [
+        { "name": "hydraulic_hiss", "offset_s": 0.5, "gain_db": -8.0, "pan": 0.0 },
+        { "name": "gear_ratchet", "offset_s": 2.4, "gain_db": -7.5, "pan": 0.1 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b07_hose_snaps_0psi_dump",
+      "act": "escalation",
+      "narration_text": "Now snap the supply line, Bolt! Pressure plummets from one hundred twenty PSI straight to zero in a violent hiss of air.",
+      "voice_direction": "Urgent high-stakes 1.08x escalation on snap the supply line and straight to zero.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "line_snap_pressure_dump",
+      "sfx_cues": [
+        { "name": "cable_snap", "offset_s": 1.4, "gain_db": -3.5, "pan": -0.2 },
+        { "name": "hydraulic_hiss", "offset_s": 1.5, "gain_db": -3.5, "pan": -0.1 },
+        { "name": "alarm_ping", "offset_s": 3.0, "gain_db": -7.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b08_spring_fires_drum_locks",
+      "act": "climax",
+      "narration_text": "With nothing left to hold it back, the giant spring fires forward, twisting the S-cam and slamming steel shoes into the drum!",
+      "voice_direction": "Explosive triumphant 1.08x climax on fires forward and slamming steel shoes into the drum.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "spring_fires_drum_lock_climax",
+      "sfx_cues": [
+        { "name": "metal_clank", "offset_s": 1.1, "gain_db": -4.0, "pan": -0.15 },
+        { "name": "wedge_lock_slam", "offset_s": 2.3, "gain_db": -2.5, "pan": 0.2 },
+        { "name": "friction_screech", "offset_s": 2.4, "gain_db": -5.5, "pan": 0.25 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b09_zero_power_failsafe_payoff",
+      "act": "climax",
+      "narration_text": "Zero electricity, zero hydraulics, zero driver input — when air dies, pure spring physics brings forty tons to a dead stop.",
+      "voice_direction": "Authoritative satisfying 1.06x engineering payoff on pure spring physics.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "zero_power_failsafe_comparison",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.1, "gain_db": -8.0, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.2, "gain_db": -9.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b10_cta_loop",
+      "act": "cta",
+      "narration_text": "Would you trust a semi-truck with car brakes? Follow FailSafe Lab before the next machine breaks — and comment YES or NO.",
+      "voice_direction": "Warm snappy 1.06x cross-platform close with crisp punch on YES or NO.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "verdict_cta_card",
+      "sfx_cues": [
+        { "name": "ui_tick", "offset_s": 0.1, "gain_db": -9.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.08
+    }
+  ]
+}

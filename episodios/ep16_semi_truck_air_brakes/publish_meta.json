@@ -1,0 +1,26 @@
+{
+  "episode_id": "ep16",
+  "slug": "ep16_semi_truck_air_brakes",
+  "channel_name": "FailSafe Lab",
+  "handle": "@FailSafeLab",
+  "language": "en-US",
+  "youtube_title": "Why Semi-Trucks LOCK Up If Brake Lines Snap",
+  "youtube_title_length": 43,
+  "youtube_description": "",
+  "ig_tiktok_caption": "Cut a normal car's brake line and you lose your brakes. Snap an 80,000-pound semi-truck's air line and every wheel SLAMS shut instantly! Inside each brake chamber sits a 2,500-pound steel spring held back by 120 PSI of air. Lose pressure and pure physics locks the rig dead. Would you trust a semi with hydraulic brakes? Comment YES or NO.",
+  "hashtags": [
+    "#engineering",
+    "#howitworks",
+    "#trucks",
+    "#mechanicalengineering",
+    "#physics",
+    "#failsafelab"
+  ],
+  "pinned_comment": "Be honest — would you trust an 80,000 lb semi-truck running normal hydraulic car brakes instead of air brakes? Comment YES or NO",
+  "related_video_slot": "ep17_impact_wrench_hammer",
+  "schedule_hour": "12:00",
+  "ai_disclosure": false,
+  "never_delete_stalled_shorts": true,
+  "review_metrics_after_hours": 48,
+  "stayed_to_watch_target_pct": 75.0
+}

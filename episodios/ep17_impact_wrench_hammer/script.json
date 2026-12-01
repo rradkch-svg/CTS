@@ -1,0 +1,171 @@
+{
+  "episode_id": "ep17",
+  "slug": "ep17_impact_wrench_hammer",
+  "title": "How an Impact Wrench BREAKS Rusted Bolts",
+  "hook_text": "1,200 FT-LB — ZERO WRIST TWIST!",
+  "cta_text": "Comment YES or NO",
+  "bpm": 116,
+  "cover_headline": [
+    "1,200 FT-LB TORQUE.",
+    "ZERO WRIST KICKBACK!"
+  ],
+  "publish_meta": {
+    "youtube_title": "How an Impact Wrench BREAKS Rusted Bolts",
+    "youtube_description": "",
+    "ig_tiktok_caption": "A three-foot breaker bar won't budge a rusted lug bolt — yet a cordless impact wrench snaps it loose in one second without twisting your wrist! Inside the nose cone hides a spring-loaded rotary steel hammer riding a V-shaped cam groove, striking the anvil 3,000 times a minute. Would you change a flat tire with only a manual lug wrench? Comment YES or NO.",
+    "hashtags": [
+      "#engineering",
+      "#howitworks",
+      "#tools",
+      "#mechanicalengineering",
+      "#physics",
+      "#failsafelab"
+    ],
+    "pinned_comment": "Be honest — if you got a flat tire on a freezing highway, would you trust a tiny manual lug wrench or pack a cordless impact? Comment YES or NO",
+    "related_video_slot": "ep18_jet_thrust_reverser",
+    "schedule_hour": "12:00",
+    "ai_disclosure": false
+  },
+  "beats": [
+    {
+      "id": "b01_hook_rusted_bolt_break",
+      "act": "hook",
+      "narration_text": "A three-foot breaker bar can't budge this rusted bolt — yet this cordless wrench snaps it loose without twisting your wrist.",
+      "voice_direction": "Fast crisp urgent hook at 1.06x pace; sharp punch on without twisting your wrist.",
+      "camera_preset": "FRAME0_HERO",
+      "scene_key": "impact_wrench_bolt_hero",
+      "sfx_cues": [
+        { "name": "metal_clank", "offset_s": 2.4, "gain_db": -3.5, "pan": 0.1 },
+        { "name": "gear_ratchet", "offset_s": 2.7, "gain_db": -5.0, "pan": 0.15 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b02_drill_vs_impact_twist",
+      "act": "hook",
+      "narration_text": "Wait, Bolt — a regular drill pushing twelve hundred foot-pounds would rip straight out of your hand. Why doesn't this?",
+      "voice_direction": "Curious lively 1.06x pace with playful warning cue to Bolt.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "manual_wrist_kickback_compare",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.0, "gain_db": -8.0, "pan": 0.0 },
+        { "name": "alarm_ping", "offset_s": 2.8, "gain_db": -8.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b03_inside_nose_exploded",
+      "act": "mechanism",
+      "narration_text": "Crack open the nose cone. Behind the output anvil sits a steel rotary hammer, a coil spring, and a V-groove shaft.",
+      "voice_direction": "Crisp 1.06x visual reveal matching the 3-station exploded camera sweep.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "impact_hammer_exploded_3plane",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.1, "gain_db": -7.5, "pan": 0.0 },
+        { "name": "metal_clank", "offset_s": 2.5, "gain_db": -7.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b04_free_spin_normal_drive",
+      "act": "mechanism",
+      "narration_text": "When the bolt turns freely, the hammer lugs stay locked against the anvil ears, spinning smoothly like a normal drill.",
+      "voice_direction": "Clean steady 1.06x explanation of normal coupled spin.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "hammer_anvil_coupled_spin",
+      "sfx_cues": [
+        { "name": "servo_hum", "offset_s": 0.4, "gain_db": -8.0, "pan": 0.0 },
+        { "name": "gear_ratchet", "offset_s": 2.2, "gain_db": -8.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b05_bolt_jams_cam_retracts",
+      "act": "mechanism",
+      "narration_text": "The instant rust jams the bolt dead, steel balls climb the V-shaped cam groove, pulling the heavy hammer backward!",
+      "voice_direction": "Clear 'aha!' 1.06x emphasis on pulling the heavy hammer backward.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "vgroove_cam_compresses_spring",
+      "sfx_cues": [
+        { "name": "friction_screech", "offset_s": 0.8, "gain_db": -7.5, "pan": -0.1 },
+        { "name": "metal_clank", "offset_s": 2.4, "gain_db": -6.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b06_hammer_clears_anvil_ears",
+      "act": "mechanism",
+      "narration_text": "Once the hammer clears the stuck anvil ears, the compressed spring launches that spinning steel chunk violently forward again.",
+      "voice_direction": "Dynamic 1.06x build-up on launches violently forward again.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "spring_launches_rotary_hammer",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 1.2, "gain_db": -6.5, "pan": 0.0 },
+        { "name": "servo_hum", "offset_s": 1.5, "gain_db": -7.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b07_micro_impact_spike",
+      "act": "escalation",
+      "narration_text": "WHAM! Steel hammer smashes steel anvil in one millisecond, spiking torque past twelve hundred foot-pounds fifty times every second!",
+      "voice_direction": "Punchy high-energy 1.08x escalation on WHAM and fifty times every second.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "hammer_anvil_impact_sparks",
+      "sfx_cues": [
+        { "name": "wedge_lock_slam", "offset_s": 0.2, "gain_db": -3.0, "pan": 0.15 },
+        { "name": "metal_clank", "offset_s": 1.6, "gain_db": -3.5, "pan": 0.15 },
+        { "name": "metal_clank", "offset_s": 2.8, "gain_db": -3.5, "pan": 0.15 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b08_why_zero_wrist_kickback",
+      "act": "climax",
+      "narration_text": "Because the hammer flies airborne during each strike, zero continuous torque ever twists the handle — your wrist barely feels a tap!",
+      "voice_direction": "Triumphant satisfying 1.08x climax on zero continuous torque ever twists the handle.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "airborne_hammer_zero_kickback",
+      "sfx_cues": [
+        { "name": "wedge_lock_slam", "offset_s": 0.8, "gain_db": -3.5, "pan": 0.2 },
+        { "name": "gear_ratchet", "offset_s": 2.2, "gain_db": -5.5, "pan": 0.1 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b09_torque_vs_wrist_comparison",
+      "act": "climax",
+      "narration_text": "Three thousand rapid micro-impacts shatter fused rust bonds effortlessly while keeping handle kickback near zero.",
+      "voice_direction": "Authoritative crisp 1.06x engineering payoff.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "impact_torque_comparison_bars",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.1, "gain_db": -8.0, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.1, "gain_db": -9.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b10_cta_loop",
+      "act": "cta",
+      "narration_text": "Would you change a flat tire with only a manual wrench? Follow FailSafe Lab before the next machine breaks — and comment YES or NO.",
+      "voice_direction": "Warm snappy 1.06x cross-platform close with crisp punch on YES or NO.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "verdict_cta_card",
+      "sfx_cues": [
+        { "name": "ui_tick", "offset_s": 0.1, "gain_db": -9.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.08
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "episode_id": "ep19",
+  "slug": "ep19_comet_square_windows",
+  "channel_name": "FailSafe Lab",
+  "handle": "@FailSafeLab",
+  "language": "en-US",
+  "youtube_title": "Why Square Plane Windows TORE Jets Apart",
+  "youtube_title_length": 40,
+  "youtube_description": "",
+  "ig_tiktok_caption": "Ever wondered why every airplane window has rounded corners? In 1954, the world's first jet airliner — the de Havilland Comet — broke apart mid-air twice! Every pressurization cycle inflated the cabin like a balloon, focusing triple stress right into a 90-degree square corner until metal fatigue ripped the hull open. Would you fly on a plane with square windows? Comment YES or NO.",
+  "hashtags": [
+    "#engineering",
+    "#aviation",
+    "#disasterphysics",
+    "#howitworks",
+    "#materials",
+    "#failsafelab"
+  ],
+  "pinned_comment": "Be honest — knowing how sharp corners multiply metal stress by 3x, would you ever board an airliner with square windows? Comment YES or NO",
+  "related_video_slot": "ep20_panama_canal_locks",
+  "schedule_hour": "12:00",
+  "ai_disclosure": false,
+  "never_delete_stalled_shorts": true,
+  "review_metrics_after_hours": 48,
+  "stayed_to_watch_target_pct": 75.0
+}

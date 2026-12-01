@@ -1,0 +1,79 @@
+{
+  "total_duration_s": 68.09,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook_ship_climbs_mountain",
+      "start_s": 0.05,
+      "end_s": 7.25,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep20_panama_canal_locks/cache/tts/b01_hook_ship_climbs_mountain_495e59eb8e44.wav",
+      "narration_text": "Every day, the Panama Canal lifts hundred-thousand-ton ships eighty-five feet up a mountain — without a single water pump."
+    },
+    {
+      "id": "b02_bolt_water_staircase_question",
+      "start_s": 7.39,
+      "end_s": 13.01,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep20_panama_canal_locks/cache/tts/b02_bolt_water_staircase_question_007a60616d0e.wav",
+      "narration_text": "Hold on, Bolt — you can't drive an ocean liner uphill! So where does all that lifting power come from?"
+    },
+    {
+      "id": "b03_inside_lock_exploded",
+      "start_s": 13.15,
+      "end_s": 21.21,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep20_panama_canal_locks/cache/tts/b03_inside_lock_exploded_72043fe342ff.wav",
+      "narration_text": "Slice open the concrete lock chamber. Underneath sit giant gravity culverts, sliding Tainter valves, and towering V-shaped miter gates."
+    },
+    {
+      "id": "b04_gatun_lake_gravity_battery",
+      "start_s": 21.35,
+      "end_s": 28.44,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep20_panama_canal_locks/cache/tts/b04_gatun_lake_gravity_battery_3a9b1c26ca3c.wav",
+      "narration_text": "High above both oceans sits Gatun Lake — a giant rainforest reservoir acting as a gravity battery eighty-five feet up."
+    },
+    {
+      "id": "b05_underground_culverts_fill",
+      "start_s": 28.58,
+      "end_s": 34.5,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep20_panama_canal_locks/cache/tts/b05_underground_culverts_fill_a60d995d5d68.wav",
+      "narration_text": "Open the underwater valves, and gravity shoots fifty-two million gallons through floor tunnels, lifting the ship like a cork!"
+    },
+    {
+      "id": "b06_miter_gate_arch_pressure",
+      "start_s": 34.64,
+      "end_s": 40.86,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep20_panama_canal_locks/cache/tts/b06_miter_gate_arch_pressure_acbde3926a27.wav",
+      "narration_text": "Wait — why doesn't millions of tons of water blow the seventy-foot steel gates straight open? Check their V-angle!"
+    },
+    {
+      "id": "b07_water_wedges_gates_tighter",
+      "start_s": 41.0,
+      "end_s": 47.81,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep20_panama_canal_locks/cache/tts/b07_water_wedges_gates_tighter_6a7252d70813.wav",
+      "narration_text": "Pointing upstream like a Roman arch, heavier water actually wedges the gates tighter shut — unbreakable until both sides equalize!"
+    },
+    {
+      "id": "b08_step_by_step_summit_climb",
+      "start_s": 47.95,
+      "end_s": 54.41,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep20_panama_canal_locks/cache/tts/b08_step_by_step_summit_climb_11d40fb7d632.wav",
+      "narration_text": "Chamber one, chamber two, chamber three — in minutes the mega-ship glides cleanly across the summit lake to the next ocean."
+    },
+    {
+      "id": "b09_zero_pump_watts_comparison",
+      "start_s": 54.55,
+      "end_s": 61.24,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep20_panama_canal_locks/cache/tts/b09_zero_pump_watts_comparison_a0d47d0902a4.wav",
+      "narration_text": "Zero electric water pumps, zero fuel burned to lift the hull — pure rainforest gravity moving global trade for a century."
+    },
+    {
+      "id": "b10_cta_loop",
+      "start_s": 61.38,
+      "end_s": 67.26,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep20_panama_canal_locks/cache/tts/b10_cta_loop_c5e0666a60b7.wav",
+      "narration_text": "Would you cross the canal standing on the bow? Follow FailSafe Lab before the next machine breaks — and comment YES or NO."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep20_panama_canal_locks/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep20_panama_canal_locks/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep20_panama_canal_locks/narration_envelope.npy"
+}

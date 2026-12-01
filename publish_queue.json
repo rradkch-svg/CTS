@@ -681,6 +681,102 @@
       "provider": null,
       "external_ids": {},
       "last_error": null
+    },
+    {
+      "episode_id": "ep16",
+      "slug": "ep16_semi_truck_air_brakes",
+      "status": "pending",
+      "platforms": [
+        "youtube",
+        "tiktok",
+        "instagram"
+      ],
+      "batch": "daily",
+      "publish_after_utc": null,
+      "published_at_utc": null,
+      "provider": null,
+      "external_ids": {},
+      "last_error": null
+    },
+    {
+      "episode_id": "ep17",
+      "slug": "ep17_impact_wrench_hammer",
+      "status": "pending",
+      "platforms": [
+        "youtube",
+        "tiktok",
+        "instagram"
+      ],
+      "batch": "daily",
+      "publish_after_utc": null,
+      "published_at_utc": null,
+      "provider": null,
+      "external_ids": {},
+      "last_error": null
+    },
+    {
+      "episode_id": "ep18",
+      "slug": "ep18_jet_thrust_reverser",
+      "status": "pending",
+      "platforms": [
+        "youtube",
+        "tiktok",
+        "instagram"
+      ],
+      "batch": "daily",
+      "publish_after_utc": null,
+      "published_at_utc": null,
+      "provider": null,
+      "external_ids": {},
+      "last_error": null
+    },
+    {
+      "episode_id": "ep19",
+      "slug": "ep19_comet_square_windows",
+      "status": "pending",
+      "platforms": [
+        "youtube",
+        "tiktok",
+        "instagram"
+      ],
+      "batch": "daily",
+      "publish_after_utc": null,
+      "published_at_utc": null,
+      "provider": null,
+      "external_ids": {},
+      "last_error": null
+    },
+    {
+      "episode_id": "ep20",
+      "slug": "ep20_panama_canal_locks",
+      "status": "pending",
+      "platforms": [
+        "youtube",
+        "tiktok",
+        "instagram"
+      ],
+      "batch": "daily",
+      "publish_after_utc": null,
+      "published_at_utc": null,
+      "provider": null,
+      "external_ids": {},
+      "last_error": null
+    },
+    {
+      "episode_id": "ep21",
+      "slug": "ep21_manual_gearbox_synchro",
+      "status": "pending",
+      "platforms": [
+        "youtube",
+        "tiktok",
+        "instagram"
+      ],
+      "batch": "daily",
+      "publish_after_utc": null,
+      "published_at_utc": null,
+      "provider": null,
+      "external_ids": {},
+      "last_error": null
     }
   ]
 }

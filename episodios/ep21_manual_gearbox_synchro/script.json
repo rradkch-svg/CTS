@@ -1,0 +1,170 @@
+{
+  "episode_id": "ep21",
+  "slug": "ep21_manual_gearbox_synchro",
+  "title": "The Hidden Cone That Stops Gears GRINDING",
+  "hook_text": "1 BRASS CONE SAVES YOUR GEARBOX!",
+  "cta_text": "Comment YES or NO",
+  "bpm": 114,
+  "cover_headline": [
+    "3,000 RPM MISMATCH.",
+    "1 BRASS CONE SYNCS IT!"
+  ],
+  "publish_meta": {
+    "youtube_title": "The Hidden Cone That Stops Gears GRINDING",
+    "youtube_description": "",
+    "ig_tiktok_caption": "Ever wondered why shifting a manual car from 2nd to 3rd feels silky smooth instead of shredding steel teeth? Inside the gearbox sits a tiny brass friction cone — the synchronizer ring! Before the locking collar can engage, that brass cone acts like a mini clutch, matching both shafts to the exact same RPM in 100 milliseconds. Can you drive a stick shift? Comment YES or NO.",
+    "hashtags": [
+      "#engineering",
+      "#howitworks",
+      "#cars",
+      "#manualtransmission",
+      "#mechanicalengineering",
+      "#failsafelab"
+    ],
+    "pinned_comment": "Be honest — can you actually drive a manual stick shift smoothly without grinding gears? Comment YES or NO",
+    "related_video_slot": "ep16_semi_truck_air_brakes",
+    "schedule_hour": "12:00",
+    "ai_disclosure": false
+  },
+  "beats": [
+    {
+      "id": "b01_hook_gear_grind_vs_smooth",
+      "act": "hook",
+      "narration_text": "Slam mismatched steel gears at three thousand RPM and they shred to dust — unless this tiny brass cone steps in.",
+      "voice_direction": "Fast crisp urgent hook at 1.06x pace; sharp punch on tiny brass cone steps in.",
+      "camera_preset": "FRAME0_HERO",
+      "scene_key": "gearbox_grind_vs_synchro_hero",
+      "sfx_cues": [
+        { "name": "friction_screech", "offset_s": 1.6, "gain_db": -5.0, "pan": -0.2 },
+        { "name": "wedge_lock_slam", "offset_s": 3.4, "gain_db": -4.0, "pan": 0.2 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b02_bolt_stick_shift_mystery",
+      "act": "hook",
+      "narration_text": "Wait, Bolt — every gear in a manual transmission is ALREADY meshed! So what really moves when you shift?",
+      "voice_direction": "Curious lively 1.06x pace busting the sliding-gears myth with Bolt.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "constant_mesh_gearbox_layout",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.0, "gain_db": -8.0, "pan": 0.0 },
+        { "name": "gear_ratchet", "offset_s": 2.0, "gain_db": -7.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b03_inside_synchro_exploded",
+      "act": "mechanism",
+      "narration_text": "Slide the shaft apart. Between the free-spinning gear and sliding collar sits the secret: a toothed brass synchronizer ring.",
+      "voice_direction": "Crisp 1.06x visual reveal matching the 3-station exploded synchro sweep.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "synchro_hub_exploded_3plane",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.1, "gain_db": -7.5, "pan": 0.0 },
+        { "name": "metal_clank", "offset_s": 2.4, "gain_db": -7.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b04_no_synchro_teeth_clash",
+      "act": "mechanism",
+      "narration_text": "Without that brass ring, one shaft spins twelve hundred RPM while the gear screams three thousand — dog teeth clash in sparks!",
+      "voice_direction": "Urgent dramatic 1.08x emphasis on dog teeth clash in sparks.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "no_synchro_teeth_grinding",
+      "sfx_cues": [
+        { "name": "friction_screech", "offset_s": 1.4, "gain_db": -3.5, "pan": 0.0 },
+        { "name": "metal_clank", "offset_s": 2.2, "gain_db": -4.0, "pan": 0.1 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b05_shift_fork_pushes_brass_cone",
+      "act": "mechanism",
+      "narration_text": "Now watch WITH the synchro. Your shift fork nudges the sleeve forward, pressing the brass cone onto the steel gear shoulder.",
+      "voice_direction": "Clear 'aha!' 1.06x pace as shift fork presses brass cone smoothly.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "brass_cone_friction_contact",
+      "sfx_cues": [
+        { "name": "servo_hum", "offset_s": 0.5, "gain_db": -7.5, "pan": 0.0 },
+        { "name": "metal_clank", "offset_s": 2.1, "gain_db": -7.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b06_blocker_teeth_hold_collar_back",
+      "act": "escalation",
+      "narration_text": "While speeds mismatch, friction twists the brass ring sideways — physically blocking the collar from crashing into the gear!",
+      "voice_direction": "Crisp emphatic 1.06x explanation of the blocker ring interlock.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "blocker_ring_interlock_stop",
+      "sfx_cues": [
+        { "name": "metal_clank", "offset_s": 1.1, "gain_db": -6.0, "pan": -0.1 },
+        { "name": "gear_ratchet", "offset_s": 2.4, "gain_db": -7.5, "pan": 0.1 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b07_mini_clutch_matches_rpm",
+      "act": "escalation",
+      "narration_text": "Like a mini cone clutch, brass friction drags the gear down until both shafts spin at the exact same speed.",
+      "voice_direction": "Smooth rising 1.06x tension as RPM needles converge to match.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "cone_clutch_rpm_sync",
+      "sfx_cues": [
+        { "name": "servo_hum", "offset_s": 0.4, "gain_db": -7.0, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.8, "gain_db": -7.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b08_zero_mismatch_silky_lock_climax",
+      "act": "climax",
+      "narration_text": "Zero mismatch means zero blocking twist — the brass teeth align, and the steel collar slides home with a silky click!",
+      "voice_direction": "Triumphant crisp 1.08x climax on slides home with a silky click.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "synchro_silky_lock_climax",
+      "sfx_cues": [
+        { "name": "wedge_lock_slam", "offset_s": 1.8, "gain_db": -3.5, "pan": 0.1 },
+        { "name": "gear_ratchet", "offset_s": 2.2, "gain_db": -7.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b09_shift_sync_comparison_bars",
+      "act": "climax",
+      "narration_text": "In a tenth of a second, one grooved brass cone cuts tooth clash to zero — letting every driver shift smoothly.",
+      "voice_direction": "Authoritative crisp 1.06x automotive engineering payoff.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "synchro_comparison_bars",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.1, "gain_db": -8.0, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.1, "gain_db": -9.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b10_cta_loop",
+      "act": "cta",
+      "narration_text": "Can you drive a stick shift smoothly without grinding? Follow FailSafe Lab before the next machine breaks — and comment YES or NO.",
+      "voice_direction": "Warm snappy 1.06x cross-platform close with crisp punch on YES or NO.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "verdict_cta_card",
+      "sfx_cues": [
+        { "name": "ui_tick", "offset_s": 0.1, "gain_db": -9.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.08
+    }
+  ]
+}

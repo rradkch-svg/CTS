@@ -1,0 +1,37 @@
+{
+  "mp4_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep17_impact_wrench_hammer/ep17_impact_wrench_hammer.mp4",
+  "passed": true,
+  "violations": [],
+  "ffprobe": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "video_codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "duration_s": 69.9,
+    "size_bytes": 20912684
+  },
+  "ebur128": {
+    "integrated_lufs": -14.5,
+    "lra_lu": 2.3,
+    "true_peak_dbtp": -1.4
+  },
+  "rms_scan": {
+    "min_rms_db": -32.25,
+    "median_rms_db": -17.21,
+    "silence_gap_timestamps_s": [],
+    "silence_gap_count": 0
+  },
+  "visual_standards": {
+    "cover_size": [
+      1080,
+      1920
+    ],
+    "cover_1x1_std": 50.85,
+    "script_format_clean": true
+  },
+  "reel_watch_stdout": null
+}
