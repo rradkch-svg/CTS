@@ -524,3 +524,56 @@ def test_bolt_drive_car_poses_include_bent_legs_and_stay_above_floor() -> None:
     )
 
 
+def test_rack_focus_depth_of_field_and_industrial_primitives() -> None:
+    """True depth-map Rack Focus must sharpen the focal plane and softly blur out-of-focus planes without breaking primitives."""
+    import cv2
+
+    w, h = 540, 960
+    cam = Camera3D(eye=(0.0, 0.2, 7.5), target=(0.0, 0.0, 0.0), width=w, height=h)
+    near_pt = (-0.75, 0.0, 3.3)   # z_cam ~ 4.2
+    far_pt = (1.15, 0.0, -1.7)    # z_cam ~ 9.2
+    z_near = cam.depth_of(near_pt)
+    z_far = cam.depth_of(far_pt)
+    assert z_far - z_near > 4.0
+
+    def _build_scene() -> Scene3D:
+        sc = Scene3D(cam)
+        sc.add_box(near_pt, (0.95, 1.15, 0.45), (242, 184, 34), metallic=0.65, texture="hazard_plate")
+        sc.add_box(far_pt, (1.65, 1.95, 0.65), (0, 212, 255), metallic=0.65, texture="hazard_plate")
+        sc.add_torus((0.0, -1.2, 0.0), major_r=0.45, minor_r=0.12, rgb=(48, 56, 70), texture="rubber_tread")
+        sc.add_tube_3d([(-0.4, -0.6, 1.0), (0.0, -0.4, 0.5), (0.4, -0.6, 0.0)], radius=0.05, rgb=(220, 48, 56))
+        sc.add_bolt_ring((0.0, -1.2, 0.12), ring_radius=0.25, count=6)
+        sc.add_volumetric_mist((0.0, 0.0, 1.5), radius=0.35, opacity=0.32, bloom=True)
+        sc.add_spark_burst((0.0, 0.2, 1.2), (1.0, 0.4, 0.2), t_local=0.12, count=8)
+        return sc
+
+    bg = np.full((h, w, 3), (24, 16, 10), dtype=np.uint8)
+    frame_near = _build_scene().render_to_bgr(
+        bg, focus_depth=z_near, dof_strength=0.92, dof_range=1.1, vignette=0.20, depth_haze=0.14
+    )
+    frame_far = _build_scene().render_to_bgr(
+        bg, focus_depth=z_far, dof_strength=0.92, dof_range=1.1, vignette=0.20, depth_haze=0.14
+    )
+
+    def _lap_var(img: np.ndarray, pt: tuple[float, float, float]) -> float:
+        u, v, _, _ = cam.project_point(pt)
+        x0, x1 = max(0, int(u) - 70), min(w, int(u) + 70)
+        y0, y1 = max(0, int(v) - 85), min(h, int(v) + 85)
+        gray = cv2.cvtColor(img[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY)
+        return float(cv2.Laplacian(gray, cv2.CV_64F).var())
+
+    near_when_near = _lap_var(frame_near, near_pt)
+    far_when_near = _lap_var(frame_near, far_pt)
+    near_when_far = _lap_var(frame_far, near_pt)
+    far_when_far = _lap_var(frame_far, far_pt)
+
+    # Focusing NEAR must sharpen near target vs when focusing FAR, and vice versa!
+    assert near_when_near > near_when_far * 1.6, (
+        f"Rack Focus NEAR did not sharpen near subject: near_focus={near_when_near:.1f}, far_focus={near_when_far:.1f}"
+    )
+    assert far_when_far > far_when_near * 1.6, (
+        f"Rack Focus FAR did not sharpen far subject: far_focus={far_when_far:.1f}, near_focus={far_when_near:.1f}"
+    )
+
+
+

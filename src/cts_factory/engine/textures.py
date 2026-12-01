@@ -100,4 +100,23 @@ def get_material_texture(kind: str, size: int = 256) -> np.ndarray:
             tex[:, min(w - 1, gx + 2) : min(w, gx + 4)] *= 1.15
         return tex
 
+    if kind == "cast_iron":
+        # Heavy sand-cast iron texture (micro-pitted matte industrial housing / brake drum)
+        coarse = rng.normal(1.0, 0.09, (h // 4, w // 4)).astype(np.float32)
+        coarse = cv2.resize(coarse, (w, h), interpolation=cv2.INTER_LINEAR)
+        grit = rng.normal(1.0, 0.08, (h, w)).astype(np.float32)
+        grit = cv2.GaussianBlur(grit, (3, 3), 0)
+        tex = np.clip((0.52 * coarse + 0.48 * grit) * (0.86 + 0.14 * ao), 0.52, 1.16)
+        return np.stack([tex * 1.02, tex, tex * 0.98], axis=2).astype(np.float32)
+
+    if kind == "rubber_tread":
+        # Vulcanized heavy-duty truck tire rubber with molded tread ribs & matte grip
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        grain = rng.normal(1.0, 0.04, (h // 2, w // 2)).astype(np.float32)
+        grain = cv2.resize(grain, (w, h), interpolation=cv2.INTER_LINEAR)
+        rib = 0.84 + 0.16 * np.cos((yy / max(1.0, h)) * 2.0 * np.pi * 6.0)
+        chevron = 0.90 + 0.10 * np.sin(((xx + yy * 0.65) / max(1.0, w)) * 2.0 * np.pi * 5.0)
+        tex = np.clip(grain * rib * chevron * (0.85 + 0.15 * ao), 0.46, 1.12)
+        return np.stack([tex, tex, tex], axis=2).astype(np.float32)
+
     return np.stack([ao, ao, ao], axis=2).astype(np.float32)

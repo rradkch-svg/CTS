@@ -90,6 +90,11 @@ class Camera3D:
         v = self.height * 0.5 + self.cy_offset - float(c[1]) * scale
         return (u, v, z, scale)
 
+    def depth_of(self, pt: tuple[float, float, float]) -> float:
+        """Return exact camera-space Z depth of a 3D world point (for Rack Focus targeting)."""
+        c = self.world_to_cam(np.array([pt], dtype=np.float32))[0]
+        return max(float(c[2]), 0.08)
+
 
 @lru_cache(maxsize=128)
 def _shaded_sphere_sprite(
@@ -190,28 +195,39 @@ def _shade_color_bgr(
     emissive: float = 0.0,
     rim_rgb: tuple[int, int, int] = (80, 220, 255),
 ) -> tuple[int, int, int]:
-    """Studio Half-Lambert + dual-specular Phong + Fresnel rim lighting (BGR)."""
+    """Studio Half-Lambert + 3-point bounce + metallic-tinted dual-specular Phong + Fresnel rim (BGR)."""
     n = _normalize(normal_cam)
     if n[2] > 0:
         n = -n
     v_dir = np.array([0.0, 0.0, -1.0], dtype=np.float32)
     L1 = _normalize(np.array([-0.44, 0.66, -0.60], dtype=np.float32))
     L2 = _normalize(np.array([0.76, -0.18, -0.42], dtype=np.float32))
+    L3 = _normalize(np.array([0.08, -0.86, -0.40], dtype=np.float32))  # subtle studio floor bounce
     H1 = _normalize(L1 + v_dir)
 
     ndotl1 = max(0.0, float(np.dot(n, L1)) * 0.68 + 0.32) ** 1.25
     ndotl2 = max(0.0, float(np.dot(n, L2)))
+    ndotl3 = max(0.0, float(np.dot(n, L3)))
     ndotv = max(0.0, float(np.dot(n, v_dir)))
     ndoth = max(0.0, float(np.dot(n, H1)))
-    spec = (ndoth ** (16.0 + 38.0 * metallic)) * (0.28 + 0.58 * metallic)
-    rim = ((1.0 - ndotv) ** 2.3) * (0.26 + 0.22 * metallic)
+
+    # Dual specular lobe: broad metallic sheen (tinted by metal albedo) + crisp clearcoat glint
+    spec_broad = (ndoth ** (8.0 + 12.0 * metallic)) * (0.14 + 0.34 * metallic)
+    spec_sharp = (ndoth ** (24.0 + 44.0 * metallic)) * (0.24 + 0.56 * metallic)
+    rim = ((1.0 - ndotv) ** 2.3) * (0.28 + 0.24 * metallic)
 
     r, g, b = float(base_rgb[0]), float(base_rgb[1]), float(base_rgb[2])
-    amb = 0.18 + 0.68 * emissive
-    diff = (0.90 - 0.30 * emissive) * ndotl1
-    cr = r * (amb + diff) + 60.0 * 0.18 * ndotl2 + 255.0 * spec + rim_rgb[0] * rim
-    cg = g * (amb + diff) + 125.0 * 0.18 * ndotl2 + 255.0 * spec + rim_rgb[1] * rim
-    cb = b * (amb + diff) + 180.0 * 0.18 * ndotl2 + 255.0 * spec + rim_rgb[2] * rim
+    amb = 0.17 + 0.68 * emissive
+    diff = (0.92 - 0.30 * emissive) * ndotl1
+    # Metals tint their broad specular highlight with base albedo; dielectrics stay neutral white
+    mt = min(1.0, max(0.0, metallic))
+    sr = r * mt + 255.0 * (1.0 - mt)
+    sg = g * mt + 255.0 * (1.0 - mt)
+    sb = b * mt + 255.0 * (1.0 - mt)
+
+    cr = r * (amb + diff) + 58.0 * 0.18 * ndotl2 + 46.0 * 0.12 * ndotl3 + sr * spec_broad + 255.0 * spec_sharp + rim_rgb[0] * rim
+    cg = g * (amb + diff) + 128.0 * 0.18 * ndotl2 + 72.0 * 0.12 * ndotl3 + sg * spec_broad + 255.0 * spec_sharp + rim_rgb[1] * rim
+    cb = b * (amb + diff) + 188.0 * 0.18 * ndotl2 + 98.0 * 0.12 * ndotl3 + sb * spec_broad + 255.0 * spec_sharp + rim_rgb[2] * rim
     return (
         max(0, min(255, int(round(cb)))),
         max(0, min(255, int(round(cg)))),
@@ -262,6 +278,7 @@ def _draw_textured_quad(
 
 
 _GRAIN_CACHE: dict[tuple[int, int], tuple[np.ndarray, np.ndarray]] = {}
+_VIGNETTE_CACHE: dict[tuple[int, int, float], np.ndarray] = {}
 _SCURVE_LUT: np.ndarray = np.clip(
     np.round(
         (
@@ -285,8 +302,113 @@ _SAT_MAT: np.ndarray = np.array(
 )
 
 
-def _polish_frame(canvas: np.ndarray, fg_mask: np.ndarray) -> np.ndarray:
-    """Fast studio finish (no ray tracing): soft drop-shadow/AO halo, gentle unsharp, S-curve LUT, sat lift, static grain."""
+def _get_vignette_u8(h: int, w: int, strength: float) -> np.ndarray:
+    """Cached smooth cinema lens radial vignette mask (H x W x 3, uint8)."""
+    key = (h, w, round(float(strength), 2))
+    cached = _VIGNETTE_CACHE.get(key)
+    if cached is not None:
+        return cached
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    nx = (xx - w * 0.46) / (w * 0.62)
+    ny = (yy - h * 0.48) / (h * 0.58)
+    r2 = nx * nx + ny * ny
+    vig = np.clip(1.0 - float(strength) * np.clip((r2 - 0.28) / 1.15, 0.0, 1.0) ** 1.6, 0.48, 1.0)
+    v_u8 = np.round(vig * 255.0).astype(np.uint8)
+    mask3 = cv2.merge([v_u8, v_u8, v_u8])
+    _VIGNETTE_CACHE[key] = mask3
+    return mask3
+
+
+def _apply_rack_focus_dof(
+    img_bgr: np.ndarray,
+    z_buf_q: np.ndarray,
+    focus_depth: float,
+    dof_strength: float,
+    dof_range: float = 1.6,
+    dof_bokeh_boost: float = 0.30,
+) -> np.ndarray:
+    """True depth-map cinematic Rack Focus (Depth of Field) with anti-halo near/far CoC & bokeh highlight lift."""
+    H, W = img_bgr.shape[:2]
+    strength = float(np.clip(dof_strength, 0.0, 1.0))
+    if strength <= 1e-3:
+        return img_bgr
+
+    band = max(0.08, float(dof_range) * 0.22)
+    denom = max(0.18, float(dof_range))
+    delta = np.abs(z_buf_q - float(focus_depth))
+    coc_raw = np.clip((delta - band) / denom, 0.0, 1.0)
+    coc_base = (coc_raw ** 1.15) * strength
+
+    # Separate near-plane (foreground) vs far-plane (background) CoC to avoid ugly halo artifacts:
+    # - Out-of-focus foreground softly bleeds over the sharp background (dilate + feather).
+    # - Sharp foreground stays razor-crisp against a creamy blurred background (no background bleed onto sharp hero).
+    near_mask = z_buf_q < (float(focus_depth) - band * 0.5)
+    coc_near = np.where(near_mask, coc_base, 0.0).astype(np.float32)
+    coc_far = np.where(~near_mask, coc_base, 0.0).astype(np.float32)
+
+    if float(np.max(coc_near)) > 0.02:
+        k_dil = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
+        coc_near = cv2.dilate(coc_near, k_dil, iterations=1)
+        coc_near = cv2.GaussianBlur(coc_near, (9, 9), 2.4)
+    if float(np.max(coc_far)) > 0.02:
+        coc_far_blur = cv2.GaussianBlur(coc_far, (5, 5), 1.2)
+        # Keep in-focus foreground razor crisp against blurred background
+        sharp_fg = (delta <= band * 1.15) & (z_buf_q < 18.0)
+        coc_far = np.where(sharp_fg, coc_far * 0.15, coc_far_blur)
+
+    coc_q = np.clip(np.maximum(coc_near, coc_far), 0.0, 1.0)
+    if float(np.max(coc_q)) <= 0.01:
+        return img_bgr
+
+    # Half-res multi-stage optical blur + specular highlight bokeh preservation
+    hw, hh = max(1, W // 2), max(1, H // 2)
+    half = cv2.resize(img_bgr, (hw, hh), interpolation=cv2.INTER_AREA)
+    if dof_bokeh_boost > 0.01:
+        hf = half.astype(np.float32)
+        hl = np.clip(hf - 182.0, 0.0, 73.0) * (float(dof_bokeh_boost) * 2.1)
+        half_bokeh = np.clip(hf + hl, 0.0, 255.0).astype(np.uint8)
+    else:
+        half_bokeh = half
+
+    blur_mid_h = cv2.GaussianBlur(half_bokeh, (0, 0), sigmaX=2.8)
+    blur_far_h = cv2.GaussianBlur(half_bokeh, (0, 0), sigmaX=8.2)
+    blur_mid = cv2.resize(blur_mid_h, (W, H), interpolation=cv2.INTER_LINEAR)
+    blur_far = cv2.resize(blur_far_h, (W, H), interpolation=cv2.INTER_LINEAR)
+    coc_full = cv2.resize(coc_q, (W, H), interpolation=cv2.INTER_LINEAR)
+
+    # Fast C++ SIMD 3-stop optical transition: sharp (0.0) -> mid bokeh (0.5) -> far bokeh (1.0)
+    w1_u8 = np.clip(np.round(coc_full * 510.0), 0, 255).astype(np.uint8)
+    w2_u8 = np.clip(np.round((coc_full - 0.5) * 510.0), 0, 255).astype(np.uint8)
+    inv_w1 = (255 - w1_u8)
+    inv_w2 = (255 - w2_u8)
+    w1_3 = cv2.merge([w1_u8, w1_u8, w1_u8])
+    iw1_3 = cv2.merge([inv_w1, inv_w1, inv_w1])
+    stage1 = cv2.add(
+        cv2.multiply(img_bgr, iw1_3, scale=1.0 / 255.0, dtype=cv2.CV_8U),
+        cv2.multiply(blur_mid, w1_3, scale=1.0 / 255.0, dtype=cv2.CV_8U),
+    )
+    if int(w2_u8.max()) == 0:
+        return stage1
+    w2_3 = cv2.merge([w2_u8, w2_u8, w2_u8])
+    iw2_3 = cv2.merge([inv_w2, inv_w2, inv_w2])
+    return cv2.add(
+        cv2.multiply(stage1, iw2_3, scale=1.0 / 255.0, dtype=cv2.CV_8U),
+        cv2.multiply(blur_far, w2_3, scale=1.0 / 255.0, dtype=cv2.CV_8U),
+    )
+
+
+def _polish_frame(
+    canvas: np.ndarray,
+    fg_mask: np.ndarray,
+    *,
+    z_buf_q: np.ndarray | None = None,
+    focus_depth: float | None = None,
+    dof_strength: float = 0.0,
+    dof_range: float = 1.6,
+    dof_bokeh_boost: float = 0.30,
+    vignette: float = 0.0,
+) -> np.ndarray:
+    """Fast cinema finish: drop-shadow/AO halo, crisp unsharp, optional Rack Focus DoF, S-curve LUT, sat lift, lens vignette & grain."""
     H, W = canvas.shape[:2]
     qh, qw = max(1, H // 4), max(1, W // 4)
     m_small = cv2.resize(fg_mask, (qw, qh), interpolation=cv2.INTER_AREA).astype(np.float32) * (1.0 / 255.0)
@@ -303,13 +425,29 @@ def _polish_frame(canvas: np.ndarray, fg_mask: np.ndarray) -> np.ndarray:
     cv2.bitwise_or(shade_u8, fg_mask, dst=shade_u8)
     out = cv2.multiply(canvas, cv2.merge([shade_u8, shade_u8, shade_u8]), scale=1.0 / 255.0, dtype=cv2.CV_8U)
 
-    # Gentle unsharp mask in uint8 SIMD: out = 1.38*out - 0.38*blur
+    # Gentle unsharp mask in uint8 SIMD BEFORE optical DoF (keeps focal plane razor-crisp & bokeh creamy!)
     blur = cv2.GaussianBlur(out, (7, 7), 1.6)
     out = cv2.addWeighted(out, 1.38, blur, -0.38, 0.0)
+
+    # Optional cinematic Depth-of-Field / Rack Focus
+    if z_buf_q is not None and focus_depth is not None and dof_strength > 1e-3:
+        out = _apply_rack_focus_dof(
+            out,
+            z_buf_q,
+            focus_depth=focus_depth,
+            dof_strength=dof_strength,
+            dof_range=dof_range,
+            dof_bokeh_boost=dof_bokeh_boost,
+        )
 
     # Soft S-curve contrast via 256-entry LUT + 1.10x saturation lift via 3x3 matrix
     out = cv2.LUT(out, _SCURVE_LUT)
     out = cv2.transform(out, _SAT_MAT)
+
+    # Optional smooth radial cinema lens vignette
+    if vignette > 1e-3:
+        vig_mask = _get_vignette_u8(H, W, vignette)
+        out = cv2.multiply(out, vig_mask, scale=1.0 / 255.0, dtype=cv2.CV_8U)
 
     # Static grain (same every frame: hides banding without temporal noise)
     pair = _GRAIN_CACHE.get((H, W))
@@ -740,21 +878,228 @@ class Scene3D:
                         lambda c, _u=iu, _v=iv, _r=pr, _col=pcol_bgr: cv2.circle(c, (_u, _v), _r, _col, -1, lineType=cv2.LINE_AA),
                     )
 
+    def add_torus(
+        self,
+        center: tuple[float, float, float],
+        major_r: float,
+        minor_r: float,
+        rgb: tuple[int, int, int] = (46, 52, 62),
+        rot: tuple[float, float, float] = (0.0, 0.0, 0.0),
+        major_segments: int = 24,
+        minor_segments: int = 10,
+        metallic: float = 0.25,
+        emissive: float = 0.0,
+        rim_rgb: tuple[int, int, int] = (80, 220, 255),
+        alpha: float = 1.0,
+        texture: str | None = None,
+        bloom: bool = False,
+    ) -> None:
+        """True 3D Phong-shaded torus ring (tires, brake drum rims, gaskets, flanges, intakes)."""
+        R = rot_matrix(*rot)
+        c = np.array(center, dtype=np.float32)
+        u_angles = np.linspace(0.0, 2.0 * math.pi, major_segments, endpoint=False)
+        v_angles = np.linspace(0.0, 2.0 * math.pi, minor_segments, endpoint=False)
+        grid = np.zeros((major_segments, minor_segments, 3), dtype=np.float32)
+        spine = np.zeros((major_segments, 3), dtype=np.float32)
+        for i, ua in enumerate(u_angles):
+            cu, su = math.cos(ua), math.sin(ua)
+            spine[i] = R @ np.array([major_r * cu, major_r * su, 0.0], dtype=np.float32) + c
+            for j, va in enumerate(v_angles):
+                cv_, sv_ = math.cos(va), math.sin(va)
+                rad = major_r + minor_r * cv_
+                local = np.array([rad * cu, rad * su, minor_r * sv_], dtype=np.float32)
+                grid[i, j] = R @ local + c
+        cam_grid = self.cam.world_to_cam(grid.reshape(-1, 3)).reshape(major_segments, minor_segments, 3)
+        cam_spine = self.cam.world_to_cam(spine)
+        cull_back = alpha >= 0.99
+        for i in range(major_segments):
+            ni = (i + 1) % major_segments
+            sp_mid = (cam_spine[i] + cam_spine[ni]) * 0.5
+            for j in range(minor_segments):
+                nj = (j + 1) % minor_segments
+                if cull_back:
+                    fc = (cam_grid[i, j] + cam_grid[ni, j] + cam_grid[ni, nj] + cam_grid[i, nj]) * 0.25
+                    # Outward radial normal from torus spine toward quad center; front-facing has dot(n_out, fc) < 0
+                    if float(np.dot(fc - sp_mid, fc)) >= 0.04 * float(minor_r * np.linalg.norm(fc)):
+                        continue
+                quad = np.stack([grid[i, j], grid[ni, j], grid[ni, nj], grid[i, nj]], axis=0)
+                self.add_quad(
+                    quad,
+                    rgb=rgb,
+                    metallic=metallic,
+                    emissive=emissive,
+                    double_sided=True,
+                    rim_rgb=rim_rgb,
+                    alpha=alpha,
+                    texture=texture,
+                    bloom=bloom,
+                )
+
+    def add_tube_3d(
+        self,
+        points: list[tuple[float, float, float]],
+        radius: float,
+        rgb: tuple[int, int, int] = (210, 48, 56),
+        segments: int = 12,
+        metallic: float = 0.35,
+        emissive: float = 0.0,
+        rim_rgb: tuple[int, int, int] = (80, 220, 255),
+        bloom: bool = False,
+    ) -> None:
+        """Smooth articulated 3D hose/pipe/cable along a polyline with spherical elbow joints."""
+        if len(points) < 2:
+            return
+        for idx in range(len(points) - 1):
+            self.add_cylinder(
+                points[idx],
+                points[idx + 1],
+                radius,
+                radius,
+                rgb=rgb,
+                segments=segments,
+                metallic=metallic,
+                emissive=emissive,
+                caps=(idx == 0 or idx == len(points) - 2),
+                rim_rgb=rim_rgb,
+                bloom=bloom,
+            )
+            if idx < len(points) - 2:
+                self.add_sphere(points[idx + 1], radius * 1.02, rgb, metallic=metallic, emissive=emissive, rim_rgb=rim_rgb, bloom=bloom)
+
+    def add_bolt_ring(
+        self,
+        center: tuple[float, float, float],
+        ring_radius: float,
+        count: int,
+        bolt_r: float = 0.055,
+        bolt_len: float = 0.12,
+        rot: tuple[float, float, float] = (0.0, 0.0, 0.0),
+        phase: float = 0.0,
+        rgb: tuple[int, int, int] = (205, 220, 236),
+        metallic: float = 0.86,
+    ) -> None:
+        """Ring of machined hex lug-nuts / flange bolts in local XY plane extruded along +Z."""
+        R = rot_matrix(*rot)
+        c = np.array(center, dtype=np.float32)
+        for i in range(count):
+            ang = phase + i * (2.0 * math.pi / max(1, count))
+            p0 = c + R @ np.array([math.cos(ang) * ring_radius, math.sin(ang) * ring_radius, 0.0], dtype=np.float32)
+            p1 = c + R @ np.array([math.cos(ang) * ring_radius, math.sin(ang) * ring_radius, bolt_len], dtype=np.float32)
+            self.add_cylinder(tuple(p0.tolist()), tuple(p1.tolist()), bolt_r, bolt_r * 0.92, rgb, segments=6, metallic=metallic, caps=True)
+
+    def add_volumetric_mist(
+        self,
+        center: tuple[float, float, float],
+        radius: float,
+        rgb: tuple[int, int, int] = (175, 232, 255),
+        opacity: float = 0.42,
+        bloom: bool = False,
+    ) -> None:
+        """Soft radial volumetric air-blast / steam puff in 3D space (zero hard circle edges)."""
+        u, v, z, sc = self.cam.project_point(center)
+        if z <= 0.15:
+            return
+        pr = max(6, min(260, int(round(radius * sc))))
+        iu, iv = int(round(u)), int(round(v))
+        bgr = (float(rgb[2]), float(rgb[1]), float(rgb[0]))
+        op = float(np.clip(opacity, 0.0, 0.85))
+
+        def _mist(c: np.ndarray, _u: int = iu, _v: int = iv, _r: int = pr, _bgr: tuple[float, float, float] = bgr, _op: float = op) -> None:
+            Hh, Ww = c.shape[:2]
+            x0, x1 = max(0, _u - _r), min(Ww, _u + _r + 1)
+            y0, y1 = max(0, _v - _r), min(Hh, _v + _r + 1)
+            if x1 <= x0 + 2 or y1 <= y0 + 2:
+                return
+            yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+            d2 = ((xx - _u) ** 2 + (yy - _v) ** 2) / max(1.0, float(_r * _r))
+            # Smooth Gaussian-like radial puff falloff (hits 0 smoothly at r)
+            a = np.clip(1.0 - d2, 0.0, 1.0) ** 2.2 * _op
+            roi = c[y0:y1, x0:x1].astype(np.float32)
+            col_arr = np.array(_bgr, dtype=np.float32)[None, None, :]
+            out = roi * (1.0 - a[:, :, None]) + col_arr * a[:, :, None]
+            c[y0:y1, x0:x1] = np.clip(out, 0, 255).astype(np.uint8)
+
+        bloom_fn = None
+        if bloom:
+            def _mist_bloom(b: np.ndarray, _u: int = iu // 4, _v: int = iv // 4, _r: int = max(2, pr // 4), _bgr: tuple[int, int, int] = (int(bgr[0] * op * 0.65), int(bgr[1] * op * 0.65), int(bgr[2] * op * 0.65))) -> None:
+                cv2.circle(b, (_u, _v), _r, _bgr, -1, lineType=cv2.LINE_AA)
+            bloom_fn = _mist_bloom
+
+        self.add_custom_2d(z, _mist, bloom_fn=bloom_fn)
+
+    def add_spark_burst(
+        self,
+        origin: tuple[float, float, float],
+        direction: tuple[float, float, float],
+        t_local: float,
+        count: int = 16,
+        spread: float = 0.85,
+        speed: float = 2.6,
+        rgb_core: tuple[int, int, int] = (255, 245, 210),
+        rgb_tail: tuple[int, int, int] = (255, 138, 32),
+        seed: int = 17,
+    ) -> None:
+        """3D ballistic glowing metallic friction sparks with optical bloom trails."""
+        if t_local <= 0.0:
+            return
+        o = np.array(origin, dtype=np.float32)
+        d = _normalize(np.array(direction, dtype=np.float32))
+        ref = np.array([0.0, 1.0, 0.0], dtype=np.float32) if abs(d[1]) < 0.9 else np.array([1.0, 0.0, 0.0], dtype=np.float32)
+        u_ax = _normalize(np.cross(ref, d))
+        v_ax = _normalize(np.cross(d, u_ax))
+        rng = np.random.default_rng(seed)
+        grav = np.array([0.0, -3.4, 0.0], dtype=np.float32)
+
+        for i in range(count):
+            age = (t_local + float(rng.uniform(0.0, 0.22))) % 0.52
+            if age > 0.44:
+                continue
+            ang = float(rng.uniform(0.0, 2.0 * math.pi))
+            rad = float(rng.uniform(0.12, spread))
+            spd = speed * float(rng.uniform(0.55, 1.35))
+            vel = (d + u_ax * (math.cos(ang) * rad) + v_ax * (math.sin(ang) * rad)) * spd
+            p_head = o + vel * age + 0.5 * grav * (age * age)
+            dt_tail = min(age, 0.048)
+            p_tail = o + vel * (age - dt_tail) + 0.5 * grav * ((age - dt_tail) ** 2)
+            fade = max(0.15, 1.0 - age / 0.44)
+            col_tail = (int(rgb_tail[0] * fade), int(rgb_tail[1] * fade), int(rgb_tail[2] * fade))
+            col_core = (int(rgb_core[0] * fade), int(rgb_core[1] * fade), int(rgb_core[2] * fade))
+            self.add_line_3d(tuple(p_tail.tolist()), tuple(p_head.tolist()), col_tail, width=4, bloom=True)
+            self.add_line_3d(tuple(((p_tail + p_head) * 0.5).tolist()), tuple(p_head.tolist()), col_core, width=2, bloom=True)
+
     def add_custom_2d(self, depth_z: float, fn: Callable[[np.ndarray], None], bloom_fn: Callable[[np.ndarray], None] | None = None) -> None:
         self._items.append(_RenderItem(depth_z, "custom", (fn,)))
         if bloom_fn is not None:
             self._bloom_items.append(("custom", (bloom_fn,)))
 
-    def render_to_bgr(self, bg_bgr: np.ndarray) -> np.ndarray:
-        """Depth-sort 3D primitives, rasterize PBR textures/spheres/shadows, and apply optical bloom."""
+    def render_to_bgr(
+        self,
+        bg_bgr: np.ndarray,
+        *,
+        focus_depth: float | None = None,
+        dof_strength: float = 0.0,
+        dof_range: float = 1.6,
+        dof_bokeh_boost: float = 0.30,
+        vignette: float = 0.0,
+        depth_haze: float = 0.0,
+    ) -> np.ndarray:
+        """Depth-sort 3D primitives, rasterize PBR textures/spheres/shadows, optical bloom, and optional Rack Focus DoF."""
         canvas = bg_bgr.copy()
+        H, W = canvas.shape[:2]
         self._items.sort(key=lambda item: item.depth, reverse=True)
-        fg_mask = np.zeros(canvas.shape[:2], dtype=np.uint8)  # opaque foreground coverage (drives soft drop shadow / AO halo)
+        fg_mask = np.zeros((H, W), dtype=np.uint8)  # opaque foreground coverage (drives soft drop shadow / AO halo)
+
+        use_dof = focus_depth is not None and dof_strength > 1e-3
+        use_zbuf = use_dof or depth_haze > 1e-3
+        z_buf_q: np.ndarray | None = None
+        if use_zbuf:
+            qh, qw = max(1, H // 4), max(1, W // 4)
+            bg_z = max(16.0, (float(focus_depth) if focus_depth is not None else 6.0) + float(dof_range) * 2.8)
+            z_buf_q = np.full((qh, qw), bg_z, dtype=np.float32)
 
         for item in self._items:
             if item.kind == "shadow":
                 cx, cy, pw, ph, opacity = item.payload
-                H, W = canvas.shape[:2]
                 pad = max(12, pw // 2)
                 x0, y0 = max(0, cx - pw - pad), max(0, cy - ph - pad)
                 x1, y1 = min(W, cx + pw + pad), min(H, cy + ph + pad)
@@ -770,6 +1115,8 @@ class Scene3D:
                 poly, bgr, edge_col, edge_w, alpha, texture = item.payload
                 if alpha >= 0.99 and item.depth < 45.0:
                     cv2.fillConvexPoly(fg_mask, poly, 255)
+                if z_buf_q is not None and alpha >= 0.35 and item.depth < 45.0:
+                    cv2.fillConvexPoly(z_buf_q, np.round(poly * 0.25).astype(np.int32), float(item.depth))
                 if texture is not None:
                     _draw_textured_quad(canvas, poly, bgr, texture, alpha=alpha)
                 elif alpha >= 0.99:
@@ -777,8 +1124,8 @@ class Scene3D:
                 else:
                     x0 = max(0, int(np.min(poly[:, 0])) - 2)
                     y0 = max(0, int(np.min(poly[:, 1])) - 2)
-                    x1 = min(canvas.shape[1], int(np.max(poly[:, 0])) + 3)
-                    y1 = min(canvas.shape[0], int(np.max(poly[:, 1])) + 3)
+                    x1 = min(W, int(np.max(poly[:, 0])) + 3)
+                    y1 = min(H, int(np.max(poly[:, 1])) + 3)
                     if x1 > x0 and y1 > y0:
                         roi = canvas[y0:y1, x0:x1].copy()
                         shifted = poly - np.array([[x0, y0]], dtype=np.int32)
@@ -790,6 +1137,8 @@ class Scene3D:
             elif item.kind == "line":
                 p0, p1, bgr, w = item.payload
                 cv2.line(canvas, p0, p1, bgr, w, lineType=cv2.LINE_AA)
+                if z_buf_q is not None and item.depth < 45.0 and w >= 2:
+                    cv2.line(z_buf_q, (p0[0] // 4, p0[1] // 4), (p1[0] // 4, p1[1] // 4), float(item.depth), max(1, (w + 2) // 4))
 
             elif item.kind == "sphere":
                 u, v, pr_x, pr_y, rgb, metallic, rim_rgb, emissive = item.payload
@@ -800,13 +1149,34 @@ class Scene3D:
                     spr, alp = _shaded_sphere_sprite(rgb, r_bin, round(metallic, 2), rim_rgb, round(emissive, 2))
                     _blend_sprite(canvas, spr, alp, u, v, tw, th)
                     cv2.ellipse(fg_mask, (int(round(u)), int(round(v))), (max(1, tw // 2), max(1, th // 2)), 0, 0, 360, 255, -1)
+                    if z_buf_q is not None and item.depth < 45.0:
+                        cv2.ellipse(
+                            z_buf_q,
+                            (int(round(u * 0.25)), int(round(v * 0.25))),
+                            (max(1, int(round(pr_x * 0.25))), max(1, int(round(pr_y * 0.25)))),
+                            0,
+                            0,
+                            360,
+                            float(item.depth),
+                            -1,
+                        )
 
             elif item.kind == "custom":
                 item.payload[0](canvas)
 
+        # --- Optional subtle atmospheric depth haze (separates far mechanical layers cleanly) ---
+        if z_buf_q is not None and depth_haze > 1e-3:
+            z_ref = float(focus_depth) if focus_depth is not None else 6.0
+            haze_q = np.clip((z_buf_q - (z_ref + 1.2)) / 8.0, 0.0, 1.0) * float(np.clip(depth_haze, 0.0, 0.45))
+            # Only tint actual 3D geometry (leave empty backdrop untouched)
+            haze_q = np.where(z_buf_q < 15.5, haze_q, 0.0).astype(np.float32)
+            if float(np.max(haze_q)) > 0.01:
+                haze_full = cv2.resize(haze_q, (W, H), interpolation=cv2.INTER_LINEAR)[:, :, None]
+                haze_col = np.array([62.0, 36.0, 18.0], dtype=np.float32)[None, None, :]  # cool cinema slate-blue BGR
+                canvas = np.clip(canvas.astype(np.float32) * (1.0 - haze_full) + haze_col * haze_full, 0, 255).astype(np.uint8)
+
         # --- Studio Post-Processing: Controlled Quarter-Res Optical Bloom (crisp, zero whiteout!) ---
         if self._bloom_items:
-            H, W = canvas.shape[:2]
             bw, bh = max(1, W // 4), max(1, H // 4)
             bloom_buf = np.zeros((bh, bw, 3), dtype=np.uint8)
             for bkind, bpay in self._bloom_items:
@@ -831,4 +1201,13 @@ class Scene3D:
             glow_full = cv2.resize(glow_mix, (W, H), interpolation=cv2.INTER_LINEAR)
             canvas = cv2.add(canvas, glow_full)
 
-        return _polish_frame(canvas, fg_mask)
+        return _polish_frame(
+            canvas,
+            fg_mask,
+            z_buf_q=z_buf_q if use_dof else None,
+            focus_depth=focus_depth,
+            dof_strength=dof_strength if use_dof else 0.0,
+            dof_range=dof_range,
+            dof_bokeh_boost=dof_bokeh_boost,
+            vignette=vignette,
+        )
