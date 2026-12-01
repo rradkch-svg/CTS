@@ -1,0 +1,26 @@
+{
+  "episode_id": "ep21",
+  "slug": "ep21_manual_gearbox_synchro",
+  "channel_name": "FailSafe Lab",
+  "handle": "@FailSafeLab",
+  "language": "en-US",
+  "youtube_title": "The Hidden Cone That Stops Gears GRINDING",
+  "youtube_title_length": 41,
+  "youtube_description": "",
+  "ig_tiktok_caption": "Ever wondered why shifting a manual car from 2nd to 3rd feels silky smooth instead of shredding steel teeth? Inside the gearbox sits a tiny brass friction cone — the synchronizer ring! Before the locking collar can engage, that brass cone acts like a mini clutch, matching both shafts to the exact same RPM in 100 milliseconds. Can you drive a stick shift? Comment YES or NO.",
+  "hashtags": [
+    "#engineering",
+    "#howitworks",
+    "#cars",
+    "#manualtransmission",
+    "#mechanicalengineering",
+    "#failsafelab"
+  ],
+  "pinned_comment": "Be honest — can you actually drive a manual stick shift smoothly without grinding gears? Comment YES or NO",
+  "related_video_slot": "ep16_semi_truck_air_brakes",
+  "schedule_hour": "12:00",
+  "ai_disclosure": false,
+  "never_delete_stalled_shorts": true,
+  "review_metrics_after_hours": 48,
+  "stayed_to_watch_target_pct": 75.0
+}

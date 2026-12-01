@@ -1,0 +1,79 @@
+{
+  "total_duration_s": 67.55,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook_snap_locks",
+      "start_s": 0.05,
+      "end_s": 7.4,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep16_semi_truck_air_brakes/cache/tts/b01_hook_snap_locks_e25a01cdbc97.wav",
+      "narration_text": "Cut a car's brake line and you crash. Snap an eighty-thousand-pound semi-truck's air line, and every wheel locks dead."
+    },
+    {
+      "id": "b02_car_vs_truck_danger",
+      "start_s": 7.54,
+      "end_s": 13.71,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep16_semi_truck_air_brakes/cache/tts/b02_car_vs_truck_danger_36c127096da6.wav",
+      "narration_text": "Wait, Bolt — why doesn't a snapped hose leave a loaded forty-ton truck hurtling downhill with zero brakes?"
+    },
+    {
+      "id": "b03_inside_chamber_exploded",
+      "start_s": 13.85,
+      "end_s": 20.41,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep16_semi_truck_air_brakes/cache/tts/b03_inside_chamber_exploded_7144f66cc85c.wav",
+      "narration_text": "Look inside the rear brake chamber. Behind the curved brake shoes hides a giant steel coil spring and an air port."
+    },
+    {
+      "id": "b04_2500lb_spring_weapon",
+      "start_s": 20.55,
+      "end_s": 26.57,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep16_semi_truck_air_brakes/cache/tts/b04_2500lb_spring_weapon_441a66b13fc1.wav",
+      "narration_text": "That single steel coil is compressed with twenty-five hundred pounds of force — strong enough to crush a steel beam."
+    },
+    {
+      "id": "b05_120psi_air_holds_open",
+      "start_s": 26.71,
+      "end_s": 33.42,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep16_semi_truck_air_brakes/cache/tts/b05_120psi_air_holds_open_4ddaf00f8209.wav",
+      "narration_text": "To let the truck roll, an onboard compressor pumps one hundred twenty PSI of air into the chamber, squishing the spring back."
+    },
+    {
+      "id": "b06_normal_service_braking",
+      "start_s": 33.56,
+      "end_s": 39.9,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep16_semi_truck_air_brakes/cache/tts/b06_normal_service_braking_1400559f74d7.wav",
+      "narration_text": "During normal driving, tapping the brake pedal feeds a separate front service chamber to twist the brass S-cam smoothly."
+    },
+    {
+      "id": "b07_hose_snaps_0psi_dump",
+      "start_s": 40.04,
+      "end_s": 46.92,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep16_semi_truck_air_brakes/cache/tts/b07_hose_snaps_0psi_dump_982cafea0b5a.wav",
+      "narration_text": "Now snap the supply line, Bolt! Pressure plummets from one hundred twenty PSI straight to zero in a violent hiss of air."
+    },
+    {
+      "id": "b08_spring_fires_drum_locks",
+      "start_s": 47.06,
+      "end_s": 53.39,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep16_semi_truck_air_brakes/cache/tts/b08_spring_fires_drum_locks_cbbb27bd557a.wav",
+      "narration_text": "With nothing left to hold it back, the giant spring fires forward, twisting the S-cam and slamming steel shoes into the drum!"
+    },
+    {
+      "id": "b09_zero_power_failsafe_payoff",
+      "start_s": 53.53,
+      "end_s": 60.76,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep16_semi_truck_air_brakes/cache/tts/b09_zero_power_failsafe_payoff_c5db919bc835.wav",
+      "narration_text": "Zero electricity, zero hydraulics, zero driver input — when air dies, pure spring physics brings forty tons to a dead stop."
+    },
+    {
+      "id": "b10_cta_loop",
+      "start_s": 60.9,
+      "end_s": 66.72,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep16_semi_truck_air_brakes/cache/tts/b10_cta_loop_d0c724db7328.wav",
+      "narration_text": "Would you trust a semi-truck with car brakes? Follow FailSafe Lab before the next machine breaks — and comment YES or NO."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep16_semi_truck_air_brakes/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep16_semi_truck_air_brakes/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep16_semi_truck_air_brakes/narration_envelope.npy"
+}

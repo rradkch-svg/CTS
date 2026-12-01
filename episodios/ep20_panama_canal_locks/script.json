@@ -1,0 +1,170 @@
+{
+  "episode_id": "ep20",
+  "slug": "ep20_panama_canal_locks",
+  "title": "How the Panama Canal LIFTS Ships With Zero Pumps",
+  "hook_text": "85 FT UP — ZERO WATER PUMPS!",
+  "cta_text": "Comment YES or NO",
+  "bpm": 108,
+  "cover_headline": [
+    "100,000-TON SHIP.",
+    "LIFTED WITH 0 PUMPS!"
+  ],
+  "publish_meta": {
+    "youtube_title": "How the Panama Canal LIFTS Ships With Zero Pumps",
+    "youtube_description": "",
+    "ig_tiktok_caption": "Every single day, the Panama Canal lifts 100,000-ton container ships 85 feet above sea level using ZERO electric water pumps! How? A massive rainwater lake sits on top of the mountain — open giant underground gravity culverts and 52 million gallons rush in naturally, while V-shaped miter gates actually seal tighter the harder water pushes! Would you cross the canal on deck? Comment YES or NO.",
+    "hashtags": [
+      "#engineering",
+      "#howitworks",
+      "#panamacanal",
+      "#civilengineering",
+      "#physics",
+      "#failsafelab"
+    ],
+    "pinned_comment": "Be honest — would you want to stand on the bow of a 100,000-ton cargo ship squeezing with only 2 feet of clearance inside the Panama Canal? Comment YES or NO",
+    "related_video_slot": "ep21_manual_gearbox_synchro",
+    "schedule_hour": "12:00",
+    "ai_disclosure": false
+  },
+  "beats": [
+    {
+      "id": "b01_hook_ship_climbs_mountain",
+      "act": "hook",
+      "narration_text": "Every day, the Panama Canal lifts hundred-thousand-ton ships eighty-five feet up a mountain — without a single water pump.",
+      "voice_direction": "Fast intriguing hook at 1.06x pace; punch on without a single water pump.",
+      "camera_preset": "FRAME0_HERO",
+      "scene_key": "panama_ship_lock_hero",
+      "sfx_cues": [
+        { "name": "deep_sonar_pulse", "offset_s": 0.4, "gain_db": -7.0, "pan": 0.0 },
+        { "name": "hydraulic_hiss", "offset_s": 2.4, "gain_db": -6.5, "pan": 0.1 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b02_bolt_water_staircase_question",
+      "act": "hook",
+      "narration_text": "Hold on, Bolt — you can't drive an ocean liner uphill! So where does all that lifting power come from?",
+      "voice_direction": "Curious lively 1.06x pace directed to Bolt standing on the ship bow.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "three_step_water_staircase",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.0, "gain_db": -8.0, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.5, "gain_db": -8.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b03_inside_lock_exploded",
+      "act": "mechanism",
+      "narration_text": "Slice open the concrete lock chamber. Underneath sit giant gravity culverts, sliding Tainter valves, and towering V-shaped miter gates.",
+      "voice_direction": "Crisp 1.06x visual reveal matching the 3-station exploded lock sweep.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "canal_lock_exploded_3plane",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.1, "gain_db": -7.5, "pan": 0.0 },
+        { "name": "metal_clank", "offset_s": 2.4, "gain_db": -7.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b04_gatun_lake_gravity_battery",
+      "act": "mechanism",
+      "narration_text": "High above both oceans sits Gatun Lake — a giant rainforest reservoir acting as a gravity battery eighty-five feet up.",
+      "voice_direction": "Clear 'aha!' 1.06x emphasis on gravity battery eighty-five feet up.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "gatun_lake_gravity_reservoir",
+      "sfx_cues": [
+        { "name": "deep_sonar_pulse", "offset_s": 0.5, "gain_db": -7.5, "pan": 0.0 },
+        { "name": "pressure_rumble", "offset_s": 1.8, "gain_db": -8.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b05_underground_culverts_fill",
+      "act": "mechanism",
+      "narration_text": "Open the underwater valves, and gravity shoots fifty-two million gallons through floor tunnels, lifting the ship like a cork!",
+      "voice_direction": "Energetic 1.06x pace as water surges smoothly from floor tunnels.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "culvert_tunnels_gravity_fill",
+      "sfx_cues": [
+        { "name": "hydraulic_hiss", "offset_s": 0.4, "gain_db": -5.5, "pan": -0.1 },
+        { "name": "pressure_rumble", "offset_s": 1.2, "gain_db": -6.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b06_miter_gate_arch_pressure",
+      "act": "escalation",
+      "narration_text": "Wait — why doesn't millions of tons of water blow the seventy-foot steel gates straight open? Check their V-angle!",
+      "voice_direction": "Intriguing 1.08x escalation focusing attention on the V-shaped gates.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "miter_gate_self_sealing_arch",
+      "sfx_cues": [
+        { "name": "hull_creak", "offset_s": 0.8, "gain_db": -6.5, "pan": 0.0 },
+        { "name": "wedge_lock_slam", "offset_s": 2.4, "gain_db": -5.5, "pan": 0.1 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b07_water_wedges_gates_tighter",
+      "act": "climax",
+      "narration_text": "Pointing upstream like a Roman arch, heavier water actually wedges the gates tighter shut — unbreakable until both sides equalize!",
+      "voice_direction": "Triumphant satisfying 1.08x climax on wedges the gates tighter shut.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "miter_arch_wedge_climax",
+      "sfx_cues": [
+        { "name": "wedge_lock_slam", "offset_s": 0.9, "gain_db": -3.5, "pan": 0.0 },
+        { "name": "metal_clank", "offset_s": 2.3, "gain_db": -6.0, "pan": 0.15 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b08_step_by_step_summit_climb",
+      "act": "climax",
+      "narration_text": "Chamber one, chamber two, chamber three — in minutes the mega-ship glides cleanly across the summit lake to the next ocean.",
+      "voice_direction": "Smooth cinematic 1.06x pace matching the 3-step climb.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "ship_glides_summit_lake",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.2, "gain_db": -7.5, "pan": 0.0 },
+        { "name": "deep_sonar_pulse", "offset_s": 2.2, "gain_db": -8.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b09_zero_pump_watts_comparison",
+      "act": "climax",
+      "narration_text": "Zero electric water pumps, zero fuel burned to lift the hull — pure rainforest gravity moving global trade for a century.",
+      "voice_direction": "Authoritative crisp 1.06x engineering payoff on zero electric water pumps.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "zero_pump_gravity_comparison",
+      "sfx_cues": [
+        { "name": "whoosh_cut", "offset_s": 0.1, "gain_db": -8.0, "pan": 0.0 },
+        { "name": "ui_tick", "offset_s": 2.2, "gain_db": -9.0, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b10_cta_loop",
+      "act": "cta",
+      "narration_text": "Would you cross the canal standing on the bow? Follow FailSafe Lab before the next machine breaks — and comment YES or NO.",
+      "voice_direction": "Warm snappy 1.06x cross-platform close with crisp punch on YES or NO.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "verdict_cta_card",
+      "sfx_cues": [
+        { "name": "ui_tick", "offset_s": 0.1, "gain_db": -9.5, "pan": 0.0 }
+      ],
+      "callout": null,
+      "pause_after_s": 0.08
+    }
+  ]
+}

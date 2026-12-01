@@ -1,0 +1,26 @@
+{
+  "episode_id": "ep18",
+  "slug": "ep18_jet_thrust_reverser",
+  "channel_name": "FailSafe Lab",
+  "handle": "@FailSafeLab",
+  "language": "en-US",
+  "youtube_title": "How a 400-Ton Jet STOPS on a Wet Runway",
+  "youtube_title_length": 39,
+  "youtube_description": "",
+  "ig_tiktok_caption": "When a 400-ton jumbo jet touches down at 170 MPH on a rain-slick runway, wheel brakes alone can hydroplane straight off the tarmac! Watch the engine cowling slide open: folding blocker doors slam shut inside the bypass duct and cascade vanes hurl freezing air FORWARD without ever reversing the spinning turbine! Would you fly in a thunderstorm landing? Comment YES or NO.",
+  "hashtags": [
+    "#engineering",
+    "#aviation",
+    "#howitworks",
+    "#jetengine",
+    "#physics",
+    "#failsafelab"
+  ],
+  "pinned_comment": "Be honest — do you love or hate that roaring engine blast the second a jet hits a rainy runway? Would you sit by the wing? Comment YES or NO",
+  "related_video_slot": "ep19_comet_square_windows",
+  "schedule_hour": "12:00",
+  "ai_disclosure": false,
+  "never_delete_stalled_shorts": true,
+  "review_metrics_after_hours": 48,
+  "stayed_to_watch_target_pct": 75.0
+}

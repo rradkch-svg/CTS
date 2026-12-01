@@ -283,44 +283,53 @@ def draw_pressure_gauge(
     font_path: str,
     invert_scale: bool = False,
 ) -> None:
-    """Draw a high-contrast engineering dial strictly inside safe zones with auto-fitted typography."""
+    """Draw a high-contrast mobile-legible engineering dial strictly inside safe zones."""
     # Strict TikTok/Reels/Shorts right-UI safe clamp (x_max <= 855, x_min >= 52)
     cx = max(52.0 + radius + 8.0, min(855.0 - radius - 8.0, cx))
     v = clamp(value_0_to_1)
+    eff_v = (1.0 - v) if invert_scale else v
+    needle_col = palette.danger if eff_v > 0.78 else (palette.emerald if eff_v < 0.45 else palette.amber)
+
+    # Outer machined bezel + dark dial face with subtle status rim
     draw.ellipse(
         [cx - radius - 6, cy - radius - 6, cx + radius + 6, cy + radius + 6],
-        fill=palette.steel_dark,
+        fill=(32, 44, 62),
         outline=palette.ink,
         width=4,
     )
     draw.ellipse(
         [cx - radius, cy - radius, cx + radius, cy + radius],
-        fill=palette.surface_panel,
+        fill=(11, 18, 32),
         outline=palette.steel_light,
-        width=2,
+        width=3,
     )
-    # Color arc segments (green -> amber -> crimson, or reversed if invert_scale)
-    for seg_i in range(24):
+    # High-contrast radial arc ticks scaled cleanly to dial radius
+    tick_w = max(4, int(round(radius * 0.048)))
+    for seg_i in range(25):
         frac = seg_i / 24.0
         a = math.radians(140.0 + frac * 260.0)
         eff = (1.0 - frac) if invert_scale else frac
         col = palette.emerald if eff < 0.55 else (palette.amber if eff < 0.80 else palette.danger)
-        p_in = (cx + math.cos(a) * radius * 0.76, cy + math.sin(a) * radius * 0.76)
-        p_out = (cx + math.cos(a) * radius * 0.90, cy + math.sin(a) * radius * 0.90)
-        draw.line([p_in, p_out], fill=col, width=4)
+        is_major = (seg_i % 6 == 0)
+        r_in = radius * (0.71 if is_major else 0.77)
+        r_out = radius * 0.90
+        p_in = (cx + math.cos(a) * r_in, cy + math.sin(a) * r_in)
+        p_out = (cx + math.cos(a) * r_out, cy + math.sin(a) * r_out)
+        draw.line([p_in, p_out], fill=col, width=tick_w + (2 if is_major else 0))
 
-    # Needle drawn BEFORE readout plate so needle never crosses over text!
+    # Tapered needle drawn BEFORE readout plate so needle never crosses over text!
     needle_ang = math.radians(140.0 + v * 260.0)
-    nx = cx + math.cos(needle_ang) * radius * 0.70
-    ny = cy + math.sin(needle_ang) * radius * 0.70
-    eff_v = (1.0 - v) if invert_scale else v
-    needle_col = palette.danger if eff_v > 0.78 else (palette.emerald if eff_v < 0.45 else palette.amber)
-    draw.line([(cx, cy), (nx, ny)], fill=needle_col, width=5)
-    draw.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill=palette.text_primary, outline=palette.ink, width=2)
+    nx = cx + math.cos(needle_ang) * radius * 0.72
+    ny = cy + math.sin(needle_ang) * radius * 0.72
+    back_x = cx - math.cos(needle_ang) * radius * 0.14
+    back_y = cy - math.sin(needle_ang) * radius * 0.14
+    draw.line([(back_x, back_y), (nx, ny)], fill=needle_col, width=max(5, int(round(radius * 0.062))))
+    hub_r = max(7, int(round(radius * 0.085)))
+    draw.ellipse([cx - hub_r, cy - hub_r, cx + hub_r, cy + hub_r], fill=palette.text_primary, outline=palette.ink, width=2)
 
-    # Crisp dark readout backing pill inside lower half of dial so text never collides with needle/ticks
-    max_txt_w = radius * 1.46
-    lbl_sz = max(12, int(radius * 0.17))
+    # Crisp dark readout backing pill inside lower half of dial (sized for effortless mobile readability)
+    max_txt_w = radius * 1.48
+    lbl_sz = max(13, int(radius * 0.185))
     while lbl_sz > 11:
         f_lbl = load_font(font_path, lbl_sz)
         lb = draw.textbbox((0, 0), label, font=f_lbl)
@@ -330,7 +339,7 @@ def draw_pressure_gauge(
     f_lbl = load_font(font_path, lbl_sz)
     lb = draw.textbbox((0, 0), label, font=f_lbl)
 
-    val_sz = max(14, int(radius * 0.23))
+    val_sz = max(15, int(radius * 0.275))
     while val_sz > 12:
         f_val = load_font(font_path, val_sz)
         vb = draw.textbbox((0, 0), reading, font=f_val)
@@ -340,19 +349,22 @@ def draw_pressure_gauge(
     f_val = load_font(font_path, val_sz)
     vb = draw.textbbox((0, 0), reading, font=f_val)
 
-    plate_w = min(radius * 1.62, max(lb[2] - lb[0], vb[2] - vb[0]) + 18)
-    plate_y0 = cy + radius * 0.16
-    plate_y1 = cy + radius * 0.76
+    plate_w = min(radius * 1.66, max(lb[2] - lb[0], vb[2] - vb[0]) + max(20, int(radius * 0.18)))
+    plate_y0 = cy + radius * 0.15
+    plate_y1 = cy + radius * 0.78
     draw.rounded_rectangle(
         [cx - plate_w * 0.5, plate_y0, cx + plate_w * 0.5, plate_y1],
-        radius=8,
-        fill=(10, 18, 30),
-        outline=palette.steel_dark,
-        width=1,
+        radius=max(8, int(radius * 0.09)),
+        fill=(8, 14, 24),
+        outline=needle_col,
+        width=2,
     )
-    val_col = palette.emerald if invert_scale and v > 0.6 else (palette.text_highlight if eff_v > 0.72 else palette.cyan)
-    draw.text((cx - (lb[2] - lb[0]) / 2, plate_y0 + 5 - lb[1]), label, font=f_lbl, fill=palette.steel_light)
-    draw.text((cx - (vb[2] - vb[0]) / 2, plate_y0 + (plate_y1 - plate_y0) * 0.48 - vb[1]), reading, font=f_val, fill=val_col)
+    val_col = palette.emerald if invert_scale and v > 0.6 else (palette.danger if eff_v > 0.78 else (palette.amber if eff_v > 0.50 else palette.cyan))
+    lbl_h = lb[3] - lb[1]
+    val_h = vb[3] - vb[1]
+    gap = max(3.0, (plate_y1 - plate_y0 - lbl_h - val_h) / 3.0)
+    draw.text((cx - (lb[2] - lb[0]) / 2, plate_y0 + gap - lb[1]), label, font=f_lbl, fill=(205, 222, 242))
+    draw.text((cx - (vb[2] - vb[0]) / 2, plate_y0 + gap * 1.85 + lbl_h - vb[1]), reading, font=f_val, fill=val_col)
 
 
 def draw_comparison_bars(

@@ -1,0 +1,37 @@
+{
+  "mp4_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep19_comet_square_windows/ep19_comet_square_windows.mp4",
+  "passed": true,
+  "violations": [],
+  "ffprobe": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "video_codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "duration_s": 66.5,
+    "size_bytes": 19107360
+  },
+  "ebur128": {
+    "integrated_lufs": -14.7,
+    "lra_lu": 2.2,
+    "true_peak_dbtp": -1.2
+  },
+  "rms_scan": {
+    "min_rms_db": -30.58,
+    "median_rms_db": -17.3,
+    "silence_gap_timestamps_s": [],
+    "silence_gap_count": 0
+  },
+  "visual_standards": {
+    "cover_size": [
+      1080,
+      1920
+    ],
+    "cover_1x1_std": 67.7,
+    "script_format_clean": true
+  },
+  "reel_watch_stdout": null
+}

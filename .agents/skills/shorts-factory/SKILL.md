@@ -4,7 +4,7 @@ version: 2.1.0
 description: End-to-end production, 3D constitution, packaging, and QA pipeline for original 3D/2.5D animated Shorts/Reels/TikToks (65–80s, 9:16, 30fps) designed for high retention and monetization. Use whenever planning, scripting, rendering, auditing, or packaging a short-form animated video in this repository.
 ---
 
-# Shorts Factory — Playbook de Produção & Qualidade (`v2.1.0`)
+# Shorts Factory — Playbook de Produção & Qualidade (`v2.2.0`)
 
 Playbook operacional do canal **FailSafe Lab (`@FAILSAFELAB`)** para produzir episódios originais 3D/2.5D (`1080×1920`, `9:16`, `30 fps`, `en-US`, `65–80 s`) para **YouTube Shorts**, **TikTok (>61 s Creator Rewards)** e **Instagram Reels** (ver também [`QUALITY_STANDARDS.md`](../../../QUALITY_STANDARDS.md)).
 
@@ -48,18 +48,22 @@ As regras estão estritamente divididas em:
 
 ## 3. Diretrizes (Direção de Arte, Performance & Revisão — Sem Teste Automatizado)
 
-1. **D-01 — Polimento de Estúdio Sem Raytracing (`renderer3d.py`):** manter `_polish_frame` uint8 SIMD (sombra/AO suave, curva S, unsharp leve, grão estático) e piscina de luz 1/8-res (`add_floor_grid`) → qualidade de estúdio a `~4.5–5.4 fps` (`~7–8 min/episódio`). **Nunca** usar `multiprocessing` com `fork()` depois de `cv2` inicializar threads (causa deadlock no OpenCV/OpenMP — manter `renderer.py` single-process).
-2. **D-02 — Materiais Reais & Água Translúcida Fina (`ep14` F01):** `texture="concrete"`/`"matte"` para concreto/asfalto; `texture="painted_metal"` para carrocerias; `add_coil_spring` para molas; cortes abertos 180°/210°. Em superfícies de água/vidro, **nunca** usar faixas emissivas grossas que apaguem o objeto principal — usar linha fina (`<= 0.03`) + volume translúcido suave (`alpha <= 0.55`).
-3. **D-03 — Enquadramento Sem Encolher o Herói (`ep11` R1, `ep13` F01):** extremidades 3D dentro de `x = 40..1040` (UI/labels em `x <= 852`), mantendo o mecanismo principal com `>= 55%` da largura útil e preenchendo o terço inferior com vistas verticais ou close-ups em vez de afastar a câmera.
-4. **D-04 — Faixas Fixas para Labels Dinâmicos (`ep11 v6` R4/R5, `ep13 v3` R1):** ao rotular peças 3D que giram ou se movem, travar as placas em faixas Y/X separadas para impedir colisões em qualquer ângulo; manter pontas de setas verticais e BOLT acima da zona de legendas (`y <= 1340`) e abaixo do hook (`y >= 490`).
+1. **D-01 — Polimento de Estúdio Sem Raytracing & Rack Focus Rápido (`renderer3d.py`):** manter `_polish_frame` uint8 SIMD, shading escalar (`_shade_color_bgr_xyz`), `add_cylinder` em lote com *backface culling*, e pirâmide óptica de 4 estágios (`_apply_rack_focus_dof` half/quarter-res) → qualidade cinema com Rack Focus real sem ultrapassar ~7–8 min/episódio. **Nunca** usar `multiprocessing` com `fork()` depois de `cv2` inicializar threads (causa deadlock no OpenCV/OpenMP — manter `renderer.py` single-process).
+2. **D-02 — Materiais Reais & Primitivas Industriais (`ep14+`):** `texture="concrete"`/`"matte"` para concreto/asfalto; `texture="painted_metal"` para carrocerias; `texture="cast_iron"` / `"rubber_tread"` para tambores/pneus/carcaças; `add_coil_spring` (14 passos/volta), `add_torus`, `add_tube_3d`, `add_bolt_ring`, `add_volumetric_mist` e `add_spark_burst`; cortes abertos 180°/210°. Em superfícies de água/vidro, **nunca** usar faixas emissivas grossas que apaguem o objeto principal — usar linha fina (`<= 0.03`) + volume translúcido suave (`alpha <= 0.55`).
+3. **D-03 — Enquadramento Sem Encolher o Herói & Gauges Legíveis no Celular (`ep16+`):** extremidades 3D dentro de `x = 40..1040` (UI/labels em `x <= 852`), mantendo o mecanismo principal com `>= 55%` da largura útil. Sempre que um gauge circular (`draw_pressure_gauge`) aparecer, usar **`radius >= 124` (`~250–272 px` de diâmetro)** para leitura confortável na tela do celular, sem cobrir o herói 3D.
+4. **D-04 — Faixas Fixas para Labels Dinâmicos & Zero Pílulas Supérfluas:** ao rotular peças 3D que giram ou se movem, travar as placas em faixas Y/X separadas; manter setas e BOLT acima das legendas (`y <= 1340`) e abaixo do hook (`y >= 490`). **Não adicionar pílula superior de foco (`RACK FOCUS / FOCUS LOCK`)** por padrão — só usar HUD extra quando narrativamente indispensável.
 5. **D-05 — Honestidade de Evidência & Revisão Independente (`ep11–ep15`):** marcar afirmações como `MEDIDO` (saída anexada), `CONTA`, `VISTO` ou `NÃO VERIFICADO` (movimento/áudio em celular real). Rodar `/reel-watch` com `timeout 130 env REEL_GEMINI_MODEL=gemini-3.5-flash ... || --engine local --max-frames 12 --llm off`, declarar sempre o modo usado (`gemini` vs `local`) e nunca afirmar "impecável".
 6. **D-06 — Preservação de Versões & Contact Sheet:** nunca sobrescrever versões anteriores (`_v1`, `_v2`, ... permanecem preservadas) e gerar contact sheet antes/depois a partir dos `.mp4` reais.
+7. **D-07 — Rack Focus Cinema + Câmera Acompanhando o Foco + BOLT Fluido sem Colisão (`ep16+`):**
+   - **Rack Focus Suave:** usar [`smootherstep`](../../../src/cts_factory/engine/renderer3d.py) / [`rack_focus_depth`](../../../src/cts_factory/engine/renderer3d.py) (`1.0–1.25 s`) com `dof_strength ≈ 0.90–0.98`, `dof_range ≈ 1.12–1.30`, `dof_bokeh_boost ≈ 0.38–0.44`, `vignette ≈ 0.20–0.24`, `depth_haze ≈ 0.12–0.15` nos planos com profundidade real (gancho, vista explodida 3-planos e clímax de causa→efeito).
+   - **Lei da Câmera Acompanhando o Objeto Analisado (Zero Oclusão):** sempre que o foco migrar de uma peça `A` para uma peça `B`, a câmera deve **deslizar/orbitar NA MESMA DIREÇÃO de `B`** (empurrando `A` para o *bokeh* periférico) — **nunca** orbitar no sentido contrário colocando `A` na frente de `B`.
+   - **BOLT v3 Fluido & Zero Atravessamento:** usar poses expressivas (`inspect_lean`, `startle_recoil`, etc.) com transição em camadas (`pose_to` + `pose_blend`), respiração/joelhos apoiados e rastreamento de olhar (`look_yaw`, `look_pitch`), garantindo **folga 3D real (`>= 0.25` unid.)** entre o corpo do BOLT e mangueiras/ferramentas/peças próximas.
 
 ---
 
 ## 4. Fluxo Padrão de Produção & Gate de QA (Ordem Obrigatória)
 
-1. **Preview Visual Pré-Render (Obrigatório — ~15 s):** gerar folha de preview de todos os beats (`preview_ep.py`) + `cover.png` e inspecionar visualmente **constituição do objeto (`H-13`), constituição/pernas do BOLT (`H-12`), zero colisões e safe zones** antes de gastar CPU no render final.
+1. **Preview Visual Pré-Render (Obrigatório — ~15 s):** gerar folha de preview de todos os beats (`preview_ep.py`) + `cover.png` e inspecionar visualmente **constituição do objeto (`H-13`), constituição/pernas do BOLT (`H-12`), zero colisões 3D, direção da câmera no Rack Focus (`D-07`), tamanho legível de gauges (`D-03`) e safe zones** antes de gastar CPU no render final.
 2. **Render Sequencial + Package + Limiter (1 episódio por comando para folga de timeout):**
    ```bash
    # 1) Render (sozinho, ~7 min)
@@ -99,6 +103,11 @@ As regras estão estritamente divididas em:
 ---
 
 ## 6. Changelog
+
+### `v2.2.0` (2026-12-01) — Cinema Rack Focus, Câmera Coordenada, Gauges Mobile & BOLT v3 (`ep16+`)
+- **Adicionada `D-07` (Rack Focus + Câmera Alinhada + BOLT v3):** padroniza Rack Focus real de 4 estágios (`smootherstep`/`rack_focus_depth`), câmera orbitando/deslizando **na mesma direção** do objeto em foco (zero oclusão), BOLT fluido com respiração/balanço/transição em camadas (`inspect_lean` → `startle_recoil`) e folga espacial 3D anti-colisão (`>= 0.25`).
+- **Atualizada `D-03` e `D-04`:** gauges circulares de leitura mobile com **`radius >= 124` (`~250–272 px`)** e proibição de pílulas supérfluas de foco na HUD.
+- **Otimização `D-01`:** shading escalar, `add_cylinder` em lote com *backface culling* e pirâmide DoF half/quarter-res mantendo qualidade idêntica com render muito mais rápido. Coberto por `test_rack_focus_depth_of_field_and_industrial_primitives` e `test_bolt_fluid_pose_blending_and_smootherstep_rack_focus`.
 
 ### `v2.1.0` (2026-11-30) — Refatoração Pós-Auditoria de Constituição (`ep12`–`ep15 v3`)
 - **Refatorada `H-12` (Constituição do BOLT):** a regra v1.0/v2.0 que mandava usar `show_legs=False` em qualquer cena de carro/submarino foi **corrigida e escopada** com base nas revisões reais de `ep12 v2` e `ep13 v2` (onde o BOLT parecia amputado/flutuando em cortes abertos). Agora `show_legs=False` é restrito exclusivamente a escotilhas/cabines **opacas fechadas**; em cortes abertos é obrigatório usar `show_legs=True` (com novas poses `drive_car*` de pernas dobradas apoiadas nos pedais ou em pé sobre deck metálico real). Coberto pelo novo teste `test_bolt_drive_car_poses_include_bent_legs_and_stay_above_floor`.

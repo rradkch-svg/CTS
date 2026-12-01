@@ -1,0 +1,37 @@
+{
+  "mp4_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep18_jet_thrust_reverser/ep18_jet_thrust_reverser.mp4",
+  "passed": true,
+  "violations": [],
+  "ffprobe": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "video_codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "duration_s": 66.533,
+    "size_bytes": 21717384
+  },
+  "ebur128": {
+    "integrated_lufs": -14.4,
+    "lra_lu": 1.9,
+    "true_peak_dbtp": -1.0
+  },
+  "rms_scan": {
+    "min_rms_db": -35.6,
+    "median_rms_db": -17.43,
+    "silence_gap_timestamps_s": [],
+    "silence_gap_count": 0
+  },
+  "visual_standards": {
+    "cover_size": [
+      1080,
+      1920
+    ],
+    "cover_1x1_std": 77.81,
+    "script_format_clean": true
+  },
+  "reel_watch_stdout": null
+}
