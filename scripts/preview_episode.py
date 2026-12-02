@@ -72,15 +72,21 @@ def build_episode_preview(slug: str, out_path: Path) -> None:
         draw.line([(870, 0), (870, h)], fill=(255, 80, 100), width=3)
         panels.append(("B01 LATE • RACK PULL", img))
 
-    # Grid layout: 4 columns x 3 rows
+    # Grid layout: 4 columns x 3 rows + compact mobile Shorts-shelf (180x320) audit strip at bottom
+    from cts_factory.seo import check_youtube_title_front_load
+
     cols, rows = 4, 3
     tw, th = 324, 576
     pad = 18
     hdr = 68
-    sheet = Image.new("RGB", (cols * tw + (cols + 1) * pad, hdr + rows * th + (rows + 1) * pad), (9, 14, 24))
+    shelf_h = 418
+    sheet_w = cols * tw + (cols + 1) * pad
+    sheet_h = hdr + rows * th + (rows + 1) * pad + shelf_h
+    sheet = Image.new("RGB", (sheet_w, sheet_h), (9, 14, 24))
     draw = ImageDraw.Draw(sheet)
     fh = load_font(str(REPO_ROOT / "assets/fonts/Montserrat-Black.ttf"), 28)
     fs = load_font(str(REPO_ROOT / "assets/fonts/Montserrat-ExtraBold.ttf"), 16)
+    ft = load_font(str(REPO_ROOT / "assets/fonts/Montserrat-ExtraBold.ttf"), 14)
     draw.text((pad, 18), f"PRE-RENDER AUDIT — {slug.upper()} ({script.title})", fill=(0, 212, 255), font=fh)
 
     for i, (lbl, im) in enumerate(panels[: cols * rows]):
@@ -92,9 +98,55 @@ def build_episode_preview(slug: str, out_path: Path) -> None:
         draw.rectangle([x0, y0, x0 + tw, y0 + th], outline=(46, 130, 190), width=2)
         draw.text((x0 + 8, y0 + 6), lbl, fill=(240, 248, 255), font=fs)
 
+    # Bottom strip: 180x320 mobile YouTube Shorts shelf simulation (Cover vs Frame 0 vs B01 Late)
+    shelf_y0 = hdr + rows * th + (rows + 1) * pad + 6
+    front_load = check_youtube_title_front_load(script.title)
+    fl_tag = "FRONT-LOAD OK" if front_load["front_loaded"] else "FRONT-LOAD CHECK"
+    fl_col = (46, 229, 139) if front_load["front_loaded"] else (255, 196, 61)
+    draw.text(
+        (pad, shelf_y0),
+        f"MOBILE SHORTS SHELF (180x320) — {fl_tag}: \"{front_load['shelf_preview_35']}{'...' if len(script.title) > 35 else ''}\"",
+        fill=fl_col,
+        font=fs,
+    )
+
+    def _hero_lap(im: Image.Image) -> float:
+        try:
+            import cv2
+            import numpy as np
+
+            arr = np.asarray(im.convert("L"))
+            h_px, w_px = arr.shape
+            hero = arr[int(h_px * 0.27) : int(h_px * 0.71), int(w_px * 0.13) : int(w_px * 0.87)]
+            return float(cv2.Laplacian(hero, cv2.CV_64F).var())
+        except Exception:
+            return 0.0
+
+    shelf_candidates: list[tuple[str, Image.Image]] = []
+    if panels:
+        shelf_candidates.append(("COVER", panels[0][1]))
+    if len(panels) > 1:
+        shelf_candidates.append(("FRAME 0 (t=0.0s)", panels[1][1]))
+    if len(panels) > 2:
+        shelf_candidates.append((panels[-1][0][:18], panels[-1][1]))
+
+    shelf_preview_txt = front_load["shelf_preview_35"] + ("..." if len(script.title) > 35 else "")
+    for idx, (slbl, sim) in enumerate(shelf_candidates):
+        sx = pad + idx * (220 + pad)
+        sy = shelf_y0 + 30
+        thumb = sim.resize((180, 320), Image.Resampling.LANCZOS)
+        sheet.paste(thumb, (sx, sy))
+        draw.rectangle([sx, sy, sx + 180, sy + 320], outline=(80, 140, 200), width=2)
+        lap_val = _hero_lap(sim)
+        draw.rectangle([sx, sy, sx + 180, sy + 24], fill=(10, 18, 32))
+        draw.text((sx + 6, sy + 4), f"{slbl[:11]} L:{lap_val:.0f}", fill=(240, 248, 255), font=ft)
+        draw.text((sx, sy + 326), shelf_preview_txt[:22], fill=(230, 238, 248), font=ft)
+        if len(shelf_preview_txt) > 22:
+            draw.text((sx, sy + 344), shelf_preview_txt[22:44], fill=(180, 198, 220), font=ft)
+
     out_path.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out_path, optimize=True)
-    print(f"Saved preview sheet: {out_path} ({len(panels)} panels)")
+    print(f"Saved preview sheet: {out_path} ({len(panels)} panels + {len(shelf_candidates)} mobile shelf tiles)")
 
 
 if __name__ == "__main__":

@@ -349,7 +349,8 @@ def _build_channel_input(service: str, channel_id: str, payload: PublishPayload)
         post_input["metadata"] = {
             "youtube": {
                 "title": _sanitize_youtube_text(payload.youtube_title)[:100],
-                "categoryId": YOUTUBE_SCIENCE_TECH_CATEGORY_ID,
+                "categoryId": (payload.youtube_category_id or YOUTUBE_SCIENCE_TECH_CATEGORY_ID).strip()
+                or YOUTUBE_SCIENCE_TECH_CATEGORY_ID,
                 "privacy": "public",
                 "madeForKids": False,
                 "embeddable": True,

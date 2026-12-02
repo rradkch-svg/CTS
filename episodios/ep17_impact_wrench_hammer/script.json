@@ -11,7 +11,7 @@
   ],
   "publish_meta": {
     "youtube_title": "How an Impact Wrench BREAKS Rusted Bolts",
-    "youtube_description": "",
+    "youtube_description": "How does a cordless impact wrench deliver 1,200 ft-lb of torque without twisting your wrist? This 3D mechanical cutaway reveals the spring-loaded rotary hammer, V-cam groove, and anvil impact physics on FailSafe Lab.",
     "ig_tiktok_caption": "A three-foot breaker bar won't budge a rusted lug bolt — yet a cordless impact wrench snaps it loose in one second without twisting your wrist! Inside the nose cone hides a spring-loaded rotary steel hammer riding a V-shaped cam groove, striking the anvil 3,000 times a minute. Would you change a flat tire with only a manual lug wrench? Comment YES or NO.",
     "hashtags": [
       "#engineering",
@@ -24,7 +24,19 @@
     "pinned_comment": "Be honest — if you got a flat tire on a freezing highway, would you trust a tiny manual lug wrench or pack a cordless impact? Comment YES or NO",
     "related_video_slot": "ep18_jet_thrust_reverser",
     "schedule_hour": "12:00",
-    "ai_disclosure": false
+    "ai_disclosure": false,
+    "youtube_tags": [
+      "how an impact wrench works",
+      "impact wrench hammer mechanism",
+      "impact driver vs breaker bar",
+      "rotary hammer anvil physics",
+      "cordless impact wrench torque",
+      "power tool engineering",
+      "3d mechanical cutaway",
+      "mechanical engineering shorts",
+      "FailSafe Lab"
+    ],
+    "youtube_category_id": "28"
   },
   "beats": [
     {
@@ -35,8 +47,18 @@
       "camera_preset": "FRAME0_HERO",
       "scene_key": "impact_wrench_bolt_hero",
       "sfx_cues": [
-        { "name": "metal_clank", "offset_s": 2.4, "gain_db": -3.5, "pan": 0.1 },
-        { "name": "gear_ratchet", "offset_s": 2.7, "gain_db": -5.0, "pan": 0.15 }
+        {
+          "name": "metal_clank",
+          "offset_s": 2.4,
+          "gain_db": -3.5,
+          "pan": 0.1
+        },
+        {
+          "name": "gear_ratchet",
+          "offset_s": 2.7,
+          "gain_db": -5.0,
+          "pan": 0.15
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -49,8 +71,18 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "manual_wrist_kickback_compare",
       "sfx_cues": [
-        { "name": "whoosh_cut", "offset_s": 0.0, "gain_db": -8.0, "pan": 0.0 },
-        { "name": "alarm_ping", "offset_s": 2.8, "gain_db": -8.5, "pan": 0.0 }
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.0,
+          "gain_db": -8.0,
+          "pan": 0.0
+        },
+        {
+          "name": "alarm_ping",
+          "offset_s": 2.8,
+          "gain_db": -8.5,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -63,8 +95,18 @@
       "camera_preset": "EXPLODED_BLUEPRINT",
       "scene_key": "impact_hammer_exploded_3plane",
       "sfx_cues": [
-        { "name": "whoosh_cut", "offset_s": 0.1, "gain_db": -7.5, "pan": 0.0 },
-        { "name": "metal_clank", "offset_s": 2.5, "gain_db": -7.0, "pan": 0.0 }
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -7.5,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.5,
+          "gain_db": -7.0,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -77,8 +119,18 @@
       "camera_preset": "MACRO_CUTAWAY",
       "scene_key": "hammer_anvil_coupled_spin",
       "sfx_cues": [
-        { "name": "servo_hum", "offset_s": 0.4, "gain_db": -8.0, "pan": 0.0 },
-        { "name": "gear_ratchet", "offset_s": 2.2, "gain_db": -8.0, "pan": 0.0 }
+        {
+          "name": "servo_hum",
+          "offset_s": 0.4,
+          "gain_db": -8.0,
+          "pan": 0.0
+        },
+        {
+          "name": "gear_ratchet",
+          "offset_s": 2.2,
+          "gain_db": -8.0,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -91,8 +143,18 @@
       "camera_preset": "MACRO_CUTAWAY",
       "scene_key": "vgroove_cam_compresses_spring",
       "sfx_cues": [
-        { "name": "friction_screech", "offset_s": 0.8, "gain_db": -7.5, "pan": -0.1 },
-        { "name": "metal_clank", "offset_s": 2.4, "gain_db": -6.5, "pan": 0.0 }
+        {
+          "name": "friction_screech",
+          "offset_s": 0.8,
+          "gain_db": -7.5,
+          "pan": -0.1
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.4,
+          "gain_db": -6.5,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -105,8 +167,18 @@
       "camera_preset": "MACRO_CUTAWAY",
       "scene_key": "spring_launches_rotary_hammer",
       "sfx_cues": [
-        { "name": "whoosh_cut", "offset_s": 1.2, "gain_db": -6.5, "pan": 0.0 },
-        { "name": "servo_hum", "offset_s": 1.5, "gain_db": -7.5, "pan": 0.0 }
+        {
+          "name": "whoosh_cut",
+          "offset_s": 1.2,
+          "gain_db": -6.5,
+          "pan": 0.0
+        },
+        {
+          "name": "servo_hum",
+          "offset_s": 1.5,
+          "gain_db": -7.5,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -119,9 +191,24 @@
       "camera_preset": "IMPACT_CLOSEUP",
       "scene_key": "hammer_anvil_impact_sparks",
       "sfx_cues": [
-        { "name": "wedge_lock_slam", "offset_s": 0.2, "gain_db": -3.0, "pan": 0.15 },
-        { "name": "metal_clank", "offset_s": 1.6, "gain_db": -3.5, "pan": 0.15 },
-        { "name": "metal_clank", "offset_s": 2.8, "gain_db": -3.5, "pan": 0.15 }
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 0.2,
+          "gain_db": -3.0,
+          "pan": 0.15
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 1.6,
+          "gain_db": -3.5,
+          "pan": 0.15
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.8,
+          "gain_db": -3.5,
+          "pan": 0.15
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -134,8 +221,18 @@
       "camera_preset": "IMPACT_CLOSEUP",
       "scene_key": "airborne_hammer_zero_kickback",
       "sfx_cues": [
-        { "name": "wedge_lock_slam", "offset_s": 0.8, "gain_db": -3.5, "pan": 0.2 },
-        { "name": "gear_ratchet", "offset_s": 2.2, "gain_db": -5.5, "pan": 0.1 }
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 0.8,
+          "gain_db": -3.5,
+          "pan": 0.2
+        },
+        {
+          "name": "gear_ratchet",
+          "offset_s": 2.2,
+          "gain_db": -5.5,
+          "pan": 0.1
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -148,8 +245,18 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "impact_torque_comparison_bars",
       "sfx_cues": [
-        { "name": "whoosh_cut", "offset_s": 0.1, "gain_db": -8.0, "pan": 0.0 },
-        { "name": "ui_tick", "offset_s": 2.1, "gain_db": -9.0, "pan": 0.0 }
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -8.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.1,
+          "gain_db": -9.0,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -162,7 +269,12 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "verdict_cta_card",
       "sfx_cues": [
-        { "name": "ui_tick", "offset_s": 0.1, "gain_db": -9.5, "pan": 0.0 }
+        {
+          "name": "ui_tick",
+          "offset_s": 0.1,
+          "gain_db": -9.5,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.08

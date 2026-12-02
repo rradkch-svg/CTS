@@ -23,9 +23,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+from cts_factory.seo import pack_youtube_tags
 
 USER_AGENT = "FailSafeLab-CTS-Publisher/2.0"
 DEFAULT_UPLOAD_POST_ORIGIN = "https://api.upload-post.com"
@@ -56,6 +58,8 @@ class PublishPayload:
     timezone: str | None = None
     add_to_queue: bool = False
     youtube_playlist_id: str | None = None
+    youtube_tags_override: list[str] = field(default_factory=list)
+    youtube_category_id: str = YOUTUBE_SCIENCE_TECH_CATEGORY_ID
 
     @property
     def full_caption(self) -> str:
@@ -64,23 +68,14 @@ class PublishPayload:
         return f"{base}\n\n{tags}".strip() if tags else base
 
     def youtube_tags(self) -> list[str]:
-        """Clean hashtags into YouTube API tags (no '#', deduped, within YouTube's 500-char total budget)."""
-        raw_tags = [h.strip().lstrip("#") for h in self.hashtags if h.strip().lstrip("#")]
-        for extra in ("Shorts", "FailSafeLab", "Engineering"):
-            raw_tags.append(extra)
-        deduped: list[str] = []
-        seen: set[str] = set()
-        total_chars = 0
-        for tag in raw_tags:
-            key = tag.lower()
-            if key in seen:
-                continue
-            if total_chars + len(tag) + 1 > 450:
-                break
-            seen.add(key)
-            deduped.append(tag)
-            total_chars += len(tag) + 1
-        return deduped
+        """Return YouTube API tags (preferring explicit youtube_tags_override, within YouTube's 500-char +2 space-quote budget)."""
+        if self.youtube_tags_override:
+            raw_tags = [str(t).strip().lstrip("#") for t in self.youtube_tags_override if str(t).strip().lstrip("#")]
+        else:
+            raw_tags = [h.strip().lstrip("#") for h in self.hashtags if h.strip().lstrip("#")]
+            for extra in ("Shorts", "FailSafeLab", "Engineering"):
+                raw_tags.append(extra)
+        return pack_youtube_tags(raw_tags, max_chars=500)
 
 
 def _encode_multipart(

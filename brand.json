@@ -134,6 +134,11 @@
     "youtube_ai_disclosure_stylized_2d": false,
     "never_delete_stalled_shorts": true,
     "review_metrics_after_hours": 48,
-    "stayed_to_watch_target_pct": 75.0
+    "stayed_to_watch_target_pct": 75.0,
+    "youtube_category_id": "28",
+    "youtube_description_max_chars": 450,
+    "youtube_hd_warmup_minutes": 30,
+    "youtube_hide_likes_early_channel": true,
+    "youtube_allow_remix_default": true
   }
 }

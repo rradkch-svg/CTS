@@ -305,6 +305,8 @@ def _dispatch_single_item(
         timezone=(tz_name or "").strip() or None,
         add_to_queue=bool(add_to_queue),
         youtube_playlist_id=(os.environ.get("YOUTUBE_PLAYLIST_ID") or "").strip() or None,
+        youtube_tags_override=[str(t) for t in (meta.get("youtube_tags") or []) if str(t).strip()],
+        youtube_category_id=str(meta.get("youtube_category_id") or "28").strip() or "28",
     )
 
     if not effective_dry_run:

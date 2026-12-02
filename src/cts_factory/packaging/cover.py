@@ -160,7 +160,17 @@ def build_episode_package(
     sheet.save(preview_path, format="PNG", optimize=True)
 
     # --- Export publish_meta.json & PUBLISH_CHECKLIST.md ---
+    from cts_factory.seo import (
+        check_youtube_title_front_load,
+        pack_youtube_tags,
+        youtube_tag_budget_chars,
+    )
+
     pm = script.publish_meta
+    yt_tags = pack_youtube_tags(pm.youtube_tags, max_chars=500) if pm.youtube_tags else []
+    yt_tags_budget = youtube_tag_budget_chars(yt_tags)
+    yt_cat_id = (pm.youtube_category_id or brand.publishing.youtube_category_id or "28").strip() or "28"
+    front_load = check_youtube_title_front_load(pm.youtube_title)
     meta_payload = {
         "episode_id": script.episode_id,
         "slug": script.slug,
@@ -169,13 +179,21 @@ def build_episode_package(
         "language": brand.language,
         "youtube_title": pm.youtube_title,
         "youtube_title_length": len(pm.youtube_title),
+        "youtube_title_front_load": front_load,
         "youtube_description": pm.youtube_description,
+        "youtube_tags": yt_tags,
+        "youtube_tags_budget_chars": yt_tags_budget,
+        "youtube_category_id": yt_cat_id,
+        "thumbnail_frame_sec": pm.thumbnail_frame_sec,
         "ig_tiktok_caption": pm.ig_tiktok_caption,
         "hashtags": list(pm.hashtags),
         "pinned_comment": pm.pinned_comment,
         "related_video_slot": pm.related_video_slot,
         "schedule_hour": pm.schedule_hour,
         "ai_disclosure": pm.ai_disclosure,
+        "youtube_hd_warmup_minutes": brand.publishing.youtube_hd_warmup_minutes,
+        "youtube_hide_likes_early_channel": brand.publishing.youtube_hide_likes_early_channel,
+        "youtube_allow_remix_default": brand.publishing.youtube_allow_remix_default,
         "never_delete_stalled_shorts": brand.publishing.never_delete_stalled_shorts,
         "review_metrics_after_hours": brand.publishing.review_metrics_after_hours,
         "stayed_to_watch_target_pct": brand.publishing.stayed_to_watch_target_pct,
@@ -183,17 +201,52 @@ def build_episode_package(
     meta_path = episode_dir / "publish_meta.json"
     meta_path.write_text(json.dumps(meta_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
+    desc_display = (
+        pm.youtube_description.strip()
+        if pm.youtube_description.strip()
+        else "*(MISSING — add 1–2 natural English SEO sentences, 120–320 chars, 0 `#`, zero comma-list stuffing!)*"
+    )
+    tags_display = ", ".join(yt_tags) if yt_tags else "*(none configured — add 8–10 focused multi-word en-US engineering tags)*"
+    thumb_frame_line = (
+        f"`t = {pm.thumbnail_frame_sec:.1f}s` (auto-detected high-contrast frame) or upload `cover.jpg` (`1080x1920`) in Desktop Studio"
+        if pm.thumbnail_frame_sec is not None
+        else "Upload `cover.jpg` (`1080x1920`, verified against `cover_grid_preview.png`) in Desktop Studio (Nov 2026 native Shorts thumbnail)"
+    )
+    front_load_badge = (
+        f"PASS (`{front_load['shelf_preview_35']}`)"
+        if front_load["front_loaded"]
+        else f"CHECK (`{front_load['shelf_preview_35']}` — {'; '.join(front_load['warnings'])})"
+    )
+    hide_likes_note = (
+        "Optional `<1k`-sub A/B test: uncheck **Show how many viewers liked this video** in Studio (re-enable once likes > 50). *(Note: NO API supports this — `publicStatsViewable` does NOT hide likes.)*"
+        if brand.publishing.youtube_hide_likes_early_channel
+        else "Keep public like count visible."
+    )
+
     checklist_md = f"""# Publishing Checklist — `{script.slug}` ({brand.channel_name})
 
-## YouTube Shorts (Desktop Studio)
+## YouTube Shorts (Automated Buffer / Direct API + Studio Polish)
 - **Title ({len(pm.youtube_title)} / 50 chars, 1 ALL-CAPS, 0 `#`):** `{pm.youtube_title}`
-- **Description:** *(Leave minimal/blank for feed-driven story Shorts)*
-- **Thumbnail / Cover:** Upload `cover.png` (`1080x1920`, verified against `cover_grid_preview.png`)
-- **Related Video:** Link to `{pm.related_video_slot}`
-- **AI Disclosure Checkbox:** `{"Checked" if pm.ai_disclosure else "Unchecked (stylized 2.5D CAD vector animation)"}`
-- **Schedule:** Fixed daily slot at **`{pm.schedule_hour}`**
+- **Mobile Shelf Front-Load (35 chars):** {front_load_badge}
+- **Category ID:** `{yt_cat_id}` (`Science & Technology`)
+- **Description ({len(pm.youtube_description.strip())} chars, natural prose, 0 `#`, no keyword-stuffing lists):**
+  > {desc_display}
+- **YouTube Video Tags ({len(yt_tags)} tags, {yt_tags_budget} / 500 YouTube chars — copy-paste in Studio when using Buffer Free):**
+  > `{tags_display}`
+- **Thumbnail / Cover:** {thumb_frame_line}
+- **AI Disclosure Checkbox:** `{"Checked" if pm.ai_disclosure else "Unchecked (stylized 3D/2.5D CAD vector animation)"}`
+- **Automated Rolling Cadence:** **`14:17` & `19:17 America/Sao_Paulo`** (`12:17 PM` & `5:17 PM EST` / `09:17 AM` & `2:17 PM PST` — Buffer `customScheduled` 6-slot rolling horizon; legacy config slot `{pm.schedule_hour}`)
+- **Direct API HD Warmup (when using `direct` provider):** Upload `private` with `publishAt >= {brand.publishing.youtube_hd_warmup_minutes} min` lead time so 1080p HD + `thumbnails.set` finish before public release.
 - **First-Minute Pinned Comment:**
   > {pm.pinned_comment}
+
+## YouTube Studio Manual-Only Verification (Not Exposed by Buffer or YouTube Data API v3)
+- [ ] **Related Video:** Link to `{pm.related_video_slot}`
+- [ ] **Custom Shorts Thumbnail (Buffer uploads only):** Upload `cover.jpg` in Desktop Studio (or scrub to peak frame in YouTube app)
+- [ ] **Video Tags (Buffer uploads only):** Paste tags above under **Show more → Tags** (Buffer GraphQL API cannot send YouTube tags)
+- [ ] **Shorts Remixing:** Confirm **Allow video and audio remixing** stays ON (YouTube default during early growth)
+- [ ] **Comments & Paid Promo:** Confirm **Comments = On** and **Paid promotion = Unchecked**
+- [ ] **Early-Channel Like Count:** {hide_likes_note}
 
 ## TikTok (>61s Creator Rewards) & Instagram Reels
 - **Caption:**
@@ -203,7 +256,7 @@ def build_episode_package(
 ## 48-Hour Post-Publish Iteration Loop
 - **Rule:** NEVER delete or re-upload a stalled Short.
 - **Check at T+48h:**
-  1. **Stayed to watch (%):** Target **`>= {brand.publishing.stayed_to_watch_target_pct:.0f}%`** (if lower, strengthen Frame 0 + first 2s on next episode).
+  1. **Stayed to watch (%):** Target **`>= {brand.publishing.stayed_to_watch_target_pct:.0f}%`** (if lower, strengthen Frame 0 sharpness + first 2s on next episode).
   2. **Average view duration:** Target near **`100%`** of video length.
   3. **Retention curve drop-off second:** Identify the exact beat where viewers swipe away and tighten that beat structure on the next episode.
 """

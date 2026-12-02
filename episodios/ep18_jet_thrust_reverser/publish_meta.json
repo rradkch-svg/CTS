@@ -6,7 +6,31 @@
   "language": "en-US",
   "youtube_title": "How a 400-Ton Jet STOPS on a Wet Runway",
   "youtube_title_length": 39,
-  "youtube_description": "",
+  "youtube_title_front_load": {
+    "front_loaded": false,
+    "shelf_preview_35": "How a 400-Ton Jet STOPS on a Wet Ru",
+    "emphasis_word": "STOPS",
+    "emphasis_word_index": 5,
+    "emphasis_end_char": 23,
+    "warnings": [
+      "Emphasis word 'STOPS' sits at word #5 (recommend words 1..4 for mobile Shorts shelf legibility)."
+    ]
+  },
+  "youtube_description": "How does a 400-ton jumbo jet stop on a rain-slick runway without reversing its spinning turbine? This 3D aviation cutaway explains thrust reverser blocker doors, cascade vanes, and turbofan bypass air on FailSafe Lab.",
+  "youtube_tags": [
+    "how jet thrust reversers work",
+    "jet engine thrust reverser",
+    "cascade vanes blocker doors",
+    "turbofan bypass air explained",
+    "how airplanes stop on landing",
+    "aviation engineering cutaway",
+    "aircraft braking physics",
+    "jet engine animation 3d",
+    "FailSafe Lab"
+  ],
+  "youtube_tags_budget_chars": 253,
+  "youtube_category_id": "28",
+  "thumbnail_frame_sec": null,
   "ig_tiktok_caption": "When a 400-ton jumbo jet touches down at 170 MPH on a rain-slick runway, wheel brakes alone can hydroplane straight off the tarmac! Watch the engine cowling slide open: folding blocker doors slam shut inside the bypass duct and cascade vanes hurl freezing air FORWARD without ever reversing the spinning turbine! Would you fly in a thunderstorm landing? Comment YES or NO.",
   "hashtags": [
     "#engineering",
@@ -20,6 +44,9 @@
   "related_video_slot": "ep19_comet_square_windows",
   "schedule_hour": "12:00",
   "ai_disclosure": false,
+  "youtube_hd_warmup_minutes": 30,
+  "youtube_hide_likes_early_channel": true,
+  "youtube_allow_remix_default": true,
   "never_delete_stalled_shorts": true,
   "review_metrics_after_hours": 48,
   "stayed_to_watch_target_pct": 75.0

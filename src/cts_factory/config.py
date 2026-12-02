@@ -574,7 +574,7 @@ class RetentionRules(_DictLikeMixin):
 
 @dataclass
 class PublishingConfig(_DictLikeMixin):
-    """Publishing cadence, title rules, AI disclosure, and 48h review settings."""
+    """Publishing cadence, title rules, AI disclosure, SEO, and 48h review settings."""
 
     youtube_title_max_chars: int = 50
     youtube_title_hashtags: bool = False
@@ -585,6 +585,11 @@ class PublishingConfig(_DictLikeMixin):
     never_delete_stalled_shorts: bool = True
     review_metrics_after_hours: int = 48
     stayed_to_watch_target_pct: float = 75.0
+    youtube_category_id: str = "28"
+    youtube_description_max_chars: int = 450
+    youtube_hd_warmup_minutes: int = 30
+    youtube_hide_likes_early_channel: bool = False
+    youtube_allow_remix_default: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -597,6 +602,11 @@ class PublishingConfig(_DictLikeMixin):
             "never_delete_stalled_shorts": self.never_delete_stalled_shorts,
             "review_metrics_after_hours": self.review_metrics_after_hours,
             "stayed_to_watch_target_pct": self.stayed_to_watch_target_pct,
+            "youtube_category_id": self.youtube_category_id,
+            "youtube_description_max_chars": self.youtube_description_max_chars,
+            "youtube_hd_warmup_minutes": self.youtube_hd_warmup_minutes,
+            "youtube_hide_likes_early_channel": self.youtube_hide_likes_early_channel,
+            "youtube_allow_remix_default": self.youtube_allow_remix_default,
         }
 
     @classmethod
@@ -616,6 +626,13 @@ class PublishingConfig(_DictLikeMixin):
             never_delete_stalled_shorts=bool(mapping.get("never_delete_stalled_shorts", True)),
             review_metrics_after_hours=int(mapping.get("review_metrics_after_hours", 48)),
             stayed_to_watch_target_pct=float(mapping.get("stayed_to_watch_target_pct", 75.0)),
+            youtube_category_id=str(mapping.get("youtube_category_id", "28")),
+            youtube_description_max_chars=int(mapping.get("youtube_description_max_chars", 450)),
+            youtube_hd_warmup_minutes=int(mapping.get("youtube_hd_warmup_minutes", 30)),
+            youtube_hide_likes_early_channel=bool(
+                mapping.get("youtube_hide_likes_early_channel", False)
+            ),
+            youtube_allow_remix_default=bool(mapping.get("youtube_allow_remix_default", True)),
         )
 
 
@@ -734,6 +751,9 @@ class PublishMeta(_DictLikeMixin):
     related_video_slot: str
     schedule_hour: str
     ai_disclosure: bool = False
+    youtube_tags: list[str] = field(default_factory=list)
+    youtube_category_id: str = "28"
+    thumbnail_frame_sec: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -745,11 +765,16 @@ class PublishMeta(_DictLikeMixin):
             "related_video_slot": self.related_video_slot,
             "schedule_hour": self.schedule_hour,
             "ai_disclosure": self.ai_disclosure,
+            "youtube_tags": list(self.youtube_tags),
+            "youtube_category_id": self.youtube_category_id,
+            "thumbnail_frame_sec": self.thumbnail_frame_sec,
         }
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any] | None) -> PublishMeta:
         mapping = _ensure_mapping(data, "PublishMeta")
+        raw_tf = mapping.get("thumbnail_frame_sec")
+        thumb_sec = float(raw_tf) if raw_tf is not None else None
         return cls(
             youtube_title=str(mapping.get("youtube_title", "")),
             youtube_description=str(mapping.get("youtube_description", "")),
@@ -759,6 +784,11 @@ class PublishMeta(_DictLikeMixin):
             related_video_slot=str(mapping.get("related_video_slot", "")),
             schedule_hour=str(mapping.get("schedule_hour", "12:00")),
             ai_disclosure=bool(mapping.get("ai_disclosure", False)),
+            youtube_tags=[
+                str(t) for t in _ensure_sequence(mapping.get("youtube_tags"), "publish_meta.youtube_tags")
+            ],
+            youtube_category_id=str(mapping.get("youtube_category_id", "28")),
+            thumbnail_frame_sec=thumb_sec,
         )
 
 
@@ -1426,17 +1456,23 @@ def validate_script(script: EpisodeScript, brand: BrandConfig | None = None) -> 
         violations.append(f"title: {err}")
 
     # Publish meta
+    from cts_factory.seo import validate_youtube_description_seo, validate_youtube_tags
+
     pm = script.publish_meta
     if pm.youtube_title != script.title:
         violations.append("publish_meta.youtube_title must exactly match script.title.")
     if pm.ai_disclosure is not False:
         violations.append("publish_meta.ai_disclosure must be False for stylized 2.5D vector.")
-    if len(pm.youtube_description) > 200:
-        violations.append(
-            f"publish_meta.youtube_description too long ({len(pm.youtube_description)} > 200)."
-        )
-    if "#" in pm.youtube_description:
-        violations.append("publish_meta.youtube_description must not contain '#' hashtags.")
+    max_desc = brand.publishing.youtube_description_max_chars if brand else 450
+    for err in validate_youtube_description_seo(
+        pm.youtube_description,
+        require_non_empty=False,
+        max_chars=max_desc,
+    ):
+        violations.append(f"publish_meta.{err}")
+    if pm.youtube_tags:
+        for err in validate_youtube_tags(pm.youtube_tags):
+            violations.append(f"publish_meta.{err}")
     if not pm.ig_tiktok_caption.strip():
         violations.append("publish_meta.ig_tiktok_caption must not be empty.")
     if len(pm.hashtags) < 3:

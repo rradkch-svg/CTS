@@ -480,6 +480,8 @@ def test_direct_publisher_youtube_and_instagram_full_flow(
         if url == "https://upload.youtube.local/session/1" and method == "PUT":
             assert body == b"MP4DATA"
             return 200, {}, {"id": "YT_VID_001"}
+        if "part=processingDetails" in url and method == "GET":
+            return 200, {}, {"items": [{"processingDetails": {"processingStatus": "succeeded"}}]}
         if "thumbnails/set" in url:
             assert body == b"\xff\xd8\xffJPGDATA"
             return 200, {}, {"items": [{}]}
@@ -540,6 +542,8 @@ def test_direct_publisher_youtube_only_scheduled_and_partial_failure_safety(
             return 200, {"location": "https://upload.youtube.local/sched"}, {}
         if url == "https://upload.youtube.local/sched":
             return 200, {}, {"id": "YT_SCHED_77"}
+        if "part=processingDetails" in url and method == "GET":
+            return 200, {}, {"items": [{"processingDetails": {"processingStatus": "succeeded"}}]}
         if "thumbnails/set" in url:
             return 200, {}, {}
         raise AssertionError(f"Unexpected call: {method} {url}")
@@ -1405,6 +1409,8 @@ def test_direct_youtube_sanitizes_angle_brackets(tmp_path: Path, monkeypatch: py
             return 200, {"location": "https://upload.youtube.local/s1"}, {}
         if url == "https://upload.youtube.local/s1":
             return 200, {}, {"id": "YT_SAN_1"}
+        if "part=processingDetails" in url and method == "GET":
+            return 200, {}, {"items": [{"processingDetails": {"processingStatus": "succeeded"}}]}
         return 200, {}, {}
 
     with patch("cts_factory.publish.direct._http_call", side_effect=_fake_http):

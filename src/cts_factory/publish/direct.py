@@ -26,6 +26,10 @@ YOUTUBE_UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos"
 YOUTUBE_THUMBNAIL_URL = "https://www.googleapis.com/upload/youtube/v3/thumbnails/set"
 YOUTUBE_API_BASE = "https://www.googleapis.com/youtube/v3"
 YOUTUBE_SCIENCE_TECH_CATEGORY_ID = "28"
+YOUTUBE_THUMBNAIL_MAX_BYTES = 50 * 1024 * 1024  # Nov 2026 YouTube Data API v3 thumbnails.set cap
+YOUTUBE_MIN_HD_WARMUP_MINUTES = 30
+DEFAULT_YT_POLL_INTERVAL_S = 5.0
+DEFAULT_YT_POLL_TIMEOUT_S = 90.0
 DEFAULT_IG_GRAPH_VERSION = "v21.0"
 DEFAULT_IG_AUDIO_NAME = "FailSafe Lab Original Audio"
 DEFAULT_IG_POLL_INTERVAL_S = 5.0
@@ -108,8 +112,56 @@ def _sanitize_youtube_text(text: str) -> str:
     return text.replace("<", "(").replace(">", ")").strip()
 
 
+def _wait_for_youtube_processing(
+    video_id: str,
+    access_token: str,
+    *,
+    poll_interval_s: float | None = None,
+    poll_timeout_s: float | None = None,
+) -> tuple[bool, str]:
+    """Poll videos.list(part=processingDetails) until processingStatus == 'succeeded'.
+
+    Required by Google's Nov 3, 2026 YouTube Data API v3 Shorts custom thumbnail specification:
+    calling thumbnails.set before processing completes may fail to stick on Shorts.
+    """
+    if (os.environ.get("YOUTUBE_SKIP_THUMB_POLL") or "").strip() == "1":
+        return True, "skipped_by_env"
+
+    interval = (
+        poll_interval_s
+        if poll_interval_s is not None
+        else float(os.environ.get("YOUTUBE_THUMB_POLL_INTERVAL_S") or DEFAULT_YT_POLL_INTERVAL_S)
+    )
+    timeout = (
+        poll_timeout_s
+        if poll_timeout_s is not None
+        else float(os.environ.get("YOUTUBE_THUMB_POLL_TIMEOUT_S") or DEFAULT_YT_POLL_TIMEOUT_S)
+    )
+    deadline = time.monotonic() + max(0.0, timeout)
+    last_status = "unknown"
+
+    while True:
+        query = urllib.parse.urlencode({"part": "processingDetails", "id": video_id})
+        _, _, resp = _http_call(
+            "GET",
+            f"{YOUTUBE_API_BASE}/videos?{query}",
+            headers={"Authorization": f"Bearer {access_token}"},
+            timeout=30,
+        )
+        items = resp.get("items") or []
+        proc = (items[0].get("processingDetails") or {}) if items and isinstance(items[0], dict) else {}
+        last_status = str(proc.get("processingStatus") or "unknown").lower()
+        if last_status == "succeeded":
+            return True, last_status
+        if last_status in ("failed", "terminated"):
+            return False, last_status
+        if time.monotonic() >= deadline:
+            return False, f"timeout({last_status})"
+        time.sleep(max(0.0, min(interval, max(0.0, deadline - time.monotonic()))))
+
+
 def publish_youtube_direct(payload: "PublishPayload") -> dict[str, Any]:
-    """Upload a Short directly via YouTube Data API v3 (resumable binary upload + thumbnail + first comment + playlist)."""
+    """Upload a Short directly via YouTube Data API v3 (resumable binary upload + post-processing thumbnail + first comment + playlist)."""
     client_id, client_secret, refresh_token = _youtube_credentials()
     if not (client_id and client_secret and refresh_token):
         raise RuntimeError(
@@ -122,6 +174,22 @@ def publish_youtube_direct(payload: "PublishPayload") -> dict[str, Any]:
     lang_full = (payload.language or "en-US").strip()
     lang_short = lang_full.split("-")[0] or "en"
     is_scheduled = bool(payload.scheduled_date)
+    warnings: list[str] = []
+
+    if is_scheduled:
+        from datetime import UTC, datetime
+
+        try:
+            sched_dt = datetime.fromisoformat(str(payload.scheduled_date).strip())
+            if sched_dt.tzinfo is None:
+                sched_dt = sched_dt.replace(tzinfo=UTC)
+            lead_min = (sched_dt.astimezone(UTC) - datetime.now(UTC)).total_seconds() / 60.0
+            if 0 < lead_min < YOUTUBE_MIN_HD_WARMUP_MINUTES:
+                warnings.append(
+                    f"publishAt lead time is {lead_min:.1f}m (< {YOUTUBE_MIN_HD_WARMUP_MINUTES}m recommended for 1080p HD pre-processing)."
+                )
+        except ValueError:
+            pass
 
     status_block: dict[str, Any] = {
         "privacyStatus": "private" if is_scheduled else "public",
@@ -133,20 +201,25 @@ def publish_youtube_direct(payload: "PublishPayload") -> dict[str, Any]:
     if is_scheduled:
         status_block["publishAt"] = str(payload.scheduled_date).strip()
 
+    category_id = (payload.youtube_category_id or YOUTUBE_SCIENCE_TECH_CATEGORY_ID).strip() or YOUTUBE_SCIENCE_TECH_CATEGORY_ID
     metadata = {
         "snippet": {
             "title": _sanitize_youtube_text(payload.youtube_title)[:100],
             "description": _sanitize_youtube_text(payload.youtube_description),
             "tags": payload.youtube_tags(),
-            "categoryId": YOUTUBE_SCIENCE_TECH_CATEGORY_ID,
+            "categoryId": category_id,
             "defaultLanguage": lang_short,
             "defaultAudioLanguage": lang_full,
         },
         "status": status_block,
+        # Nov 16, 2026 YouTube Data API v3 update: hasPaidProductPlacement no longer defaults to false.
+        "paidProductPlacementDetails": {
+            "hasPaidProductPlacement": False,
+        },
     }
 
     # Step 1: Initiate resumable upload session
-    init_url = f"{YOUTUBE_UPLOAD_URL}?uploadType=resumable&part=snippet,status"
+    init_url = f"{YOUTUBE_UPLOAD_URL}?uploadType=resumable&part=snippet,status,paidProductPlacementDetails"
     _, init_headers, _ = _http_call(
         "POST",
         init_url,
@@ -180,17 +253,26 @@ def publish_youtube_direct(payload: "PublishPayload") -> dict[str, Any]:
         raise RuntimeError(f"YouTube upload completed without returning a video id: {video_resp}")
 
     video_url = f"https://www.youtube.com/shorts/{video_id}"
-    warnings: list[str] = []
     thumbnail_set = False
     first_comment_id: str | None = None
     playlists_added: list[str] = []
 
-    # Step 3 (best-effort): Set custom thumbnail (cover.jpg preferred; <= 2 MB YouTube limit)
+    # Step 3 (best-effort): Poll processingDetails until succeeded (Nov 3, 2026 Shorts spec), then set custom thumbnail (<= 50 MB)
     thumb_path = payload.cover_jpg_path if (payload.cover_jpg_path and payload.cover_jpg_path.is_file()) else payload.cover_path
     if thumb_path and thumb_path.is_file():
         thumb_mime = "image/jpeg" if thumb_path.suffix.lower() in (".jpg", ".jpeg") else "image/png"
         thumb_bytes = thumb_path.read_bytes()
-        if len(thumb_bytes) <= 2 * 1024 * 1024:
+        if len(thumb_bytes) <= YOUTUBE_THUMBNAIL_MAX_BYTES:
+            try:
+                proc_ok, proc_status = _wait_for_youtube_processing(video_id, access_token)
+                if not proc_ok:
+                    warnings.append(
+                        f"youtube processing did not finish before thumbnail upload ({proc_status}); attempting thumbnails.set anyway"
+                    )
+            except Exception as exc:
+                warnings.append(
+                    f"youtube processing poll skipped ({exc}); attempting thumbnails.set anyway"
+                )
             try:
                 thumb_url = f"{YOUTUBE_THUMBNAIL_URL}?{urllib.parse.urlencode({'videoId': video_id, 'uploadType': 'media'})}"
                 _http_call(
@@ -208,7 +290,7 @@ def publish_youtube_direct(payload: "PublishPayload") -> dict[str, Any]:
             except Exception as exc:
                 warnings.append(f"youtube thumbnail skipped (video already published): {exc}")
         else:
-            warnings.append(f"youtube thumbnail skipped: {thumb_path.name} exceeds 2 MB limit")
+            warnings.append(f"youtube thumbnail skipped: {thumb_path.name} exceeds 50 MB limit")
 
     # Step 4 (best-effort): Post first comment (requires youtube.force-ssl scope; never fails publish)
     if payload.pinned_comment.strip() and not is_scheduled:

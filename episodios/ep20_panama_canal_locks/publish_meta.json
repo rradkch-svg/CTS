@@ -6,7 +6,31 @@
   "language": "en-US",
   "youtube_title": "How the Panama Canal LIFTS Ships With Zero Pumps",
   "youtube_title_length": 48,
-  "youtube_description": "",
+  "youtube_title_front_load": {
+    "front_loaded": false,
+    "shelf_preview_35": "How the Panama Canal LIFTS Ships Wi",
+    "emphasis_word": "LIFTS",
+    "emphasis_word_index": 5,
+    "emphasis_end_char": 26,
+    "warnings": [
+      "Emphasis word 'LIFTS' sits at word #5 (recommend words 1..4 for mobile Shorts shelf legibility)."
+    ]
+  },
+  "youtube_description": "How does the Panama Canal lift 100,000-ton container ships 85 feet above sea level using zero water pumps? This 3D civil-engineering cutaway explains Gatun Lake gravity culverts and V-shaped miter gates on FailSafe Lab.",
+  "youtube_tags": [
+    "how panama canal locks work",
+    "panama canal zero pumps",
+    "gatun lake gravity locks",
+    "panama canal miter gates",
+    "how ships cross panama canal",
+    "civil engineering cutaway",
+    "hydrostatic lock physics",
+    "mega engineering explained",
+    "FailSafe Lab"
+  ],
+  "youtube_tags_budget_chars": 239,
+  "youtube_category_id": "28",
+  "thumbnail_frame_sec": null,
   "ig_tiktok_caption": "Every single day, the Panama Canal lifts 100,000-ton container ships 85 feet above sea level using ZERO electric water pumps! How? A massive rainwater lake sits on top of the mountain — open giant underground gravity culverts and 52 million gallons rush in naturally, while V-shaped miter gates actually seal tighter the harder water pushes! Would you cross the canal on deck? Comment YES or NO.",
   "hashtags": [
     "#engineering",
@@ -20,6 +44,9 @@
   "related_video_slot": "ep21_manual_gearbox_synchro",
   "schedule_hour": "12:00",
   "ai_disclosure": false,
+  "youtube_hd_warmup_minutes": 30,
+  "youtube_hide_likes_early_channel": true,
+  "youtube_allow_remix_default": true,
   "never_delete_stalled_shorts": true,
   "review_metrics_after_hours": 48,
   "stayed_to_watch_target_pct": 75.0

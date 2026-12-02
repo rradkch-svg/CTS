@@ -2,6 +2,9 @@
   "mp4_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep20_panama_canal_locks/ep20_panama_canal_locks.mp4",
   "passed": true,
   "violations": [],
+  "advisories": [
+    "Title front-load: Emphasis word 'LIFTS' sits at word #5 (recommend words 1..4 for mobile Shorts shelf legibility)."
+  ],
   "ffprobe": {
     "width": 1080,
     "height": 1920,
@@ -12,7 +15,8 @@
     "audio_sample_rate": 48000,
     "audio_channels": 2,
     "duration_s": 68.067,
-    "size_bytes": 15759402
+    "size_bytes": 15759402,
+    "faststart_moov_before_mdat": true
   },
   "ebur128": {
     "integrated_lufs": -14.8,
@@ -30,8 +34,35 @@
       1080,
       1920
     ],
-    "cover_1x1_std": 62.55,
+    "cover_1x1_std": 62.54,
+    "cover_jpg_bytes": 204281,
+    "frame0_qa": {
+      "available": true,
+      "frame0_luma_mean": 43.18,
+      "frame0_std": 40.68,
+      "frame0_hero_lap_var": 244.16,
+      "frame0_shelf_180x320_std": 39.36,
+      "best_thumbnail_frame_sec": 1.0,
+      "best_thumbnail_hero_lap_var": 481.55
+    },
     "script_format_clean": true
+  },
+  "seo_metadata": {
+    "youtube_title_length": 48,
+    "title_front_load": {
+      "front_loaded": false,
+      "shelf_preview_35": "How the Panama Canal LIFTS Ships Wi",
+      "emphasis_word": "LIFTS",
+      "emphasis_word_index": 5,
+      "emphasis_end_char": 26,
+      "warnings": [
+        "Emphasis word 'LIFTS' sits at word #5 (recommend words 1..4 for mobile Shorts shelf legibility)."
+      ]
+    },
+    "youtube_description_chars": 219,
+    "youtube_tags_count": 9,
+    "youtube_tags_budget_chars": 239,
+    "youtube_category_id": "28"
   },
   "reel_watch_stdout": null
 }
