@@ -14,7 +14,19 @@ from cts_factory.engine.renderer import render_episode_video
 from cts_factory.episodes import get_scene
 from cts_factory.packaging.banner import build_channel_banner
 from cts_factory.packaging.cover import build_episode_package
-from cts_factory.publish import run_publish_batch, sync_publish_queue
+from cts_factory.publish import (
+    DEFAULT_DAILY_SLOTS,
+    DEFAULT_HORIZON_SLOTS,
+    DEFAULT_MAX_BUFFER_QUEUE,
+    DEFAULT_MAX_PER_DAY,
+    DEFAULT_TIMEZONE,
+    PublishQueue,
+    format_step_summary,
+    merge_queue_states,
+    run_publish_batch,
+    run_refill_schedule,
+    sync_publish_queue,
+)
 from cts_factory.qa.validator import run_episode_qa
 
 
@@ -38,19 +50,66 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("publish-sync", help="Sync publish_queue.json with all QA-passed episodes")
 
     p_pub = sub.add_parser("publish", help="Auto-publish pending QA-passed episodes via unified connector")
-    p_pub.add_argument("--check-account", action="store_true", help="Inspect Upload-Post profiles & connected accounts")
+    p_pub.add_argument(
+        "--check-account",
+        action="store_true",
+        help="Read-only diagnostic: inspect configured Buffer, direct (YouTube/Instagram), or Upload-Post accounts",
+    )
+    p_pub.add_argument(
+        "--refill-schedule",
+        action="store_true",
+        help="Refill rolling native schedule horizon (e.g. Buffer customScheduled at 14:17 & 19:17 BRT)",
+    )
+    p_pub.add_argument(
+        "--horizon-slots",
+        type=int,
+        default=DEFAULT_HORIZON_SLOTS,
+        help=f"Target future scheduled slots in --refill-schedule (default: {DEFAULT_HORIZON_SLOTS})",
+    )
+    p_pub.add_argument(
+        "--daily-slots",
+        default=",".join(DEFAULT_DAILY_SLOTS),
+        help=f"Comma-separated local HH:MM publish slots (default: {','.join(DEFAULT_DAILY_SLOTS)})",
+    )
+    p_pub.add_argument(
+        "--max-per-day",
+        type=int,
+        default=DEFAULT_MAX_PER_DAY,
+        help=f"Maximum posts per UTC and local calendar day (default: {DEFAULT_MAX_PER_DAY})",
+    )
+    p_pub.add_argument(
+        "--max-buffer-queue",
+        type=int,
+        default=DEFAULT_MAX_BUFFER_QUEUE,
+        help=f"Safety ceiling for Buffer queued posts per channel (default: {DEFAULT_MAX_BUFFER_QUEUE})",
+    )
     p_pub.add_argument("--count", type=int, default=1, help="Max episodes to publish in this run (default: 1)")
     p_pub.add_argument("--episode", default=None, help="Optional single episode slug to publish")
     p_pub.add_argument("--batch", default=None, help="Optional batch tag filter (e.g. launch-3, daily)")
     p_pub.add_argument("--platforms", default=None, help="Optional comma-separated platform override")
     p_pub.add_argument("--scheduled-date", default=None, help="Optional ISO-8601 schedule timestamp")
-    p_pub.add_argument("--timezone", default=None, help="Optional IANA timezone (e.g. America/Sao_Paulo)")
-    p_pub.add_argument("--add-to-queue", action="store_true", help="Schedule in Upload-Post next queue slot")
+    p_pub.add_argument("--timezone", default=None, help=f"Optional IANA timezone (e.g. {DEFAULT_TIMEZONE})")
+    p_pub.add_argument("--add-to-queue", action="store_true", help="Schedule in Buffer/Upload-Post next queue slot")
     p_pub.add_argument("--retry-failed", action="store_true", help="Retry previously failed queue items")
+    p_pub.add_argument(
+        "--retry-partial",
+        action="store_true",
+        help="Retry ONLY missing platforms on partially published episodes without duplicating succeeded ones",
+    )
+    p_pub.add_argument(
+        "--merge-queue",
+        default=None,
+        help="Conflict-safe merge: apply updated queue snapshot JSON onto local publish_queue.json",
+    )
+    p_pub.add_argument(
+        "--summary-file",
+        default=None,
+        help="Optional Markdown file path (e.g. $GITHUB_STEP_SUMMARY) to append a run summary",
+    )
     p_pub.add_argument(
         "--provider",
         default="auto",
-        help="Connector: auto | upload_post | postiz | ayrshare | webhook | dry_run",
+        help="Connector: auto | buffer | direct | upload_post | postiz | ayrshare | webhook | dry_run",
     )
     p_pub.add_argument("--dry-run", action="store_true", help="Validate & preview payload without calling external API")
 
@@ -89,6 +148,7 @@ def main(argv: list[str] | None = None) -> int:
             "pending": sum(1 for i in queue.items if i.status == "pending"),
             "published": sum(1 for i in queue.items if i.status == "published"),
             "scheduled": sum(1 for i in queue.items if i.status == "scheduled"),
+            "partial": sum(1 for i in queue.items if i.status == "partial"),
             "failed": sum(1 for i in queue.items if i.status == "failed"),
             "queue_file": str(root / "publish_queue.json"),
         }
@@ -96,6 +156,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.cmd == "publish":
+        qpath = root / "publish_queue.json"
+        summary_tz = args.timezone or DEFAULT_TIMEZONE
+        if args.merge_queue:
+            merged = merge_queue_states(PublishQueue.load(qpath), PublishQueue.load(Path(args.merge_queue)))
+            merged.save(qpath)
+            print(json.dumps({"merged": True, "total": len(merged.items), "queue_file": str(qpath)}, indent=2))
+            return 0
         if args.check_account:
             from cts_factory.publish import inspect_publish_account
 
@@ -103,20 +170,41 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(info, indent=2, ensure_ascii=False))
             return 0 if not info.get("resolution_error") else 2
         platforms_override = [p.strip().lower() for p in (args.platforms or "").split(",") if p.strip()] or None
-        res = run_publish_batch(
-            repo_root=root,
-            count=args.count,
-            episode=args.episode or None,
-            batch=args.batch or None,
-            provider=args.provider,
-            dry_run=bool(args.dry_run),
-            platforms_override=platforms_override,
-            scheduled_date=args.scheduled_date or None,
-            tz_name=args.timezone or None,
-            add_to_queue=bool(args.add_to_queue),
-            retry_failed=bool(args.retry_failed),
-        )
+        if args.refill_schedule:
+            res = run_refill_schedule(
+                repo_root=root,
+                horizon_slots=args.horizon_slots,
+                daily_slots=args.daily_slots,
+                max_per_day=args.max_per_day,
+                tz_name=summary_tz,
+                max_buffer_queue=args.max_buffer_queue,
+                provider=args.provider,
+                dry_run=bool(args.dry_run),
+                platforms_override=platforms_override,
+                batch=args.batch or None,
+            )
+        else:
+            res = run_publish_batch(
+                repo_root=root,
+                count=args.count,
+                episode=args.episode or None,
+                batch=args.batch or None,
+                provider=args.provider,
+                dry_run=bool(args.dry_run),
+                platforms_override=platforms_override,
+                scheduled_date=args.scheduled_date or None,
+                tz_name=args.timezone or None,
+                add_to_queue=bool(args.add_to_queue),
+                retry_failed=bool(args.retry_failed),
+                retry_partial=bool(args.retry_partial),
+            )
         print(json.dumps(res, indent=2, ensure_ascii=False))
+        if args.summary_file:
+            queue_for_summary = sync_publish_queue(root, queue_path=qpath, save=False)
+            spath = Path(args.summary_file)
+            spath.parent.mkdir(parents=True, exist_ok=True)
+            with spath.open("a", encoding="utf-8") as fh:
+                fh.write(format_step_summary(res, queue_for_summary, tz_name=summary_tz).rstrip() + "\n\n")
         return 0 if res["failures"] == 0 else 2
 
     brand, script, ep_dir = _load_brand_and_script(args.episode)

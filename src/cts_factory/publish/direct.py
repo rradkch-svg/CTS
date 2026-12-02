@@ -103,6 +103,11 @@ def _refresh_youtube_access_token(client_id: str, client_secret: str, refresh_to
     return token
 
 
+def _sanitize_youtube_text(text: str) -> str:
+    """YouTube Data API v3 rejects '<' and '>' characters in titles/descriptions."""
+    return text.replace("<", "(").replace(">", ")").strip()
+
+
 def publish_youtube_direct(payload: "PublishPayload") -> dict[str, Any]:
     """Upload a Short directly via YouTube Data API v3 (resumable binary upload + thumbnail + first comment + playlist)."""
     client_id, client_secret, refresh_token = _youtube_credentials()
@@ -130,8 +135,8 @@ def publish_youtube_direct(payload: "PublishPayload") -> dict[str, Any]:
 
     metadata = {
         "snippet": {
-            "title": payload.youtube_title[:100],
-            "description": payload.youtube_description,
+            "title": _sanitize_youtube_text(payload.youtube_title)[:100],
+            "description": _sanitize_youtube_text(payload.youtube_description),
             "tags": payload.youtube_tags(),
             "categoryId": YOUTUBE_SCIENCE_TECH_CATEGORY_ID,
             "defaultLanguage": lang_short,

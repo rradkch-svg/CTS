@@ -2,6 +2,9 @@
 
 Uses strictly Python standard library (urllib.request) — zero extra pip dependencies required in GitHub Actions.
 Supported providers (set via PUBLISH_PROVIDER env/secret):
+  - buffer      : Buffer Public GraphQL API (100% Free tier: 3 channels YouTube + TikTok + Instagram,
+                  native customScheduled with exact dueAt timestamps, up to 10 queued posts/channel)
+  - direct      : Direct official APIs (YouTube Data API v3 binary upload + Meta Instagram Graph API)
   - upload_post : Upload-Post.com official v1 API (profile auto-discovery, multipart video + custom covers,
                   platform-specific captions/titles, YouTube Shorts metadata, Idempotency-Key, async status polling,
                   native scheduling)
