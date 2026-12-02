@@ -711,7 +711,7 @@
     {
       "episode_id": "ep15",
       "slug": "ep15_skyscraper_mass_damper",
-      "status": "pending",
+      "status": "published",
       "platforms": [
         "youtube",
         "tiktok",
@@ -719,9 +719,51 @@
       ],
       "batch": "daily",
       "publish_after_utc": null,
-      "published_at_utc": null,
-      "provider": null,
-      "external_ids": {},
+      "published_at_utc": "2026-12-02T17:29:01Z",
+      "provider": "buffer",
+      "external_ids": {
+        "ok": true,
+        "provider": "buffer",
+        "dispatch_state": "published",
+        "effective_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "succeeded_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "results": {
+          "youtube": {
+            "success": true,
+            "channel_id": "6b09076c8541f09ecbbbaae1",
+            "channel_name": "FailSafe Lab",
+            "post_id": "6b1055464eac4bd151507598",
+            "status": "sent",
+            "due_at": "2026-12-02T17:28:38.302Z"
+          },
+          "tiktok": {
+            "success": true,
+            "channel_id": "6b09087f8541f09ecbbbb1ec",
+            "channel_name": "failsafe.lab",
+            "post_id": "6b1055484974c2e1ff674ce4",
+            "status": "sending",
+            "due_at": "2026-12-02T17:28:40.813Z"
+          },
+          "instagram": {
+            "success": true,
+            "channel_id": "6b0907358541f09ecbbba952",
+            "channel_name": "failsafelab",
+            "post_id": "6b1055534eac4bd151507a80",
+            "status": "sending",
+            "due_at": "2026-12-02T17:28:51.421Z"
+          }
+        },
+        "notes": [],
+        "warnings": []
+      },
       "last_error": null
     },
     {
