@@ -653,7 +653,7 @@
     {
       "episode_id": "ep14",
       "slug": "ep14_bullet_train_nose_boom",
-      "status": "pending",
+      "status": "published",
       "platforms": [
         "youtube",
         "tiktok",
@@ -661,9 +661,51 @@
       ],
       "batch": "daily",
       "publish_after_utc": null,
-      "published_at_utc": null,
-      "provider": null,
-      "external_ids": {},
+      "published_at_utc": "2026-12-02T14:28:50Z",
+      "provider": "buffer",
+      "external_ids": {
+        "ok": true,
+        "provider": "buffer",
+        "dispatch_state": "published",
+        "effective_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "succeeded_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "results": {
+          "youtube": {
+            "success": true,
+            "channel_id": "6b09076c8541f09ecbbbaae1",
+            "channel_name": "FailSafe Lab",
+            "post_id": "6b102b0ab0432699913db0f3",
+            "status": "sent",
+            "due_at": "2026-12-02T14:28:26.728Z"
+          },
+          "tiktok": {
+            "success": true,
+            "channel_id": "6b09087f8541f09ecbbbb1ec",
+            "channel_name": "failsafe.lab",
+            "post_id": "6b102b0d5bba1b9c9373377b",
+            "status": "sending",
+            "due_at": "2026-12-02T14:28:29.461Z"
+          },
+          "instagram": {
+            "success": true,
+            "channel_id": "6b0907358541f09ecbbba952",
+            "channel_name": "failsafelab",
+            "post_id": "6b102b180601ddd966009659",
+            "status": "sending",
+            "due_at": "2026-12-02T14:28:40.197Z"
+          }
+        },
+        "notes": [],
+        "warnings": []
+      },
       "last_error": null
     },
     {
