@@ -19,6 +19,8 @@
       "batch": "launch-3",
       "publish_after_utc": null,
       "published_at_utc": "2026-11-25T16:24:39Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "upload_post",
       "external_ids": {
         "ok": true,
@@ -42,6 +44,9 @@
           "job_id": "bc80d28327d54b1fa021f474abd1ce69"
         }
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
@@ -56,6 +61,8 @@
       "batch": "launch-3",
       "publish_after_utc": null,
       "published_at_utc": "2026-11-25T16:24:45Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "upload_post",
       "external_ids": {
         "ok": true,
@@ -79,6 +86,9 @@
           "job_id": "70319ba74e33497e94454c295fb68a66"
         }
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
@@ -93,6 +103,8 @@
       "batch": "launch-3",
       "publish_after_utc": null,
       "published_at_utc": "2026-11-25T16:24:52Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "upload_post",
       "external_ids": {
         "ok": true,
@@ -116,6 +128,9 @@
           "job_id": "b644db67a94e414aa5f08cdfe456ea20"
         }
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
@@ -130,6 +145,8 @@
       "batch": "daily",
       "publish_after_utc": null,
       "published_at_utc": "2026-11-25T23:27:11Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "upload_post",
       "external_ids": {
         "ok": true,
@@ -154,6 +171,9 @@
           "job_id": "befcbe10b3974b309bb71d6e09fe2480"
         }
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
@@ -168,6 +188,8 @@
       "batch": "daily",
       "publish_after_utc": null,
       "published_at_utc": "2026-11-26T23:26:49Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "upload_post",
       "external_ids": {
         "ok": true,
@@ -192,6 +214,9 @@
           "job_id": "078b352f89b54ad79a01978edffd81e7"
         }
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
@@ -206,6 +231,8 @@
       "batch": "daily",
       "publish_after_utc": null,
       "published_at_utc": "2026-11-27T04:40:10Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "buffer",
       "external_ids": {
         "ok": true,
@@ -246,6 +273,9 @@
           "instagram": "Buffer rejected instagram post: Invalid post: First comment requires a paid plan. Please upgrade to use this feature."
         }
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
@@ -260,6 +290,8 @@
       "batch": "daily",
       "publish_after_utc": null,
       "published_at_utc": "2026-11-27T17:35:57Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "buffer",
       "external_ids": {
         "ok": true,
@@ -304,6 +336,9 @@
         "notes": [],
         "warnings": []
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
@@ -318,6 +353,8 @@
       "batch": "daily",
       "publish_after_utc": null,
       "published_at_utc": "2026-11-27T17:36:19Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "buffer",
       "external_ids": {
         "ok": true,
@@ -358,6 +395,9 @@
           "youtube": "Buffer rejected youtube post: You have already scheduled the maximum number of posts YouTube allows in a day (2). Please consider scheduling this post for another day."
         }
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
@@ -372,6 +412,8 @@
       "batch": "daily",
       "publish_after_utc": null,
       "published_at_utc": "2026-11-28T22:49:51Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "buffer",
       "external_ids": {
         "ok": true,
@@ -416,6 +458,9 @@
         "notes": [],
         "warnings": []
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
@@ -430,6 +475,8 @@
       "batch": "daily",
       "publish_after_utc": null,
       "published_at_utc": "2026-11-29T23:10:38Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "buffer",
       "external_ids": {
         "ok": true,
@@ -474,6 +521,9 @@
         "notes": [],
         "warnings": []
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
@@ -488,6 +538,8 @@
       "batch": "daily",
       "publish_after_utc": null,
       "published_at_utc": "2026-11-30T18:34:16Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "buffer",
       "external_ids": {
         "ok": true,
@@ -532,6 +584,9 @@
         "notes": [],
         "warnings": []
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
@@ -546,6 +601,8 @@
       "batch": "daily",
       "publish_after_utc": null,
       "published_at_utc": "2026-12-01T07:46:12Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "buffer",
       "external_ids": {
         "ok": true,
@@ -590,6 +647,9 @@
         "notes": [],
         "warnings": []
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
@@ -604,6 +664,8 @@
       "batch": "daily",
       "publish_after_utc": null,
       "published_at_utc": "2026-12-01T10:55:48Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "buffer",
       "external_ids": {
         "ok": true,
@@ -648,6 +710,9 @@
         "notes": [],
         "warnings": []
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
@@ -662,6 +727,8 @@
       "batch": "daily",
       "publish_after_utc": null,
       "published_at_utc": "2026-12-02T14:28:50Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "buffer",
       "external_ids": {
         "ok": true,
@@ -706,6 +773,9 @@
         "notes": [],
         "warnings": []
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
@@ -720,6 +790,8 @@
       "batch": "daily",
       "publish_after_utc": null,
       "published_at_utc": "2026-12-02T17:29:01Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "buffer",
       "external_ids": {
         "ok": true,
@@ -764,6 +836,9 @@
         "notes": [],
         "warnings": []
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
@@ -778,6 +853,8 @@
       "batch": "daily",
       "publish_after_utc": null,
       "published_at_utc": "2026-12-03T18:51:41Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "buffer",
       "external_ids": {
         "ok": true,
@@ -822,6 +899,9 @@
         "notes": [],
         "warnings": []
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
@@ -836,6 +916,8 @@
       "batch": "daily",
       "publish_after_utc": null,
       "published_at_utc": "2026-12-03T21:34:18Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "buffer",
       "external_ids": {
         "ok": true,
@@ -880,6 +962,9 @@
         "notes": [],
         "warnings": []
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
@@ -894,6 +979,8 @@
       "batch": "daily",
       "publish_after_utc": null,
       "published_at_utc": "2026-12-04T11:04:14Z",
+      "scheduled_for_utc": null,
+      "slot_key": null,
       "provider": "buffer",
       "external_ids": {
         "ok": true,
@@ -938,12 +1025,15 @@
         "notes": [],
         "warnings": []
       },
+      "succeeded_platforms": [],
+      "failed_platforms": {},
+      "attempts": 0,
       "last_error": null
     },
     {
       "episode_id": "ep19",
       "slug": "ep19_comet_square_windows",
-      "status": "pending",
+      "status": "scheduled",
       "platforms": [
         "youtube",
         "tiktok",
@@ -951,15 +1041,72 @@
       ],
       "batch": "daily",
       "publish_after_utc": null,
-      "published_at_utc": null,
-      "provider": null,
-      "external_ids": {},
+      "published_at_utc": "2026-12-04T16:41:07Z",
+      "scheduled_for_utc": "2026-12-04T17:17:00Z",
+      "slot_key": "2026-12-04@14:17@America/Sao_Paulo",
+      "provider": "buffer",
+      "external_ids": {
+        "ok": true,
+        "provider": "buffer",
+        "dispatch_state": "scheduled",
+        "share_modes": [
+          "customScheduled"
+        ],
+        "effective_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "succeeded_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "results": {
+          "youtube": {
+            "success": true,
+            "channel_id": "6b09076c8541f09ecbbbaae1",
+            "channel_name": "FailSafe Lab",
+            "post_id": "6b12ed21aff190f1c340165a",
+            "status": "scheduled",
+            "due_at": "2026-12-04T17:17:00.000Z",
+            "mode": "customScheduled"
+          },
+          "tiktok": {
+            "success": true,
+            "channel_id": "6b09087f8541f09ecbbbb1ec",
+            "channel_name": "failsafe.lab",
+            "post_id": "6b12ed22aff190f1c3401725",
+            "status": "scheduled",
+            "due_at": "2026-12-04T17:17:00.000Z",
+            "mode": "customScheduled"
+          },
+          "instagram": {
+            "success": true,
+            "channel_id": "6b0907358541f09ecbbba952",
+            "channel_name": "failsafelab",
+            "post_id": "6b12ed2354549588972b7a44",
+            "status": "scheduled",
+            "due_at": "2026-12-04T17:17:00.000Z",
+            "mode": "customScheduled"
+          }
+        },
+        "notes": [],
+        "warnings": []
+      },
+      "succeeded_platforms": [
+        "youtube",
+        "tiktok",
+        "instagram"
+      ],
+      "failed_platforms": {},
+      "attempts": 1,
       "last_error": null
     },
     {
       "episode_id": "ep20",
       "slug": "ep20_panama_canal_locks",
-      "status": "pending",
+      "status": "scheduled",
       "platforms": [
         "youtube",
         "tiktok",
@@ -967,15 +1114,72 @@
       ],
       "batch": "daily",
       "publish_after_utc": null,
-      "published_at_utc": null,
-      "provider": null,
-      "external_ids": {},
+      "published_at_utc": "2026-12-04T16:41:10Z",
+      "scheduled_for_utc": "2026-12-05T17:17:00Z",
+      "slot_key": "2026-12-05@14:17@America/Sao_Paulo",
+      "provider": "buffer",
+      "external_ids": {
+        "ok": true,
+        "provider": "buffer",
+        "dispatch_state": "scheduled",
+        "share_modes": [
+          "customScheduled"
+        ],
+        "effective_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "succeeded_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "results": {
+          "youtube": {
+            "success": true,
+            "channel_id": "6b09076c8541f09ecbbbaae1",
+            "channel_name": "FailSafe Lab",
+            "post_id": "6b12ed2554549588972b7b00",
+            "status": "scheduled",
+            "due_at": "2026-12-05T17:17:00.000Z",
+            "mode": "customScheduled"
+          },
+          "tiktok": {
+            "success": true,
+            "channel_id": "6b09087f8541f09ecbbbb1ec",
+            "channel_name": "failsafe.lab",
+            "post_id": "6b12ed251417299ecc091a52",
+            "status": "scheduled",
+            "due_at": "2026-12-05T17:17:00.000Z",
+            "mode": "customScheduled"
+          },
+          "instagram": {
+            "success": true,
+            "channel_id": "6b0907358541f09ecbbba952",
+            "channel_name": "failsafelab",
+            "post_id": "6b12ed26aff190f1c3401a21",
+            "status": "scheduled",
+            "due_at": "2026-12-05T17:17:00.000Z",
+            "mode": "customScheduled"
+          }
+        },
+        "notes": [],
+        "warnings": []
+      },
+      "succeeded_platforms": [
+        "youtube",
+        "tiktok",
+        "instagram"
+      ],
+      "failed_platforms": {},
+      "attempts": 1,
       "last_error": null
     },
     {
       "episode_id": "ep21",
       "slug": "ep21_manual_gearbox_synchro",
-      "status": "pending",
+      "status": "scheduled",
       "platforms": [
         "youtube",
         "tiktok",
@@ -983,9 +1187,66 @@
       ],
       "batch": "daily",
       "publish_after_utc": null,
-      "published_at_utc": null,
-      "provider": null,
-      "external_ids": {},
+      "published_at_utc": "2026-12-04T16:41:13Z",
+      "scheduled_for_utc": "2026-12-05T22:17:00Z",
+      "slot_key": "2026-12-05@19:17@America/Sao_Paulo",
+      "provider": "buffer",
+      "external_ids": {
+        "ok": true,
+        "provider": "buffer",
+        "dispatch_state": "scheduled",
+        "share_modes": [
+          "customScheduled"
+        ],
+        "effective_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "succeeded_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "results": {
+          "youtube": {
+            "success": true,
+            "channel_id": "6b09076c8541f09ecbbbaae1",
+            "channel_name": "FailSafe Lab",
+            "post_id": "6b12ed281417299ecc0921a0",
+            "status": "scheduled",
+            "due_at": "2026-12-05T22:17:00.000Z",
+            "mode": "customScheduled"
+          },
+          "tiktok": {
+            "success": true,
+            "channel_id": "6b09087f8541f09ecbbbb1ec",
+            "channel_name": "failsafe.lab",
+            "post_id": "6b12ed281417299ecc0921f0",
+            "status": "scheduled",
+            "due_at": "2026-12-05T22:17:00.000Z",
+            "mode": "customScheduled"
+          },
+          "instagram": {
+            "success": true,
+            "channel_id": "6b0907358541f09ecbbba952",
+            "channel_name": "failsafelab",
+            "post_id": "6b12ed29955a075d98ae987a",
+            "status": "scheduled",
+            "due_at": "2026-12-05T22:17:00.000Z",
+            "mode": "customScheduled"
+          }
+        },
+        "notes": [],
+        "warnings": []
+      },
+      "succeeded_platforms": [
+        "youtube",
+        "tiktok",
+        "instagram"
+      ],
+      "failed_platforms": {},
+      "attempts": 1,
       "last_error": null
     }
   ]
