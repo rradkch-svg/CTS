@@ -12,7 +12,7 @@ import math
 import cv2
 import numpy as np
 
-from cts_factory.engine.motion import anticipate_overshoot, squash_stretch
+from cts_factory.engine.motion import anticipate_overshoot, solve_two_bone_ik, squash_stretch
 from cts_factory.engine.renderer3d import Scene3D, rot_matrix
 
 DUMMY_SHELL = (246, 188, 48)       # Satin clearcoat crash-test gold-amber
@@ -515,8 +515,15 @@ def add_crash_test_dummy(
     hop_y: float = 0.0,
     arm_energy: float = 1.0,
     visor_gaze: tuple[float, float] = (0.0, 0.0),
-) -> None:
-    """Add sculpted studio 3D Crash-Test Dummy ('UNIT-01' v4) with squash-stretch, lively overlapping motion & gaze tracking."""
+    l_hand_target: tuple[float, float, float] | None = None,
+    r_hand_target: tuple[float, float, float] | None = None,
+    hand_ik_weight: float = 1.0,
+) -> dict[str, tuple[float, float, float]]:
+    """Add sculpted studio 3D Crash-Test Dummy ('UNIT-01' v4.1) with 2-bone Hand IK, squash-stretch & gaze tracking.
+
+    Returns exact world-space anchor positions (``l_hand``, ``r_hand``, ``head``, ``chest``)
+    so scenes can attach held props directly to BOLT's hands or drive props via world-space IK.
+    """
     j = _compute_pose_joints(pose, t)
     if pose_to is not None and pose_blend > 1e-4:
         j2 = _compute_pose_joints(pose_to, t)
@@ -615,7 +622,8 @@ def add_crash_test_dummy(
 
     # Sculpted clearcoat chest shell + calibration target decal
     chest_front = (chest[0], chest[1] + 0.02, chest[2] + 0.04)
-    cu, cv, cr = scene.add_sphere(_pt(*chest_front), 0.34 * scale * sxz, DUMMY_SHELL, metallic=0.45, squash_y=1.06 * (sy / max(0.7, sxz)))
+    chest_w = _pt(*chest_front)
+    cu, cv, cr = scene.add_sphere(chest_w, 0.34 * scale * sxz, DUMMY_SHELL, metallic=0.45, squash_y=1.06 * (sy / max(0.7, sxz)))
     chest_z = scene.cam.project_point(_pt(chest_front[0], chest_front[1], chest_front[2] + 0.37))[2]
     scene.add_custom_2d(
         chest_z - 0.03,
@@ -623,7 +631,8 @@ def add_crash_test_dummy(
     )
 
     # Glossy 3D Head + Bloom-lit Expressive Curved Glass Visor with independent look-tracking & visor gaze!
-    hu, hv, hr = scene.add_sphere(_pt(*head), 0.38 * scale, DUMMY_SHELL, metallic=0.42, squash_y=1.06 * min(1.12, max(0.90, sy)), rim_rgb=DUMMY_RIM)
+    head_w = _pt(*head)
+    hu, hv, hr = scene.add_sphere(head_w, 0.38 * scale, DUMMY_SHELL, metallic=0.42, squash_y=1.06 * min(1.12, max(0.90, sy)), rim_rgb=DUMMY_RIM)
     head_front_z = scene.cam.project_point(_pt(head[0], head[1], head[2] + 0.42))[2]
     eff_head_yaw = yaw + float(j["head_yaw"]) + float(look_yaw)  # type: ignore[arg-type]
     yaw_bias = max(-0.88, min(0.88, math.sin(eff_head_yaw)))
@@ -635,13 +644,31 @@ def add_crash_test_dummy(
         bloom_fn=lambda b, _u=hu, _v=hv, _r=hr, _em=emotion, _t=t, _yb=yaw_bias, _pb=pitch_bias, _vg=vg: _draw_dummy_face_visor(b, _u, _v, _r, _em, _t, _yb, 0.25, True, _pb, _vg),
     )
 
-    # Articulated 3D Arms with machined titanium joints
-    for sh, el, ha in ((l_sh, l_el, l_ha), (r_sh, r_el, r_ha)):
-        scene.add_sphere(_pt(*sh), 0.145 * scale, DUMMY_JOINT, metallic=0.68)
-        scene.add_capsule(_pt(*sh), _pt(*el), 0.11 * scale, 0.095 * scale, DUMMY_SHELL, metallic=0.42, segments=12)
-        scene.add_sphere(_pt(*el), 0.108 * scale, DUMMY_JOINT, metallic=0.68)
-        scene.add_capsule(_pt(*el), _pt(*ha), 0.095 * scale, 0.082 * scale, DUMMY_SHELL, metallic=0.42, segments=12)
-        scene.add_sphere(_pt(*ha), 0.115 * scale, DUMMY_JOINT, metallic=0.62)
+    # Articulated 3D Arms with machined titanium joints + optional analytic 2-bone World-Space Hand IK!
+    l_sh_w, l_el_w, l_ha_w = _pt(*l_sh), _pt(*l_el), _pt(*l_ha)
+    r_sh_w, r_el_w, r_ha_w = _pt(*r_sh), _pt(*r_el), _pt(*r_ha)
+
+    w_ik = _smoother(max(0.0, min(1.0, float(hand_ik_weight))))
+    if w_ik > 1e-4:
+        upper_len = 0.48 * scale
+        lower_len = 0.48 * scale
+        if l_hand_target is not None:
+            l_pole = tuple((R @ np.array([-0.72, -0.56, -0.40], dtype=np.float32)).tolist())
+            ik_el, ik_ha = solve_two_bone_ik(l_sh_w, l_hand_target, upper_len, lower_len, pole_dir=l_pole)
+            l_el_w = _v_lerp(l_el_w, ik_el, w_ik)
+            l_ha_w = _v_lerp(l_ha_w, ik_ha, w_ik)
+        if r_hand_target is not None:
+            r_pole = tuple((R @ np.array([0.72, -0.56, -0.40], dtype=np.float32)).tolist())
+            ik_el, ik_ha = solve_two_bone_ik(r_sh_w, r_hand_target, upper_len, lower_len, pole_dir=r_pole)
+            r_el_w = _v_lerp(r_el_w, ik_el, w_ik)
+            r_ha_w = _v_lerp(r_ha_w, ik_ha, w_ik)
+
+    for sh_w, el_w, ha_w in ((l_sh_w, l_el_w, l_ha_w), (r_sh_w, r_el_w, r_ha_w)):
+        scene.add_sphere(sh_w, 0.145 * scale, DUMMY_JOINT, metallic=0.68)
+        scene.add_capsule(sh_w, el_w, 0.11 * scale, 0.095 * scale, DUMMY_SHELL, metallic=0.42, segments=12)
+        scene.add_sphere(el_w, 0.108 * scale, DUMMY_JOINT, metallic=0.68)
+        scene.add_capsule(el_w, ha_w, 0.095 * scale, 0.082 * scale, DUMMY_SHELL, metallic=0.42, segments=12)
+        scene.add_sphere(ha_w, 0.115 * scale, DUMMY_JOINT, metallic=0.62)
 
     # Articulated 3D Legs & Industrial Boots
     if show_legs:
@@ -651,3 +678,12 @@ def add_crash_test_dummy(
             scene.add_sphere(_pt(*kn), 0.118 * scale, DUMMY_JOINT, metallic=0.68)
             scene.add_capsule(_pt(*kn), _pt(*ft), 0.105 * scale, 0.092 * scale, DUMMY_SHELL, metallic=0.42, segments=12)
             scene.add_sphere(_pt(ft[0], ft[1] - 0.04, ft[2] + 0.09), 0.13 * scale, DUMMY_JOINT, metallic=0.65, squash_y=0.70)
+
+    return {
+        "l_hand": l_ha_w,
+        "r_hand": r_ha_w,
+        "l_elbow": l_el_w,
+        "r_elbow": r_el_w,
+        "head": head_w,
+        "chest": chest_w,
+    }

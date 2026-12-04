@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Engine v3.0 Fluid Motion & Living Animation Showcase Test Video (ep22A: SawStop 5ms Table Saw Brake).
+"""Engine v3.1 Fluid Motion & Interactive BOLT (2-Bone 3D Hand IK) Showcase Test Video (ep22A: SawStop 5ms Table Saw Brake).
 
-Demonstrates the next-generation animation upgrade on top of Cinema Rack Focus:
+Demonstrates the next-generation animation & physical interaction upgrade on top of Cinema Rack Focus:
+  - Interactive 2-Bone 3D Hand IK (`solve_two_bone_ik` + `r_hand_target` / `l_hand_target`):
+      * Shot 1: BOLT physically grips the push-block handle & drives the test probe into the spinning saw
+      * Shot 2: BOLT physically grabs the cast-iron tabletop lift handle & heaves open the cutaway
+      * Shot 3: BOLT triumphantly holds up the unscratched test probe parented to `bolt_pts["r_hand"]`
   - Spring-damper overshoot & Disney/Pixar anticipation curves (`motion.py`)
-  - Living BOLT v4 mascot: volume-preserving squash & stretch, hop physics, animated
+  - Living BOLT v4.1 mascot: volume-preserving squash & stretch, hop physics, animated
     eyebrows + live visor gaze tracking ("eyes lead the head"), and expressive poses
-    (`push_operate`, `double_take`, `excited_point`, `celebrate_hop`)
   - Dynamic Cinema Camera rig: organic gimbal float, multi-event damped recoil kick,
     and impact FOV punch synchronized with Rack Focus (`D-07`)
-  - 3D kinetic VFX: rotational speed-smear arcs (`add_motion_arc_3d`), expanding
-    3D shockwave rings (`add_shockwave_ring_3d`), racing 3V electrical signal pulses
-    (`add_energy_pulse_3d`), and surface-bouncing sparks (`bounce_y`)
+  - 3D kinetic VFX: rotational speed-smear arcs, expanding 3D shockwave rings, racing 3V
+    electrical signal pulses, and surface-bouncing sparks (`bounce_y`)
   - Tack-sharp Frame 0 (`v2.4.0` CTR standard: `dof_strength <= 0.30` at t=0.0s)
-  - Spring-eased HUD anchored labels (`anim_p`) and physical overshoot gauge needle
 
 Outputs (NOT registered in publish_queue.json):
   - docs/reviews/test_fluid_motion_ep22_demo.mp4
@@ -291,29 +292,49 @@ def _add_table_saw_assembly(
 
     # --- CAST-IRON TABLE TOP (optional: hidden in Shot 3 X-ray macro so nothing clips BOLT!) ---
     ty = -0.10 + table_lift * 1.15
+    tx_shift = table_lift * 0.14
+    lid_lift_handle = _w(-1.20 + tx_shift, ty + 0.02, 0.24)
+    table_left_corner = _w(-1.14 + tx_shift, ty + 0.07, 0.68)
     if show_table_top:
-        sc.add_box(_w(0.08, ty, 0.0), (2.42 * s, 0.13 * s, 1.56 * s), CAST_IRON, rot=(0.0, yaw, 0.0), metallic=0.64, texture="cast_iron")
-        sc.add_box(_w(0.08, ty - 0.02, 0.82), (2.48 * s, 0.09 * s, 0.09 * s), STEEL_BRIGHT, rot=(0.0, yaw, 0.0), metallic=0.88)
-        sc.add_box(_w(0.02, ty + 0.068, 0.0), (0.34 * s, 0.022 * s, 1.08 * s), CABINET_ACCENT, rot=(0.0, yaw, 0.0), metallic=0.42)
-        sc.add_box(_w(0.02, ty + 0.080, 0.0), (0.055 * s, 0.012 * s, 0.92 * s), (12, 16, 24), rot=(0.0, yaw, 0.0), metallic=0.10)
-        sc.add_box(_w(0.86, ty + 0.16, 0.0), (0.14 * s, 0.20 * s, 1.48 * s), STEEL_MID, rot=(0.0, yaw, 0.0), metallic=0.78)
-        sc.add_box(_w(0.86, ty + 0.16, 0.78), (0.24 * s, 0.24 * s, 0.14 * s), PUSH_YELLOW, rot=(0.0, yaw, 0.0), metallic=0.35)
+        sc.add_box(_w(0.08 + tx_shift, ty, 0.0), (2.42 * s, 0.13 * s, 1.56 * s), CAST_IRON, rot=(0.0, yaw, 0.0), metallic=0.64, texture="cast_iron")
+        sc.add_box(_w(0.08 + tx_shift, ty - 0.02, 0.82), (2.48 * s, 0.09 * s, 0.09 * s), STEEL_BRIGHT, rot=(0.0, yaw, 0.0), metallic=0.88)
+        sc.add_box(_w(0.02 + tx_shift, ty + 0.068, 0.0), (0.34 * s, 0.022 * s, 1.08 * s), CABINET_ACCENT, rot=(0.0, yaw, 0.0), metallic=0.42)
+        sc.add_box(_w(0.02 + tx_shift, ty + 0.080, 0.0), (0.055 * s, 0.012 * s, 0.92 * s), (12, 16, 24), rot=(0.0, yaw, 0.0), metallic=0.10)
+        sc.add_box(_w(0.86 + tx_shift, ty + 0.16, 0.0), (0.14 * s, 0.20 * s, 1.48 * s), STEEL_MID, rot=(0.0, yaw, 0.0), metallic=0.78)
+        sc.add_box(_w(0.86 + tx_shift, ty + 0.16, 0.78), (0.24 * s, 0.24 * s, 0.14 * s), PUSH_YELLOW, rot=(0.0, yaw, 0.0), metallic=0.35)
+        # Ergonomic chrome & crimson side-lift grab handle on left edge of tabletop (for BOLT cutaway heave!)
+        sc.add_cylinder(_w(-1.12 + tx_shift, ty + 0.02, 0.10), _w(-1.22 + tx_shift, ty + 0.02, 0.10), 0.026 * s, 0.026 * s, STEEL_BRIGHT, segments=8, metallic=0.88)
+        sc.add_cylinder(_w(-1.12 + tx_shift, ty + 0.02, 0.38), _w(-1.22 + tx_shift, ty + 0.02, 0.38), 0.026 * s, 0.026 * s, STEEL_BRIGHT, segments=8, metallic=0.88)
+        sc.add_capsule(_w(-1.22 + tx_shift, ty + 0.02, 0.08), _w(-1.22 + tx_shift, ty + 0.02, 0.40), 0.036 * s, 0.036 * s, CABINET_ACCENT, metallic=0.42, segments=10)
 
     # --- CONDUCTIVE TEST PROBE (amber calibration dowel on yellow safety push-block sled) ---
-    probe_tip_world = _w(probe_x + 0.30, ty + 0.24, 0.0)
+    push_handle = _w(probe_x - 0.14, ty + 0.31, 0.0)
+    probe_tip_world = _w(probe_x + 0.32, ty + 0.23, 0.0)
     if show_probe:
-        sc.add_box(_w(probe_x - 0.16, ty + 0.16, 0.0), (0.34 * s, 0.14 * s, 0.28 * s), PUSH_YELLOW, rot=(0.0, yaw, 0.0), metallic=0.35)
-        sc.add_box(_w(probe_x - 0.20, ty + 0.30, 0.0), (0.20 * s, 0.16 * s, 0.10 * s), CAST_IRON_DARK, rot=(0.0, yaw, 0.0), metallic=0.30)
+        # Flush yellow push-block base gliding on cast-iron table
+        sc.add_box(_w(probe_x - 0.12, ty + 0.14, 0.0), (0.28 * s, 0.14 * s, 0.28 * s), PUSH_YELLOW, rot=(0.0, yaw, 0.0), metallic=0.35)
+        # Raised ergonomic grip handle on push-block (BOLT physically locks his right fist around this!)
+        sc.add_box(_w(probe_x - 0.14, ty + 0.265, 0.0), (0.18 * s, 0.15 * s, 0.095 * s), CAST_IRON_DARK, rot=(0.0, yaw, 0.0), metallic=0.36)
         sc.add_capsule(
-            _w(probe_x - 0.04, ty + 0.24, 0.0),
-            _w(probe_x + 0.28, ty + 0.24, 0.0),
-            0.082 * s,
-            0.082 * s,
+            _w(probe_x - 0.19, ty + 0.325, 0.0),
+            _w(probe_x - 0.09, ty + 0.325, 0.0),
+            0.044 * s,
+            0.044 * s,
+            CABINET_ACCENT,
+            metallic=0.38,
+            segments=10,
+        )
+        # Conductive orange calibration dowel protruding clearly ahead toward spinning carbide blade
+        sc.add_capsule(
+            _w(probe_x - 0.01, ty + 0.23, 0.0),
+            _w(probe_x + 0.30, ty + 0.23, 0.0),
+            0.092 * s,
+            0.092 * s,
             PROBE_ORANGE,
             metallic=0.25,
             segments=12,
         )
-        sc.add_sphere(probe_tip_world, 0.082 * s, PROBE_CAP, metallic=0.22)
+        sc.add_sphere(probe_tip_world, 0.092 * s, PROBE_CAP, metallic=0.22)
 
     return {
         "blade_center": arbor_world,
@@ -323,6 +344,9 @@ def _add_table_saw_assembly(
         "fuse": _w(0.71, -0.81, 0.14),
         "sensor": _w(-0.50, -0.76, 0.16),
         "probe_tip": probe_tip_world,
+        "push_handle": push_handle,
+        "table_left_corner": table_left_corner,
+        "lid_lift_handle": lid_lift_handle,
         "throat": _w(0.02, ty + 0.10, 0.0),
     }
 
@@ -370,14 +394,14 @@ def _render_shot1(
 
     if not hit_started:
         push_p = smootherstep(0.05, t_hit, t)
-        probe_x = _lerp(-1.02, -0.78, push_p)
+        probe_x = _lerp(-1.20, -1.02, push_p)
         blade_angle = t * 24.0
         spin_intensity = 1.0
         blade_drop = 0.0
     else:
         dt = t - t_hit
         pull_back = spring_step(t, t_hit + 0.04, duration=0.45, stiffness=18.0, damping=0.48)
-        probe_x = _lerp(-0.78, -0.94, pull_back)
+        probe_x = _lerp(-1.02, -1.10, pull_back)
         blade_angle = t_hit * 24.0 + impact_impulse(t, t_hit, duration=0.22, freq=48.0, decay=9.0) * 0.14
         spin_intensity = max(0.0, 1.0 - dt / 0.07)
         blade_drop = spring_step(t, t_hit + 0.04, duration=0.38, stiffness=22.0, damping=0.52)
@@ -447,39 +471,45 @@ def _render_shot1(
             )
 
     if not hit_started:
-        anticipation = smootherstep(1.30, t_hit, t)
-        bolt_pos = (-1.52 + 0.07 * smootherstep(0.0, 1.35, t), -0.58, 0.50)
+        push_p = smootherstep(0.05, t_hit, t)
+        anticipation = smootherstep(1.25, t_hit, t)
+        bolt_pos = (_lerp(-1.28, -1.16, push_p), -0.58, 0.16)
         add_crash_test_dummy(
             sc,
             pos=bolt_pos,
             scale=0.92,
-            yaw=0.54,
+            yaw=0.62,
             pose="push_operate",
             emotion="curious",
             t=t,
-            look_yaw=0.24 + 0.12 * anticipation,
-            look_pitch=-0.08,
-            lean_forward=0.05 * anticipation,
+            look_yaw=0.22 + 0.10 * anticipation,
+            look_pitch=-0.10,
+            lean_forward=0.04 + 0.06 * anticipation,
             squash=-0.05 * anticipation,
-            arm_energy=1.35,
-            visor_gaze=(0.74, -0.14),
+            arm_energy=1.15,
+            visor_gaze=(0.76, -0.18),
+            r_hand_target=anchors["push_handle"],
+            l_hand_target=anchors["table_left_corner"],
+            hand_ik_weight=1.0,
         )
     else:
         dt = t - t_hit
         hop_f = max(0.0, math.sin(min(1.0, dt / 0.46) * math.pi)) ** 1.25 if dt < 0.46 else 0.0
-        recoil_x = spring_step(t, t_hit, duration=0.55, stiffness=16.0, damping=0.45) * 0.10
+        recoil_f = spring_step(t, t_hit, duration=0.55, stiffness=16.0, damping=0.45)
         if dt < 0.08:
             sq = -0.16 * (dt / 0.08)
         elif dt < 0.46:
             sq = 0.18 * hop_f - 0.12 * (1.0 - hop_f)
         else:
             sq = -0.10 * impact_envelope(t, t_hit + 0.46, attack_s=0.04, decay_s=0.30)
-        blend_p = clamp(dt / 0.36, 0.0, 1.0)
+        blend_p = clamp(dt / 0.30, 0.0, 1.0)
+        ik_release = max(0.0, 1.0 - dt / 0.09)
+        bolt_pos = (-1.16 - recoil_f * 0.26, -0.58, 0.16 + recoil_f * 0.34)
         add_crash_test_dummy(
             sc,
-            pos=(-1.38 - recoil_x, -0.58, 0.52 + recoil_x * 0.25),
-            scale=0.90,
-            yaw=0.48 - 0.08 * blend_p,
+            pos=bolt_pos,
+            scale=_lerp(0.92, 0.90, blend_p),
+            yaw=_lerp(0.62, 0.42, blend_p),
             pose="push_operate",
             pose_to="double_take",
             pose_blend=blend_p,
@@ -491,9 +521,12 @@ def _render_shot1(
             hop_y=hop_f * 0.24,
             arm_energy=1.40,
             visor_gaze=(0.78, -0.12 if dt < 1.3 else -0.24),
+            r_hand_target=anchors["push_handle"],
+            l_hand_target=anchors["table_left_corner"],
+            hand_ik_weight=ik_release,
         )
 
-    z_bolt = cam.depth_of((-1.38, -0.10, 0.52))
+    z_bolt = cam.depth_of((bolt_pos[0], -0.10, bolt_pos[2]))
     z_saw = cam.depth_of(anchors["throat"])
     focus_z = z_saw if t < 1.90 else _lerp(z_bolt, z_saw, pull_f)
     dof_s = _lerp(0.22, 0.86, smootherstep(1.90, 2.75, t))
@@ -537,21 +570,22 @@ def _render_shot2(
     font_bold: str,
     font_black: str,
 ) -> Image.Image:
-    """SHOT 2 (4.6-9.8s): Spring-Overshoot Exploded Cabinet Cutaway + Synchronized Dolly-Rack + Spring-Needle Gauge."""
-    lift_u = clamp((t_rel - 0.10) / 1.15, 0.0, 1.0)
+    """SHOT 2 (4.6-9.8s): BOLT Physically Heaves Open Cutaway Tabletop (2-Bone IK) + Synchronized Dolly-Rack + Spring-Needle Gauge."""
+    # Give BOLT 0.24s anticipation crouch gripping the handle before heaving the cast-iron tabletop open!
+    lift_u = clamp((t_rel - 0.24) / 1.02, 0.0, 1.0)
     table_lift = anticipate_overshoot(lift_u, anticipate=0.06, overshoot=0.11)
 
     # Raised vertical framing (cy_offset=-195) lifts BOLT & Saw into upper 2/3, leaving 80px+ open floor
-    # strictly above the r=130 SPRING LOAD gauge (H-11 / D-03)!
+    # strictly above the r=130 SPRING LOAD gauge (H-11 / D-03), while keeping BOLT 100% uncropped!
     rack_f = smootherstep(1.85, 3.35, t_rel)
     eye = (
-        _lerp(-0.46, 0.42, rack_f),
-        _lerp(0.14, 0.06, rack_f),
-        _lerp(6.65, 5.65, rack_f),
+        _lerp(-0.46, 0.08, rack_f),
+        _lerp(0.14, 0.08, rack_f),
+        _lerp(6.65, 6.08, rack_f),
     )
     tgt = (
-        _lerp(-0.10, 0.44, rack_f),
-        _lerp(-0.36, -0.52, rack_f),
+        _lerp(-0.10, 0.14, rack_f),
+        _lerp(-0.36, -0.46, rack_f),
         _lerp(0.08, 0.0, rack_f),
     )
     cam = make_cinema_camera(
@@ -598,22 +632,44 @@ def _render_shot2(
         bloom=True,
     )
 
+    # Interactive Cutaway Heave:
+    # 0.00-0.24s: crouch & grip crimson tabletop handle | 0.24-1.20s: stretch & heave lid upward |
+    # 1.20-1.65s: release IK as lid latches overhead, settle cleanly -> excited_point!
+    step_back = smootherstep(1.22, 1.85, t_rel)
+    ik_w = 1.0 if t_rel < 1.18 else max(0.0, 1.0 - (t_rel - 1.18) / 0.38)
+    if t_rel < 0.26:
+        sq_lift = -0.13 * smootherstep(0.0, 0.22, t_rel)
+        hop_lift = 0.0
+    elif t_rel < 1.24:
+        up_p = smootherstep(0.26, 0.88, t_rel)
+        sq_lift = _lerp(-0.13, 0.13, up_p) * (1.0 - 0.55 * smootherstep(0.95, 1.24, t_rel))
+        hop_lift = 0.06 * math.sin(clamp((t_rel - 0.35) / 0.85, 0.0, 1.0) * math.pi)
+    else:
+        sq_lift = -0.06 * impact_envelope(t_rel, 1.24, attack_s=0.05, decay_s=0.28)
+        hop_lift = 0.0
+
     pose_b = clamp((t_rel - 1.55) / 0.75, 0.0, 1.0)
-    gaze_x = _lerp(0.55, 0.90, smootherstep(1.25, 2.25, t_rel))
+    gaze_x = _lerp(0.62, 0.90, smootherstep(1.25, 2.25, t_rel))
+    gaze_y = _lerp(-0.08, 0.32, smootherstep(0.25, 0.95, t_rel)) * (1.0 - step_back) + (-0.20) * step_back
+    bolt_pos2 = (_lerp(-1.38, -1.24, step_back), -0.60, _lerp(0.26, 0.36, step_back))
     add_crash_test_dummy(
         sc,
-        pos=(-1.42, -0.60, 0.42),
-        scale=0.80,
-        yaw=0.60,
+        pos=bolt_pos2,
+        scale=_lerp(0.84, 0.80, step_back),
+        yaw=_lerp(0.58, 0.60, step_back),
         pose="inspect_lean",
         pose_to="excited_point",
         pose_blend=pose_b,
-        emotion="curious" if t_rel < 2.2 else "excited",
+        emotion="brace" if t_rel < 0.95 else ("curious" if t_rel < 2.2 else "excited"),
         t=t_rel + 4.6,
-        look_yaw=_lerp(0.18, 0.40, smootherstep(1.55, 2.55, t_rel)),
-        look_pitch=-0.16,
+        look_yaw=_lerp(0.22, 0.40, smootherstep(1.55, 2.55, t_rel)),
+        look_pitch=_lerp(0.14 * smootherstep(0.35, 1.0, t_rel), -0.16, step_back),
+        squash=sq_lift,
+        hop_y=hop_lift,
         arm_energy=1.42,
-        visor_gaze=(gaze_x, -0.20),
+        visor_gaze=(gaze_x, gaze_y),
+        r_hand_target=anchors["lid_lift_handle"],
+        hand_ik_weight=ik_w,
     )
 
     z_sensor = cam.depth_of(anchors["sensor"])
@@ -647,19 +703,21 @@ def _render_shot2(
         total_steps=3,
     )
 
-    p_s = spring_step(t_rel, 0.55, duration=0.45, stiffness=18.0, damping=0.48)
-    su, sv, _, _ = cam.project_point(anchors["sensor"])
-    draw_anchored_label(draw, "3V CAPACITIVE SENSOR", 300, 480, CYAN, font_bold, size=28, anchor_pt=(int(su), int(sv)), anim_p=p_s)
+    # Reveal cutaway callouts strictly AFTER BOLT finishes lifting the tabletop open!
+    if t_rel >= 1.30:
+        p_s = spring_step(t_rel, 1.30, duration=0.45, stiffness=18.0, damping=0.48)
+        su, sv, _, _ = cam.project_point(anchors["sensor"])
+        draw_anchored_label(draw, "3V CAPACITIVE SENSOR", 495, 495, CYAN, font_bold, size=27, anchor_pt=(int(su), int(sv)), anim_p=p_s)
 
-    if t_rel >= 1.75:
-        p_f = spring_step(t_rel, 1.75, duration=0.45, stiffness=18.0, damping=0.46)
+    if t_rel >= 1.85:
+        p_f = spring_step(t_rel, 1.85, duration=0.45, stiffness=18.0, damping=0.46)
         fu, fv, _, _ = cam.project_point(anchors["fuse"])
-        draw_anchored_label(draw, "0.2 MS FUSE WIRE", 610, 545, AMBER, font_bold, size=28, anchor_pt=(int(fu), int(fv)), anim_p=p_f)
+        draw_anchored_label(draw, "0.2 MS FUSE WIRE", 745, 565, AMBER, font_bold, size=27, anchor_pt=(int(fu), int(fv)), anim_p=p_f)
 
-    if t_rel >= 2.75:
-        p_p = spring_step(t_rel, 2.75, duration=0.45, stiffness=20.0, damping=0.45)
+    if t_rel >= 2.65:
+        p_p = spring_step(t_rel, 2.65, duration=0.45, stiffness=20.0, damping=0.45)
         pu, pv, _, _ = cam.project_point(anchors["pawl"])
-        draw_anchored_label(draw, "ALUMINUM BRAKE PAWL", 590, 1020, EMERALD, font_bold, size=28, anchor_pt=(int(pu), int(pv)), anim_p=p_p)
+        draw_anchored_label(draw, "ALUMINUM BRAKE PAWL", 610, 1020, EMERALD, font_bold, size=28, anchor_pt=(int(pu), int(pv)), anim_p=p_p)
 
     # Large mobile-legible gauge (r=130, cy=1225 strictly above y=1380 & cleanly below BOLT/saw!)
     if t_rel >= 1.10:
@@ -797,6 +855,7 @@ def _render_shot3(
                 bounce_y=-1.65,
             )
 
+    held_probe_tip: tuple[float, float, float] | None = None
     if t_rel < t_cel - 0.15:
         br = clamp((t_rel - t_fuse) / 0.45, 0.0, 1.0)
         sq = -0.12 * impact_envelope(t_rel, t_slam, attack_s=0.03, decay_s=0.35)
@@ -820,7 +879,7 @@ def _render_shot3(
         hop_s = math.sin(phase)
         sq_hop = (0.14 * hop_s) if hop_s > 0 else (0.10 * hop_s)
         bx = _lerp(-1.55, -1.10, smootherstep(t_cel - 0.15, t_cel + 0.55, t_rel))
-        add_crash_test_dummy(
+        bolt_pts = add_crash_test_dummy(
             sc,
             pos=(bx, -0.58, 0.62),
             scale=0.90,
@@ -835,6 +894,29 @@ def _render_shot3(
             arm_energy=1.35,
             visor_gaze=(_lerp(0.70, 0.0, cb), 0.10),
         )
+        # Attach the unscratched orange calibration probe directly to BOLT's raised right hand!
+        rh = np.array(bolt_pts["r_hand"], dtype=np.float32)
+        p_axis = np.array([0.28, 0.94, 0.18], dtype=np.float32)
+        p_axis = p_axis / float(np.linalg.norm(p_axis))
+        p_bot = tuple((rh - p_axis * 0.14).tolist())
+        p_top = tuple((rh + p_axis * 0.34).tolist())
+        p_tip = tuple((rh + p_axis * 0.36).tolist())
+        p_collar = tuple((rh - p_axis * 0.11).tolist())
+        held_probe_tip = p_tip
+        sc.add_capsule(p_bot, p_top, 0.078, 0.078, PROBE_ORANGE, metallic=0.28, segments=12)
+        sc.add_sphere(p_tip, 0.078, PROBE_CAP, metallic=0.25)
+        sc.add_cylinder(p_bot, p_collar, 0.090, 0.090, PUSH_YELLOW, segments=10, metallic=0.38)
+        if cb > 0.65:
+            glint_r = 0.13 + 0.03 * math.sin((t_rel + 9.8) * 9.0)
+            sc.add_shockwave_ring_3d(
+                p_tip,
+                radius=glint_r,
+                rot=(0.18, 0.22, 0.0),
+                rgb=EMERALD,
+                width=5,
+                opacity=0.80 * clamp((cb - 0.65) / 0.35, 0.0, 1.0),
+                bloom=True,
+            )
 
     z_pawl = cam.depth_of(anchors["pawl"])
     z_bolt = cam.depth_of((-1.10, -0.10, 0.62))
@@ -873,13 +955,16 @@ def _render_shot3(
         total_steps=3,
     )
 
-    if t_rel >= t_slam + 0.12:
+    if t_slam + 0.12 <= t_rel < t_cel + 0.15:
         p_ok = spring_step(t_rel, t_slam + 0.12, duration=0.48, stiffness=20.0, damping=0.44)
         pu, pv, _, _ = cam.project_point(anchors["pawl"])
         draw_anchored_label(draw, "TEETH BITE ALUMINUM", 575, 530, AMBER, font_bold, size=30, anchor_pt=(int(pu), int(pv)), anim_p=p_ok)
 
     if t_rel >= t_cel + 0.25:
         p_win = spring_step(t_rel, t_cel + 0.25, duration=0.48, stiffness=18.0, damping=0.46)
+        if held_probe_tip is not None:
+            tu, tv, _, _ = cam.project_point(held_probe_tip)
+            draw_anchored_label(draw, "INTACT PROBE — 0% CUT!", 755, 535, EMERALD, font_bold, size=29, anchor_pt=(int(tu), int(tv)), anim_p=p_win)
         draw_anchored_label(draw, "0.005 SEC — ZERO CUT!", 450, 1295, EMERALD, font_bold, size=34, anim_p=p_win)
 
     return img
@@ -941,10 +1026,10 @@ def _synthesize_showcase_audio(wav_path: Path) -> None:
     slam_metal = _bandpass_fft(rng.normal(0.0, 1.0, len(t_slam)).astype(np.float32), sr, 950.0, 4600.0) * np.exp(-t_slam * 14.0)
     _add_mono(slam_thud + 0.55 * slam_metal, 1.67, gain=0.72, pan=0.05)
 
-    # 3. Pneumatic cutaway tabletop lift whoosh (4.68s) + tension hum
+    # 3. Pneumatic cutaway tabletop lift whoosh synced to BOLT's heave (4.84s)
     t_whoosh = np.arange(int(0.85 * sr), dtype=np.float32) / sr
     whoosh = _bandpass_fft(rng.normal(0.0, 1.0, len(t_whoosh)).astype(np.float32), sr, 260.0, 1400.0) * np.sin(np.pi * t_whoosh / 0.85) ** 1.4
-    _add_mono(whoosh, 4.68, gain=0.45, pan=0.0)
+    _add_mono(whoosh, 4.84, gain=0.45, pan=0.0)
 
     # 4. Slow-mo fuse wire snap (10.60s) + dramatic heavy spring brake bite (11.05s)
     _add_mono(zap, 10.60, gain=0.44, pan=0.0)
@@ -953,7 +1038,7 @@ def _synthesize_showcase_audio(wav_path: Path) -> None:
     big_crunch = _bandpass_fft(rng.normal(0.0, 1.0, len(t_big)).astype(np.float32), sr, 800.0, 4200.0) * np.exp(-t_big * 10.5)
     _add_mono(big_sub + 0.60 * big_crunch, 11.05, gain=0.80, pan=0.0)
 
-    # 5. Bright celebratory chord chime as BOLT hops (12.00s)
+    # 5. Bright celebratory chord chime as BOLT hops holding saved probe (12.05s)
     t_ch = np.arange(int(1.2 * sr), dtype=np.float32) / sr
     chime = (
         0.45 * np.sin(2.0 * np.pi * 523.25 * t_ch)
@@ -979,9 +1064,9 @@ def _save_contact_sheet(frames_with_labels: list[tuple[str, Image.Image]], out_p
     hdr = 72
     sheet = Image.new("RGB", (cols * tw + (cols + 1) * pad, hdr + rows * th + (rows + 1) * pad), (9, 14, 24))
     draw = ImageDraw.Draw(sheet)
-    fh = load_font(str(REPO_ROOT / "assets/fonts/Montserrat-Black.ttf"), 28)
+    fh = load_font(str(REPO_ROOT / "assets/fonts/Montserrat-Black.ttf"), 27)
     fs = load_font(str(REPO_ROOT / "assets/fonts/Montserrat-ExtraBold.ttf"), 17)
-    draw.text((pad, 20), "ENGINE v3.0 FLUID MOTION TEST — SAWSTOP 5MS BRAKE (ep22A)", fill=CYAN, font=fh)
+    draw.text((pad, 20), "ENGINE v3.1 INTERACTIVE BOLT IK — SAWSTOP 5MS BRAKE (ep22A)", fill=CYAN, font=fh)
     for idx, (lbl, im) in enumerate(frames_with_labels[: cols * rows]):
         r, c = divmod(idx, cols)
         x0 = pad + c * (tw + pad)
@@ -995,7 +1080,7 @@ def _save_contact_sheet(frames_with_labels: list[tuple[str, Image.Image]], out_p
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Render Engine v3.0 Fluid Motion Showcase Test Video.")
+    parser = argparse.ArgumentParser(description="Render Engine v3.1 Interactive BOLT Fluid Motion Showcase Test Video.")
     parser.add_argument("--preview-only", action="store_true", help="Render 6-panel contact sheet only (~4s) for visual audit.")
     args = parser.parse_args()
 
@@ -1008,12 +1093,12 @@ def main() -> None:
 
     sheet_path = REPO_ROOT / "docs/reviews/contact_sheet_fluid_motion_test.png"
     sample_specs = [
-        ("t=0.0s • FRAME 0 SHARP", 0.0),
-        ("t=1.75s • 5MS SLAM + HOP", 1.75),
-        ("t=3.3s • RACK FOCUS PULL", 3.3),
-        ("t=6.2s • CUTAWAY + GAUGE", 6.2),
+        ("t=0.0s • FRAME 0: BOLT PUSHES", 0.0),
+        ("t=1.82s • 5MS SLAM + HOP", 1.82),
+        ("t=5.45s • BOLT LIFTS CUTAWAY", 5.45),
+        ("t=7.40s • CUTAWAY + GAUGE", 7.40),
         ("t=11.15s • SLOW-MO BITE", 11.15),
-        ("t=13.0s • BOLT CELEBRATE", 13.0),
+        ("t=13.0s • HOLDS SAVED PROBE", 13.0),
     ]
 
     if args.preview_only:

@@ -208,3 +208,59 @@ def make_cinema_camera(
         height=height,
         cy_offset=cy_offset,
     )
+
+
+def solve_two_bone_ik(
+    shoulder: tuple[float, float, float],
+    target: tuple[float, float, float],
+    len_upper: float,
+    len_lower: float,
+    pole_dir: tuple[float, float, float] = (0.0, -0.6, -0.8),
+) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+    """Analytic 2-bone 3D Inverse Kinematics (Law of Cosines) returning ``(elbow, hand)``.
+
+    Preserves exact rigid upper-arm (``len_upper``) and forearm (``len_lower``) lengths,
+    smoothly clamping over-extended targets to ``98.5%`` max reach so joints never hyperextend
+    or produce NaNs, while orienting the elbow bend cleanly along ``pole_dir``.
+    """
+    sx, sy, sz = float(shoulder[0]), float(shoulder[1]), float(shoulder[2])
+    tx, ty, tz = float(target[0]), float(target[1]), float(target[2])
+    vx, vy, vz = tx - sx, ty - sy, tz - sz
+    dist = math.sqrt(vx * vx + vy * vy + vz * vz)
+
+    l1 = max(1e-3, float(len_upper))
+    l2 = max(1e-3, float(len_lower))
+    min_d = abs(l1 - l2) + 0.03
+    max_d = (l1 + l2) * 0.985
+
+    if dist < 1e-6:
+        ux, uy, uz = 0.0, -1.0, 0.0
+        d_eff = min_d
+    else:
+        inv_d = 1.0 / dist
+        ux, uy, uz = vx * inv_d, vy * inv_d, vz * inv_d
+        d_eff = max(min_d, min(max_d, dist))
+
+    # Project pole direction strictly perpendicular to shoulder -> hand axis
+    px, py, pz = float(pole_dir[0]), float(pole_dir[1]), float(pole_dir[2])
+    dot_pu = px * ux + py * uy + pz * uz
+    nx, ny, nz = px - dot_pu * ux, py - dot_pu * uy, pz - dot_pu * uz
+    n_len = math.sqrt(nx * nx + ny * ny + nz * nz)
+    if n_len < 1e-5:
+        # Fallback orthogonal vector when target aligns with pole_dir
+        alt = (0.0, 1.0, 0.0) if abs(uy) < 0.85 else (1.0, 0.0, 0.0)
+        nx = uy * alt[2] - uz * alt[1]
+        ny = uz * alt[0] - ux * alt[2]
+        nz = ux * alt[1] - uy * alt[0]
+        n_len = max(1e-6, math.sqrt(nx * nx + ny * ny + nz * nz))
+    nx /= n_len
+    ny /= n_len
+    nz /= n_len
+
+    a = (l1 * l1 - l2 * l2 + d_eff * d_eff) / (2.0 * d_eff)
+    h = math.sqrt(max(0.0, l1 * l1 - a * a))
+
+    elbow = (sx + ux * a + nx * h, sy + uy * a + ny * h, sz + uz * a + nz * h)
+    hand = (sx + ux * d_eff, sy + uy * d_eff, sz + uz * d_eff)
+    return elbow, hand
+

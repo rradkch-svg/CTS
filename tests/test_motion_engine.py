@@ -14,6 +14,7 @@ from cts_factory.engine.motion import (
     impact_impulse,
     make_cinema_camera,
     organic_drift,
+    solve_two_bone_ik,
     spring_needle_value,
     spring_step,
     squash_stretch,
@@ -57,6 +58,38 @@ def test_impact_impulse_squash_stretch_and_cinema_camera() -> None:
     assert cam_a.eye != cam_b.eye
     assert cam_a.fov_deg < cam_b.fov_deg
     assert organic_drift(0.5) != organic_drift(1.7)
+
+
+def test_two_bone_ik_and_bolt_hand_prop_interaction() -> None:
+    sh = (0.0, 0.5, 0.0)
+    tgt = (0.55, 0.35, 0.30)
+    el, ha = solve_two_bone_ik(sh, tgt, len_upper=0.48, len_lower=0.48)
+    d1 = math.dist(sh, el)
+    d2 = math.dist(el, ha)
+    assert math.isclose(d1, 0.48, abs_tol=1e-4)
+    assert math.isclose(d2, 0.48, abs_tol=1e-4)
+    assert math.dist(ha, tgt) < 1e-4  # hits reachable target exactly!
+
+    # Over-extended target smoothly clamps without NaN or stretching bones
+    el_far, ha_far = solve_two_bone_ik(sh, (5.0, 0.5, 0.0), len_upper=0.48, len_lower=0.48)
+    assert math.isclose(math.dist(sh, el_far), 0.48, abs_tol=1e-4)
+    assert math.isclose(math.dist(el_far, ha_far), 0.48, abs_tol=1e-4)
+
+    # BOLT world-space IK places r_hand onto a physical prop handle and returns anchor dict
+    cam = Camera3D(eye=(0.0, 0.3, 5.8), target=(0.0, 0.0, 0.0), fov_deg=42.0, width=360, height=640)
+    sc = Scene3D(cam)
+    handle_world = (-0.58, -0.02, 0.32)
+    anchors = add_crash_test_dummy(
+        sc,
+        pos=(-1.15, -0.58, 0.42),
+        scale=0.92,
+        yaw=0.58,
+        pose="push_operate",
+        r_hand_target=handle_world,
+        hand_ik_weight=1.0,
+    )
+    assert math.dist(anchors["r_hand"], handle_world) < 0.02
+    assert set(anchors.keys()) >= {"l_hand", "r_hand", "head", "chest"}
 
 
 def test_bolt_v4_expressive_poses_squash_hop_and_scene3d_motion_fx() -> None:
