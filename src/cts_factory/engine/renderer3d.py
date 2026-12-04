@@ -1148,8 +1148,9 @@ class Scene3D:
         rgb_core: tuple[int, int, int] = (255, 245, 210),
         rgb_tail: tuple[int, int, int] = (255, 138, 32),
         seed: int = 17,
+        bounce_y: float | None = None,
     ) -> None:
-        """3D ballistic glowing metallic friction sparks with optical bloom trails."""
+        """3D ballistic glowing metallic friction sparks with optical bloom trails and optional surface bounce."""
         if t_local <= 0.0:
             return
         o = np.array(origin, dtype=np.float32)
@@ -1158,7 +1159,15 @@ class Scene3D:
         u_ax = _normalize(np.cross(ref, d))
         v_ax = _normalize(np.cross(d, u_ax))
         rng = np.random.default_rng(seed)
-        grav = np.array([0.0, -3.4, 0.0], dtype=np.float32)
+        grav = np.array([0.0, -3.6, 0.0], dtype=np.float32)
+
+        def _pos_at(vel: np.ndarray, age_s: float) -> np.ndarray:
+            p = o + vel * age_s + 0.5 * grav * (age_s * age_s)
+            if bounce_y is not None and p[1] < bounce_y:
+                # Reflect vertical penetration above bounce plane with 0.52 restitution
+                p = p.copy()
+                p[1] = float(bounce_y) + abs(float(bounce_y) - float(p[1])) * 0.52
+            return p
 
         for i in range(count):
             age = (t_local + float(rng.uniform(0.0, 0.22))) % 0.52
@@ -1168,14 +1177,114 @@ class Scene3D:
             rad = float(rng.uniform(0.12, spread))
             spd = speed * float(rng.uniform(0.55, 1.35))
             vel = (d + u_ax * (math.cos(ang) * rad) + v_ax * (math.sin(ang) * rad)) * spd
-            p_head = o + vel * age + 0.5 * grav * (age * age)
+            p_head = _pos_at(vel, age)
             dt_tail = min(age, 0.048)
-            p_tail = o + vel * (age - dt_tail) + 0.5 * grav * ((age - dt_tail) ** 2)
+            p_tail = _pos_at(vel, age - dt_tail)
             fade = max(0.15, 1.0 - age / 0.44)
             col_tail = (int(rgb_tail[0] * fade), int(rgb_tail[1] * fade), int(rgb_tail[2] * fade))
             col_core = (int(rgb_core[0] * fade), int(rgb_core[1] * fade), int(rgb_core[2] * fade))
             self.add_line_3d(tuple(p_tail.tolist()), tuple(p_head.tolist()), col_tail, width=4, bloom=True)
             self.add_line_3d(tuple(((p_tail + p_head) * 0.5).tolist()), tuple(p_head.tolist()), col_core, width=2, bloom=True)
+
+    def add_shockwave_ring_3d(
+        self,
+        center: tuple[float, float, float],
+        radius: float,
+        rot: tuple[float, float, float] = (0.0, 0.0, 0.0),
+        rgb: tuple[int, int, int] = (0, 224, 255),
+        width: int = 5,
+        opacity: float = 0.80,
+        segments: int = 28,
+        bloom: bool = True,
+    ) -> None:
+        """Expanding 3D perspective impact shockwave / energy ring with tapered optical bloom."""
+        if radius <= 1e-4 or opacity <= 1e-3:
+            return
+        R = rot_matrix(*rot)
+        c = np.array(center, dtype=np.float32)
+        op = float(np.clip(opacity, 0.0, 1.0))
+        col = (int(rgb[0] * op), int(rgb[1] * op), int(rgb[2] * op))
+        pts: list[tuple[float, float, float]] = []
+        for i in range(segments):
+            a = i * (2.0 * math.pi / segments)
+            local = np.array([math.cos(a) * radius, math.sin(a) * radius, 0.0], dtype=np.float32)
+            pts.append(tuple((c + R @ local).tolist()))
+        w = max(1, int(round(width * max(0.45, op))))
+        for i in range(segments):
+            self.add_line_3d(pts[i], pts[(i + 1) % segments], col, width=w, bloom=bloom)
+
+    def add_motion_arc_3d(
+        self,
+        center: tuple[float, float, float],
+        radius: float,
+        angle_start: float,
+        angle_end: float,
+        rot: tuple[float, float, float] = (0.0, 0.0, 0.0),
+        rgb: tuple[int, int, int] = (140, 232, 255),
+        width: int = 5,
+        opacity: float = 0.65,
+        segments: int = 12,
+        bloom: bool = True,
+    ) -> None:
+        """Tapered 3D rotational speed-trail / smear arc for fast-spinning blades, gears & levers."""
+        if radius <= 1e-4 or opacity <= 1e-3 or abs(angle_end - angle_start) < 1e-4:
+            return
+        R = rot_matrix(*rot)
+        c = np.array(center, dtype=np.float32)
+        op = float(np.clip(opacity, 0.0, 1.0))
+        n = max(4, segments)
+        prev_pt: tuple[float, float, float] | None = None
+        for i in range(n + 1):
+            frac = i / float(n)
+            a = angle_start + (angle_end - angle_start) * frac
+            pt = tuple((c + R @ np.array([math.cos(a) * radius, math.sin(a) * radius, 0.0], dtype=np.float32)).tolist())
+            if prev_pt is not None:
+                # Taper brightness and thickness from tail (frac~0) to leading edge (frac~1)
+                f = (frac ** 1.4) * op
+                col = (int(rgb[0] * f), int(rgb[1] * f), int(rgb[2] * f))
+                seg_w = max(1, int(round(width * (0.35 + 0.65 * frac))))
+                self.add_line_3d(prev_pt, pt, col, width=seg_w, bloom=(bloom and frac > 0.35))
+            prev_pt = pt
+
+    def add_energy_pulse_3d(
+        self,
+        points: list[tuple[float, float, float]],
+        t_phase: float,
+        rgb: tuple[int, int, int] = (0, 235, 255),
+        width: int = 6,
+        count: int = 3,
+        tail_frac: float = 0.16,
+        bloom: bool = True,
+    ) -> None:
+        """Animated glowing electrical/force signal pulses racing smoothly along a 3D polyline."""
+        if len(points) < 2 or count < 1:
+            return
+        arr = [np.array(p, dtype=np.float32) for p in points]
+        seg_lens = [float(np.linalg.norm(arr[i + 1] - arr[i])) for i in range(len(arr) - 1)]
+        total_len = sum(seg_lens)
+        if total_len <= 1e-6:
+            return
+
+        def _sample(s_frac: float) -> tuple[float, float, float]:
+            dist = max(0.0, min(1.0, s_frac)) * total_len
+            acc = 0.0
+            for idx, sl in enumerate(seg_lens):
+                if acc + sl >= dist or idx == len(seg_lens) - 1:
+                    u = (dist - acc) / max(1e-6, sl)
+                    return tuple((arr[idx] + (arr[idx + 1] - arr[idx]) * u).tolist())
+                acc += sl
+            return points[-1]
+
+        for k in range(count):
+            head_f = (t_phase + k / float(count)) % 1.0
+            tail_f = max(0.0, head_f - tail_frac)
+            if head_f - tail_f < 0.015:
+                continue
+            p_tail = _sample(tail_f)
+            p_mid = _sample((tail_f + head_f) * 0.5)
+            p_head = _sample(head_f)
+            self.add_line_3d(p_tail, p_head, rgb, width=width, bloom=bloom)
+            self.add_line_3d(p_mid, p_head, (235, 252, 255), width=max(2, width // 2), bloom=bloom)
 
     def add_custom_2d(self, depth_z: float, fn: Callable[[np.ndarray], None], bloom_fn: Callable[[np.ndarray], None] | None = None) -> None:
         self._items.append(_RenderItem(depth_z, "custom", (fn,)))

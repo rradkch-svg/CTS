@@ -12,6 +12,7 @@ import math
 import cv2
 import numpy as np
 
+from cts_factory.engine.motion import anticipate_overshoot, squash_stretch
 from cts_factory.engine.renderer3d import Scene3D, rot_matrix
 
 DUMMY_SHELL = (246, 188, 48)       # Satin clearcoat crash-test gold-amber
@@ -45,12 +46,15 @@ def _draw_dummy_face_visor(
     scale_factor: float = 1.0,
     bloom_only: bool = False,
     pitch_bias: float = 0.0,
+    visor_gaze: tuple[float, float] = (0.0, 0.0),
 ) -> None:
-    """Render glossy curved obsidian glass visor + bloom-lit animated LED eyes & forehead target."""
+    """Render glossy curved obsidian glass visor + bloom-lit animated LED eyes, brows & gaze tracking."""
     if pr * scale_factor < 4:
         return
     sf = scale_factor
     pb = max(-0.45, min(0.45, float(pitch_bias)))
+    gx = max(-1.0, min(1.0, float(visor_gaze[0])))
+    gy = max(-1.0, min(1.0, float(visor_gaze[1])))
     cx = int(round((u + yaw_bias * pr * 0.28) * sf))
     cy = int(round((v + (0.04 - pb * 0.30) * pr) * sf))
     vw = max(4, int(round(pr * 0.74 * sf)))
@@ -81,54 +85,80 @@ def _draw_dummy_face_visor(
         )
 
     eye_dx = int(round(vw * 0.40))
-    eye_y = cy - int(round(vh * 0.05))
-    blink = 1.0 if ((t * 0.9) % 4.3) > 0.11 else 0.15
+    gaze_px = int(round(gx * vw * 0.16))
+    gaze_py = int(round(-gy * vh * 0.16))
+    eye_y = cy - int(round(vh * 0.05)) + gaze_py
+    # Natural organic blink with occasional lively double-blink
+    cyc = (t * 0.92) % 4.6
+    blink = 0.14 if (cyc < 0.11 or (2.15 < cyc < 2.25)) else 1.0
+    brow_th = max(1, int(round(pr * 0.052 * sf)))
+    brow_w = max(2, int(round(pr * 0.16 * sf)))
 
     if emotion in ("panic", "shock"):
         eye_bgr = (65, 222, 255)
         er = max(2, int(round(pr * 0.22 * sf)))
         jitter = int(round(math.sin(t * 44.0) * max(1.0, pr * 0.024 * sf)))
         for sx in (-1, 1):
-            ex = cx + sx * eye_dx + jitter
+            ex = cx + sx * eye_dx + gaze_px + jitter
             cv2.circle(canvas, (ex, eye_y), er, eye_bgr, -1, lineType=cv2.LINE_AA)
             if not bloom_only:
-                cv2.circle(canvas, (ex, eye_y), max(2, int(er * 0.30)), (16, 12, 10), -1, lineType=cv2.LINE_AA)
+                cv2.circle(canvas, (ex + int(gaze_px * 0.25), eye_y + int(gaze_py * 0.25)), max(2, int(er * 0.28)), (16, 12, 10), -1, lineType=cv2.LINE_AA)
                 cv2.circle(canvas, (ex - max(1, er // 3), eye_y - max(1, er // 3)), max(1, er // 5), (255, 255, 255), -1, lineType=cv2.LINE_AA)
+            # High startled brows arched above eyes
+            by = eye_y - int(round(er * 1.28))
+            cv2.line(canvas, (ex - brow_w, by + sx * max(1, brow_w // 4)), (ex + brow_w, by - sx * max(1, brow_w // 4)), (135, 240, 255), brow_th, lineType=cv2.LINE_AA)
         mw = max(2, int(round(pr * 0.15 * sf)))
         mh = max(3, int(round(pr * 0.17 * sf)))
-        cv2.ellipse(canvas, (cx, cy + int(vh * 0.46)), (mw, mh), 0, 0, 360, (60, 150, 255), max(1, int(pr * 0.055 * sf)), lineType=cv2.LINE_AA)
+        cv2.ellipse(canvas, (cx + gaze_px // 2, cy + int(vh * 0.46)), (mw, mh), 0, 0, 360, (60, 150, 255), max(1, int(pr * 0.055 * sf)), lineType=cv2.LINE_AA)
     elif emotion == "brace":
         eye_bgr = (60, 185, 255)
         s = max(2, int(round(pr * 0.16 * sf)))
         th = max(1, int(round(pr * 0.065 * sf)))
-        cv2.line(canvas, (cx - eye_dx - s, eye_y - s // 2), (cx - eye_dx + s // 2, eye_y), eye_bgr, th, lineType=cv2.LINE_AA)
-        cv2.line(canvas, (cx - eye_dx - s, eye_y + s // 2), (cx - eye_dx + s // 2, eye_y), eye_bgr, th, lineType=cv2.LINE_AA)
-        cv2.line(canvas, (cx + eye_dx + s, eye_y - s // 2), (cx + eye_dx - s // 2, eye_y), eye_bgr, th, lineType=cv2.LINE_AA)
-        cv2.line(canvas, (cx + eye_dx + s, eye_y + s // 2), (cx + eye_dx - s // 2, eye_y), eye_bgr, th, lineType=cv2.LINE_AA)
-        cv2.line(canvas, (cx - s, cy + int(vh * 0.45)), (cx + s, cy + int(vh * 0.45)), eye_bgr, th, lineType=cv2.LINE_AA)
+        cv2.line(canvas, (cx - eye_dx - s + gaze_px, eye_y - s // 2), (cx - eye_dx + s // 2 + gaze_px, eye_y), eye_bgr, th, lineType=cv2.LINE_AA)
+        cv2.line(canvas, (cx - eye_dx - s + gaze_px, eye_y + s // 2), (cx - eye_dx + s // 2 + gaze_px, eye_y), eye_bgr, th, lineType=cv2.LINE_AA)
+        cv2.line(canvas, (cx + eye_dx + s + gaze_px, eye_y - s // 2), (cx + eye_dx - s // 2 + gaze_px, eye_y), eye_bgr, th, lineType=cv2.LINE_AA)
+        cv2.line(canvas, (cx + eye_dx + s + gaze_px, eye_y + s // 2), (cx + eye_dx - s // 2 + gaze_px, eye_y), eye_bgr, th, lineType=cv2.LINE_AA)
+        cv2.line(canvas, (cx - s + gaze_px // 2, cy + int(vh * 0.45)), (cx + s + gaze_px // 2, cy + int(vh * 0.45)), eye_bgr, th, lineType=cv2.LINE_AA)
     elif emotion == "relief":
         eye_bgr = (145, 242, 70)
         r_arc = max(2, int(round(pr * 0.17 * sf)))
         th = max(1, int(round(pr * 0.07 * sf)))
         for sx in (-1, 1):
-            cv2.ellipse(canvas, (cx + sx * eye_dx, eye_y + r_arc // 2), (r_arc, r_arc), 0, 200, 340, eye_bgr, th, lineType=cv2.LINE_AA)
-        cv2.ellipse(canvas, (cx, cy + int(vh * 0.34)), (r_arc, max(1, int(r_arc * 0.6))), 0, 15, 165, eye_bgr, th, lineType=cv2.LINE_AA)
+            cv2.ellipse(canvas, (cx + sx * eye_dx + gaze_px, eye_y + r_arc // 2), (r_arc, r_arc), 0, 200, 340, eye_bgr, th, lineType=cv2.LINE_AA)
+        cv2.ellipse(canvas, (cx + gaze_px // 2, cy + int(vh * 0.34)), (r_arc, max(1, int(r_arc * 0.6))), 0, 15, 165, eye_bgr, th, lineType=cv2.LINE_AA)
+    elif emotion == "excited":
+        # Sparkling energized cyan-lime visor expression (celebrations, breakthroughs, discoveries!)
+        eye_bgr = (120, 250, 95)
+        r_arc = max(2, int(round(pr * 0.19 * sf)))
+        th = max(1, int(round(pr * 0.075 * sf)))
+        bounce_e = int(round(abs(math.sin(t * 9.0)) * max(1.0, pr * 0.04 * sf)))
+        for sx in (-1, 1):
+            ex = cx + sx * eye_dx + gaze_px
+            cv2.ellipse(canvas, (ex, eye_y + r_arc // 2 - bounce_e), (r_arc, r_arc), 0, 195, 345, eye_bgr, th, lineType=cv2.LINE_AA)
+            by = eye_y - int(round(r_arc * 0.95)) - bounce_e
+            cv2.line(canvas, (ex - brow_w, by), (ex + brow_w, by), (210, 255, 140), brow_th, lineType=cv2.LINE_AA)
+        cv2.ellipse(canvas, (cx + gaze_px // 2, cy + int(vh * 0.28)), (int(r_arc * 1.15), max(2, int(r_arc * 0.72))), 0, 10, 170, eye_bgr, th, lineType=cv2.LINE_AA)
     elif emotion == "curious":
         eye_bgr = (255, 224, 45)
         er = max(2, int(round(pr * 0.17 * sf)))
-        cv2.ellipse(canvas, (cx - eye_dx, eye_y), (er, max(1, int(er * blink))), 0, 0, 360, eye_bgr, -1, lineType=cv2.LINE_AA)
-        cv2.ellipse(canvas, (cx + eye_dx, eye_y - max(1, int(2 * sf))), (int(er * 1.15), max(1, int(er * 0.65 * blink))), 0, 0, 360, eye_bgr, -1, lineType=cv2.LINE_AA)
+        ex_l = cx - eye_dx + gaze_px
+        ex_r = cx + eye_dx + gaze_px
+        cv2.ellipse(canvas, (ex_l, eye_y), (er, max(1, int(er * blink))), 0, 0, 360, eye_bgr, -1, lineType=cv2.LINE_AA)
+        cv2.ellipse(canvas, (ex_r, eye_y - max(1, int(2 * sf))), (int(er * 1.15), max(1, int(er * 0.68 * blink))), 0, 0, 360, eye_bgr, -1, lineType=cv2.LINE_AA)
+        # Asymmetric inquisitive raised brow + focused brow
+        cv2.line(canvas, (ex_l - brow_w, eye_y - int(er * 1.45)), (ex_l + brow_w, eye_y - int(er * 1.25)), (255, 240, 120), brow_th, lineType=cv2.LINE_AA)
+        cv2.line(canvas, (ex_r - brow_w, eye_y - int(er * 1.05)), (ex_r + brow_w, eye_y - int(er * 1.25)), (255, 240, 120), brow_th, lineType=cv2.LINE_AA)
     else:
         eye_bgr = (255, 222, 42)
         er_x = max(2, int(round(pr * 0.165 * sf)))
         er_y = max(1, int(round(pr * 0.185 * blink * sf)))
         for sx in (-1, 1):
-            ex = cx + sx * eye_dx
+            ex = cx + sx * eye_dx + gaze_px
             cv2.ellipse(canvas, (ex, eye_y), (er_x, er_y), 0, 0, 360, eye_bgr, -1, lineType=cv2.LINE_AA)
             if not bloom_only:
-                cv2.circle(canvas, (ex - max(1, er_x // 3), eye_y - max(1, er_y // 3)), max(1, er_x // 4), (255, 255, 255), -1, lineType=cv2.LINE_AA)
+                cv2.circle(canvas, (ex - max(1, er_x // 3) + int(gaze_px * 0.15), eye_y - max(1, er_y // 3)), max(1, er_x // 4), (255, 255, 255), -1, lineType=cv2.LINE_AA)
         if emotion == "cta":
-            cv2.ellipse(canvas, (cx, cy + int(vh * 0.38)), (max(2, int(pr * 0.18 * sf)), max(1, int(pr * 0.10 * sf))), 0, 10, 170, (70, 215, 255), max(1, int(pr * 0.055 * sf)), lineType=cv2.LINE_AA)
+            cv2.ellipse(canvas, (cx + gaze_px // 2, cy + int(vh * 0.38)), (max(2, int(pr * 0.18 * sf)), max(1, int(pr * 0.10 * sf))), 0, 10, 170, (70, 215, 255), max(1, int(pr * 0.055 * sf)), lineType=cv2.LINE_AA)
 
 
 def _v_lerp(a: tuple[float, float, float], b: tuple[float, float, float], f: float) -> tuple[float, float, float]:
@@ -345,6 +375,92 @@ def _compute_pose_joints(pose: str, t: float) -> dict[str, tuple[float, float, f
         l_ft = (-0.26, -0.96 + bob - run * 0.28, -0.05 + run * 0.42)
         r_kn = (0.26, -0.44 + bob + run * 0.22, 0.28 - run * 0.30)
         r_ft = (0.26, -0.96 + bob + run * 0.28, -0.05 - run * 0.42)
+    elif pose == "push_operate":
+        # Active operating stance leaning forward pushing a lever/workpiece with subtle weight transfer
+        drv = math.sin(t * 4.2) * 0.045
+        drv_lag = math.sin(t * 4.2 - 0.50) * 0.055
+        torso_pitch = 0.24 + 0.025 * breath
+        torso_roll = -0.04 - sway * 0.45
+        head_pitch = -0.14 + 0.03 * breath_lag
+        pelvis = (sway * 0.7 - 0.04, -0.10 + bob * 0.6, -0.08)
+        chest = (sway * 0.4 + 0.04, 0.46 + bob * 1.1, 0.16)
+        head = (sway_lag * 0.5 + 0.08, 1.12 + bob + head_lag, 0.28)
+        l_sh = (-0.42 + chest[0], 0.68 + bob + sh_lift, 0.12)
+        r_sh = (0.42 + chest[0], 0.70 + bob + sh_lift, 0.18)
+        l_el = (-0.50 + chest[0], 0.44 + bob + drv * 0.5, 0.36)
+        l_ha = (-0.18 + chest[0], 0.42 + bob + drv_lag * 0.5, 0.74)
+        r_el = (0.52 + chest[0], 0.48 + bob + drv, 0.42)
+        r_ha = (0.44 + chest[0], 0.44 + bob + drv_lag, 0.84)
+        l_kn = (-0.26 + sway * 0.4, -0.60, 0.16)
+        l_ft = (-0.30, -1.16, -0.14)
+        r_kn = (0.24 + sway * 0.4, -0.58, 0.30)
+        r_ft = (0.26, -1.16, 0.20)
+    elif pose == "excited_point":
+        # Energetic rhythmic double-beat emphasis pointing with bouncy knees & lively head nod!
+        beat_w = math.sin(t * 7.2)
+        beat_lag = math.sin(t * 7.2 - 0.55)
+        bounce = abs(math.sin(t * 3.6)) * 0.055
+        torso_pitch = 0.12 + 0.04 * beat_w
+        torso_roll = -0.08 - sway * 0.55
+        head_pitch = -0.05 + 0.06 * beat_lag
+        pelvis = (sway * 0.9 + 0.04, -0.05 + bounce * 0.7, 0.02)
+        chest = (sway * 0.6 + 0.08, 0.52 + bounce, 0.10)
+        head = (sway_lag * 0.8 + 0.10, 1.20 + bounce + head_lag, 0.15)
+        l_sh = (-0.42 + chest[0], 0.74 + bounce + sh_lift, 0.06)
+        r_sh = (0.44 + chest[0], 0.78 + bounce + sh_lift, 0.12)
+        l_el = (-0.64 + sway * 0.4, 0.54 + bounce - beat_w * 0.05, 0.14)
+        l_ha = (-0.54 + sway * 0.3, 0.82 + bounce - beat_lag * 0.08, 0.26)
+        r_el = (0.80 + chest[0] + beat_w * 0.05, 0.84 + bounce + beat_w * 0.07, 0.22)
+        r_ha = (1.18 + chest[0] + beat_lag * 0.09, 1.02 + bounce + beat_lag * 0.11, 0.36)
+        l_kn = (-0.26 + sway * 0.5, -0.58 + bounce * 0.3, 0.18)
+        l_ft = (-0.28, -1.16, -0.04)
+        r_kn = (0.26 + sway * 0.5, -0.56 + bounce * 0.3, 0.24)
+        r_ft = (0.28, -1.16, 0.14)
+    elif pose == "double_take":
+        # Crisp animated disbelief recoil: lifted shoulders, asymmetric hands up, sharp tilted head!
+        shiver = math.sin(t * 14.0) * 0.022
+        shiver_lag = math.sin(t * 14.0 - 0.60) * 0.032
+        torso_pitch = -0.16 + 0.03 * breath
+        torso_roll = 0.12 + sway * 0.4
+        head_yaw = -0.14 + math.sin(t * 5.2) * 0.08
+        head_pitch = 0.12
+        pelvis = (-0.08 + sway * 0.5, -0.12 + bob * 0.6, -0.10)
+        chest = (-0.12 + sway * 0.3, 0.46 + bob, -0.18)
+        head = (-0.16 + sway_lag * 0.4, 1.16 + bob + head_lag, -0.22)
+        l_sh = (-0.50, 0.72 + bob + sh_lift, -0.14)
+        r_sh = (0.34, 0.74 + bob + sh_lift, -0.12)
+        l_el = (-0.82, 0.84 + bob + shiver, 0.14)
+        l_ha = (-0.72, 1.20 + bob + shiver_lag, 0.32)
+        r_el = (0.68, 0.78 + bob - shiver, 0.22)
+        r_ha = (0.64, 1.18 + bob - shiver_lag, 0.42)
+        l_kn = (-0.30, -0.60, 0.20)
+        l_ft = (-0.32, -1.16, -0.16)
+        r_kn = (0.22, -0.58, 0.28)
+        r_ft = (0.26, -1.16, 0.14)
+    elif pose == "celebrate_hop":
+        # Joyful rhythmic fist-pump victory hop with knee tuck & elastic hand follow-through!
+        phase = t * 5.8
+        hop = max(0.0, math.sin(phase)) ** 1.35
+        arm_p = math.sin(phase - 0.45)
+        arm_lag = math.sin(phase - 0.85)
+        y_off = hop * 0.26
+        torso_pitch = -0.06 - hop * 0.08
+        torso_roll = math.sin(phase * 0.5) * 0.08
+        head_pitch = 0.06 + hop * 0.08
+        pelvis = (sway * 0.6, y_off, 0.0)
+        chest = (sway * 0.4, 0.58 + y_off + hop * 0.04, 0.03)
+        head = (sway_lag * 0.5, 1.28 + y_off + hop * 0.06, 0.05)
+        l_sh = (-0.44 + chest[0], 0.82 + y_off + hop * 0.05, 0.02)
+        r_sh = (0.44 + chest[0], 0.82 + y_off + hop * 0.05, 0.02)
+        l_el = (-0.76 + chest[0], 1.06 + y_off + arm_p * 0.12, 0.18)
+        l_ha = (-0.64 + chest[0], 1.50 + y_off + arm_lag * 0.16, 0.28)
+        r_el = (0.76 + chest[0], 1.06 + y_off - arm_p * 0.08, 0.18)
+        r_ha = (0.64 + chest[0], 1.50 + y_off - arm_lag * 0.12, 0.28)
+        # Knees bend nicely on landing and tuck gracefully at peak hop!
+        l_kn = (-0.28, -0.52 + y_off + hop * 0.16, 0.16 + hop * 0.24)
+        l_ft = (-0.28, -1.16 + y_off * 0.92 + hop * 0.10, -0.02 - hop * 0.10)
+        r_kn = (0.28, -0.52 + y_off + hop * 0.16, 0.16 + hop * 0.24)
+        r_ft = (0.28, -1.16 + y_off * 0.92 + hop * 0.10, -0.02 - hop * 0.10)
     else:
         # Expressive "explain" pose: natural 3D gesturing arc with elbow->wrist follow-through!
         g_el = math.sin(t * 3.4) * 0.045
@@ -395,30 +511,43 @@ def add_crash_test_dummy(
     look_pitch: float = 0.0,
     lean_forward: float = 0.0,
     lean_side: float = 0.0,
+    squash: float = 0.0,
+    hop_y: float = 0.0,
+    arm_energy: float = 1.0,
+    visor_gaze: tuple[float, float] = (0.0, 0.0),
 ) -> None:
-    """Add sculpted studio 3D Crash-Test Dummy ('UNIT-01' v3) with organic breathing, layered pose blending & head tracking."""
+    """Add sculpted studio 3D Crash-Test Dummy ('UNIT-01' v4) with squash-stretch, lively overlapping motion & gaze tracking."""
     j = _compute_pose_joints(pose, t)
     if pose_to is not None and pose_blend > 1e-4:
         j2 = _compute_pose_joints(pose_to, t)
         b = max(0.0, min(1.0, float(pose_blend)))
-        # Layered overlapping action: core/legs lead, chest/shoulders follow with subtle spring overshoot, arms/head trail!
+        # Pixar layered overlapping action with subtle anticipation & spring overshoot settle!
         b_core = _smoother(min(1.0, b * 1.18))
-        b_torso = _smoother(max(0.0, min(1.0, (b - 0.04) / 0.88)))
-        b_torso_ov = b_torso + math.sin(math.pi * b_torso) * 0.06  # subtle Pixar anticipation/overshoot settle
-        b_elbow = _smoother(max(0.0, min(1.0, (b - 0.08) / 0.88)))
-        b_hand = _smoother(max(0.0, min(1.0, (b - 0.14) / 0.86)))
-        b_hand_ov = b_hand + math.sin(math.pi * b_hand) * 0.09
+        b_torso = anticipate_overshoot(max(0.0, min(1.0, (b - 0.03) / 0.89)), anticipate=0.07, overshoot=0.10)
+        b_elbow = anticipate_overshoot(max(0.0, min(1.0, (b - 0.07) / 0.88)), anticipate=0.09, overshoot=0.12)
+        b_hand = anticipate_overshoot(max(0.0, min(1.0, (b - 0.12) / 0.88)), anticipate=0.10, overshoot=0.15)
+        b_head = anticipate_overshoot(max(0.0, min(1.0, (b - 0.09) / 0.89)), anticipate=0.06, overshoot=0.11)
 
         for k in ("pelvis", "l_hip", "r_hip", "l_kn", "r_kn", "l_ft", "r_ft"):
             j[k] = _v_lerp(j[k], j2[k], b_core)  # type: ignore[arg-type]
         for k in ("chest", "l_sh", "r_sh"):
-            j[k] = _v_lerp(j[k], j2[k], b_torso_ov)  # type: ignore[arg-type]
+            j[k] = _v_lerp(j[k], j2[k], b_torso)  # type: ignore[arg-type]
         for k in ("l_el", "r_el"):
             j[k] = _v_lerp(j[k], j2[k], b_elbow)  # type: ignore[arg-type]
-        for k in ("l_ha", "r_ha", "head"):
-            j[k] = _v_lerp(j[k], j2[k], b_hand_ov)  # type: ignore[arg-type]
+        for k in ("l_ha", "r_ha"):
+            j[k] = _v_lerp(j[k], j2[k], b_hand)  # type: ignore[arg-type]
+        j["head"] = _v_lerp(j["head"], j2["head"], b_head)  # type: ignore[arg-type]
         for k in ("torso_pitch", "torso_roll", "head_yaw", "head_pitch"):
             j[k] = float(j[k]) + (float(j2[k]) - float(j[k])) * b_torso  # type: ignore[arg-type]
+
+    # Optional expressive arm/head energy boost (keeps default arm_energy=1.0 bit-identical for baseline poses!)
+    if abs(float(arm_energy) - 1.0) > 1e-3:
+        extra = (float(arm_energy) - 1.0)
+        e_wave = math.sin(t * 5.2) * 0.055 * extra
+        e_lag = math.sin(t * 5.2 - 0.55) * 0.085 * extra
+        for k, dy in (("l_el", -e_wave * 0.6), ("l_ha", -e_lag * 0.7), ("r_el", e_wave), ("r_ha", e_lag)):
+            px, py, pz = j[k]  # type: ignore[misc]
+            j[k] = (px, py + dy, pz + e_wave * 0.35)
 
     # Dynamic upper-body waist articulation (lean forward/back + subtle organic side roll!)
     pelvis = j["pelvis"]  # type: ignore[assignment]
@@ -447,24 +576,36 @@ def add_crash_test_dummy(
     l_ft = j["l_ft"]  # type: ignore[assignment]
     r_ft = j["r_ft"]  # type: ignore[assignment]
 
+    # Volume-preserving squash & stretch anchored cleanly at floor boot plane (y = -1.16) + optional hop_y lift!
+    sxz, sy = squash_stretch(squash) if abs(float(squash)) > 1e-4 else (1.0, 1.0)
+    eff_hop = max(0.0, float(hop_y))
+    floor_y = -1.16
+
     R = rot_matrix(0.0, yaw, tilt_z)
     origin = np.array(pos, dtype=np.float32)
 
     def _pt(x: float, y: float, z: float) -> tuple[float, float, float]:
-        v = np.array([x * scale, y * scale, z * scale], dtype=np.float32)
+        sx = x * sxz
+        sy_pos = floor_y + (y - floor_y) * sy + eff_hop
+        sz = z * sxz
+        v = np.array([sx * scale, sy_pos * scale, sz * scale], dtype=np.float32)
         return tuple((origin + R @ v).tolist())
 
-    # Grounded soft ambient-occlusion contact shadow beneath boots
+    # Grounded soft ambient-occlusion contact shadow beneath boots (shrinks & softens organically when hopping!)
     if ground_shadow and show_legs and pose not in ("panic_freefall", "pilot_sub", "drive_car", "drive_car_relief", "drive_car_shock"):
-        scene.add_ground_shadow(_pt(pelvis[0] * 0.5, -1.24, 0.0), 0.64 * scale, 0.56 * scale, opacity=0.52)
+        air_h = eff_hop + max(0.0, float(pelvis[1]))
+        sh_scale = max(0.55, 1.0 - air_h * 0.45)
+        sh_op = max(0.22, 0.52 * (1.0 - air_h * 0.55))
+        shadow_v = np.array([pelvis[0] * 0.5 * scale, -1.24 * scale, 0.0], dtype=np.float32)
+        scene.add_ground_shadow(tuple((origin + R @ shadow_v).tolist()), 0.64 * scale * sh_scale, 0.56 * scale * sh_scale, opacity=sh_op)
 
     # Sculpted 3D Torso, Chrome Belt Ring & Pelvis (follows articulated spine!)
     torso_top = _v_lerp(pelvis, chest, 0.90)
     belt_b = _v_lerp(pelvis, chest, 0.24)
     belt_t = _v_lerp(pelvis, chest, 0.38)
-    scene.add_capsule(_pt(*pelvis), _pt(*torso_top), 0.23 * scale, 0.31 * scale, DUMMY_SHELL_ALT, metallic=0.42, rim_rgb=DUMMY_RIM, segments=14)
-    scene.add_sphere(_pt(*pelvis), 0.25 * scale, DUMMY_JOINT, metallic=0.65)
-    scene.add_cylinder(_pt(*belt_b), _pt(*belt_t), 0.26 * scale, 0.26 * scale, DUMMY_TRIM, segments=14, metallic=0.82, caps=False)
+    scene.add_capsule(_pt(*pelvis), _pt(*torso_top), 0.23 * scale * sxz, 0.31 * scale * sxz, DUMMY_SHELL_ALT, metallic=0.42, rim_rgb=DUMMY_RIM, segments=14)
+    scene.add_sphere(_pt(*pelvis), 0.25 * scale * sxz, DUMMY_JOINT, metallic=0.65)
+    scene.add_cylinder(_pt(*belt_b), _pt(*belt_t), 0.26 * scale * sxz, 0.26 * scale * sxz, DUMMY_TRIM, segments=14, metallic=0.82, caps=False)
 
     # Chrome neck collar + recessed neck hydraulic piston following articulated chest -> head line
     collar = _v_lerp(chest, head, 0.42)
@@ -474,23 +615,24 @@ def add_crash_test_dummy(
 
     # Sculpted clearcoat chest shell + calibration target decal
     chest_front = (chest[0], chest[1] + 0.02, chest[2] + 0.04)
-    cu, cv, cr = scene.add_sphere(_pt(*chest_front), 0.34 * scale, DUMMY_SHELL, metallic=0.45, squash_y=1.06)
+    cu, cv, cr = scene.add_sphere(_pt(*chest_front), 0.34 * scale * sxz, DUMMY_SHELL, metallic=0.45, squash_y=1.06 * (sy / max(0.7, sxz)))
     chest_z = scene.cam.project_point(_pt(chest_front[0], chest_front[1], chest_front[2] + 0.37))[2]
     scene.add_custom_2d(
         chest_z - 0.03,
         lambda c, _u=cu, _v=cv, _r=cr: _draw_quadrant_target(c, int(round(_u)), int(round(_v + _r * 0.05)), max(5, int(round(_r * 0.31)))),
     )
 
-    # Glossy 3D Head + Bloom-lit Expressive Curved Glass Visor with independent look-tracking!
-    hu, hv, hr = scene.add_sphere(_pt(*head), 0.38 * scale, DUMMY_SHELL, metallic=0.42, squash_y=1.06, rim_rgb=DUMMY_RIM)
+    # Glossy 3D Head + Bloom-lit Expressive Curved Glass Visor with independent look-tracking & visor gaze!
+    hu, hv, hr = scene.add_sphere(_pt(*head), 0.38 * scale, DUMMY_SHELL, metallic=0.42, squash_y=1.06 * min(1.12, max(0.90, sy)), rim_rgb=DUMMY_RIM)
     head_front_z = scene.cam.project_point(_pt(head[0], head[1], head[2] + 0.42))[2]
     eff_head_yaw = yaw + float(j["head_yaw"]) + float(look_yaw)  # type: ignore[arg-type]
     yaw_bias = max(-0.88, min(0.88, math.sin(eff_head_yaw)))
     pitch_bias = float(j["head_pitch"]) + float(look_pitch) - waist_rx * 0.55  # type: ignore[arg-type]
+    vg = (float(visor_gaze[0]), float(visor_gaze[1]))
     scene.add_custom_2d(
         head_front_z - 0.04,
-        lambda c, _u=hu, _v=hv, _r=hr, _em=emotion, _t=t, _yb=yaw_bias, _pb=pitch_bias: _draw_dummy_face_visor(c, _u, _v, _r, _em, _t, _yb, 1.0, False, _pb),
-        bloom_fn=lambda b, _u=hu, _v=hv, _r=hr, _em=emotion, _t=t, _yb=yaw_bias, _pb=pitch_bias: _draw_dummy_face_visor(b, _u, _v, _r, _em, _t, _yb, 0.25, True, _pb),
+        lambda c, _u=hu, _v=hv, _r=hr, _em=emotion, _t=t, _yb=yaw_bias, _pb=pitch_bias, _vg=vg: _draw_dummy_face_visor(c, _u, _v, _r, _em, _t, _yb, 1.0, False, _pb, _vg),
+        bloom_fn=lambda b, _u=hu, _v=hv, _r=hr, _em=emotion, _t=t, _yb=yaw_bias, _pb=pitch_bias, _vg=vg: _draw_dummy_face_visor(b, _u, _v, _r, _em, _t, _yb, 0.25, True, _pb, _vg),
     )
 
     # Articulated 3D Arms with machined titanium joints
