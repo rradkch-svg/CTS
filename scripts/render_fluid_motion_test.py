@@ -107,7 +107,7 @@ def _add_saw_blade(
     def _w(lx: float, ly: float, lz: float) -> tuple[float, float, float]:
         return tuple((c + R @ np.array([lx, ly, lz], dtype=np.float32)).tolist())
 
-    # Blade steel disk oriented in local XY plane (extruded thinly along local Z)
+    # Blade steel disk oriented in local XY plane + concentric lathe-turned anisotropic steel face!
     blade_col = (
         int(_lerp(STEEL_BRIGHT[0], 110, glow_3v * 0.45)),
         int(_lerp(STEEL_BRIGHT[1], 235, glow_3v * 0.45)),
@@ -125,20 +125,33 @@ def _add_saw_blade(
         rim_rgb=CYAN if glow_3v > 0.2 else (130, 224, 255),
         bloom=(glow_3v > 0.35),
     )
-    # Machined arbor flange + hex nut
-    sc.add_cylinder(_w(0.0, 0.0, -0.065), _w(0.0, 0.0, 0.065), radius * 0.24, radius * 0.24, CAST_IRON, segments=18, metallic=0.78)
-    sc.add_cylinder(_w(0.0, 0.0, -0.095), _w(0.0, 0.0, 0.095), radius * 0.11, radius * 0.11, STEEL_BRIGHT, segments=6, metallic=0.92)
+    sc.add_disc_textured(
+        _w(0.0, 0.0, 0.025),
+        radius * 0.905,
+        rot=(0.0, yaw, angle),
+        rgb=blade_col,
+        metallic=0.90,
+        emissive=glow_3v * 0.38,
+        rim_rgb=CYAN if glow_3v > 0.2 else (130, 224, 255),
+        texture="turned_steel",
+        segments=28,
+    )
+    # Machined 2-stage arbor flange + hex nut
+    sc.add_cylinder(_w(0.0, 0.0, -0.068), _w(0.0, 0.0, 0.068), radius * 0.24, radius * 0.24, CAST_IRON, segments=18, metallic=0.82)
+    sc.add_cylinder(_w(0.0, 0.0, -0.082), _w(0.0, 0.0, 0.082), radius * 0.16, radius * 0.16, STEEL_MID, segments=16, metallic=0.86)
+    sc.add_cylinder(_w(0.0, 0.0, -0.100), _w(0.0, 0.0, 0.100), radius * 0.105, radius * 0.105, STEEL_BRIGHT, segments=6, metallic=0.92)
 
-    # 4 laser-cut thermal expansion slots rotating on blade face so rotation / instant stop reads unmistakably!
+    # 4 laser-cut thermal expansion slots + stress-relief keyholes rotating cleanly on blade face!
     for i in range(4):
         a = angle + i * (math.pi * 0.5)
         r0, r1 = radius * 0.36, radius * 0.68
-        p0 = _w(math.cos(a) * r0, math.sin(a) * r0, 0.028)
-        p1 = _w(math.cos(a) * r1, math.sin(a) * r1, 0.028)
-        sc.add_line_3d(p0, p1, (26, 36, 52), width=4)
-        p0b = _w(math.cos(a) * r0, math.sin(a) * r0, -0.028)
-        p1b = _w(math.cos(a) * r1, math.sin(a) * r1, -0.028)
-        sc.add_line_3d(p0b, p1b, (26, 36, 52), width=4)
+        p0 = _w(math.cos(a) * r0, math.sin(a) * r0, 0.032)
+        p1 = _w(math.cos(a) * r1, math.sin(a) * r1, 0.032)
+        sc.add_line_3d(p0, p1, (22, 32, 46), width=4)
+        sc.add_sphere(_w(math.cos(a) * r0, math.sin(a) * r0, 0.032), radius * 0.042, (20, 28, 40), metallic=0.4)
+        p0b = _w(math.cos(a) * r0, math.sin(a) * r0, -0.032)
+        p1b = _w(math.cos(a) * r1, math.sin(a) * r1, -0.032)
+        sc.add_line_3d(p0b, p1b, (22, 32, 46), width=4)
 
     # Gleaming carbide saw teeth around perimeter
     tooth_col = (
@@ -165,7 +178,7 @@ def _add_saw_blade(
             base_a = angle * 1.15 + k * (2.0 * math.pi / 3.0)
             arc_len = (0.75 + 0.55 * op)
             sc.add_motion_arc_3d(
-                _w(0.0, 0.0, 0.036),
+                _w(0.0, 0.0, 0.038),
                 radius * (1.03 + k * 0.025),
                 base_a - arc_len,
                 base_a,
@@ -217,7 +230,9 @@ def _add_table_saw_assembly(
         sc.add_box(_w(0.08, -1.34, 0.0), (2.18 * s, 0.14 * s, 1.28 * s), CAST_IRON_DARK, rot=(0.0, yaw, 0.0), metallic=0.60, texture="cast_iron")
         if cab_alpha > 0.45:
             sc.add_box(_w(0.08, -0.74, 0.56), (2.10 * s, 1.22 * s, 0.09 * s), CABINET_SLATE, rot=(0.0, yaw, 0.0), metallic=0.52, alpha=cab_alpha)
-            sc.add_box(_w(-0.56, -0.54, 0.64), (0.28 * s, 0.32 * s, 0.08 * s), CABINET_ACCENT, rot=(0.0, yaw, 0.0), metallic=0.35, alpha=cab_alpha)
+            # Framed red emergency stop paddle switch housing + chrome status LED on cabinet front
+            sc.add_box(_w(-0.56, -0.54, 0.625), (0.34 * s, 0.38 * s, 0.06 * s), CAST_IRON_DARK, rot=(0.0, yaw, 0.0), metallic=0.50, alpha=cab_alpha)
+            sc.add_box(_w(-0.56, -0.54, 0.665), (0.24 * s, 0.28 * s, 0.06 * s), CABINET_ACCENT, rot=(0.0, yaw, 0.0), metallic=0.35, alpha=cab_alpha)
             sc.add_torus(_w(0.10, -0.68, 0.67), 0.20 * s, 0.032 * s, STEEL_BRIGHT, rot=(0.0, yaw, 0.0), major_segments=16, minor_segments=6, metallic=0.88, alpha=cab_alpha)
             sc.add_cylinder(_w(0.10, -0.68, 0.58), _w(0.10, -0.68, 0.72), 0.055 * s, 0.055 * s, CAST_IRON, segments=10, metallic=0.75)
 
@@ -287,16 +302,27 @@ def _add_table_saw_assembly(
             sc.add_sphere(fuse_p0, 0.048 * s, CYAN, emissive=0.55, bloom=True)
             sc.add_sphere(fuse_p1, 0.048 * s, CYAN, emissive=0.55, bloom=True)
 
+        # 3V capacitive controller box + braided sensor harness routed cleanly to the fuse cartridge
         sc.add_box(_w(-0.54, -0.78, 0.10), (0.44 * s, 0.26 * s, 0.18 * s), (22, 42, 68), rot=(0.0, yaw, 0.0), metallic=0.45, rim_rgb=CYAN)
         sc.add_sphere(_w(-0.36, -0.72, 0.20), 0.048 * s, CYAN, emissive=0.85, bloom=True)
+        sc.add_tube_3d(
+            [_w(-0.32, -0.82, 0.14), _w(0.12, -1.04, 0.14), fuse_p0],
+            radius=0.022 * s,
+            rgb=(34, 152, 198),
+            segments=8,
+            metallic=0.45,
+        )
 
     # --- CAST-IRON TABLE TOP (optional: hidden in Shot 3 X-ray macro so nothing clips BOLT!) ---
     ty = -0.10 + table_lift * 1.15
-    tx_shift = table_lift * 0.14
+    tx_shift = table_lift * 0.28
     lid_lift_handle = _w(-1.20 + tx_shift, ty + 0.02, 0.24)
     table_left_corner = _w(-1.14 + tx_shift, ty + 0.07, 0.68)
     if show_table_top:
         sc.add_box(_w(0.08 + tx_shift, ty, 0.0), (2.42 * s, 0.13 * s, 1.56 * s), CAST_IRON, rot=(0.0, yaw, 0.0), metallic=0.64, texture="cast_iron")
+        # Precision-milled dual miter-gauge T-slots + front chrome rip-fence ruler rail
+        sc.add_box(_w(-0.46 + tx_shift, ty + 0.068, 0.0), (0.055 * s, 0.012 * s, 1.48 * s), (18, 24, 34), rot=(0.0, yaw, 0.0), metallic=0.25)
+        sc.add_box(_w(0.46 + tx_shift, ty + 0.068, 0.0), (0.055 * s, 0.012 * s, 1.48 * s), (18, 24, 34), rot=(0.0, yaw, 0.0), metallic=0.25)
         sc.add_box(_w(0.08 + tx_shift, ty - 0.02, 0.82), (2.48 * s, 0.09 * s, 0.09 * s), STEEL_BRIGHT, rot=(0.0, yaw, 0.0), metallic=0.88)
         sc.add_box(_w(0.02 + tx_shift, ty + 0.068, 0.0), (0.34 * s, 0.022 * s, 1.08 * s), CABINET_ACCENT, rot=(0.0, yaw, 0.0), metallic=0.42)
         sc.add_box(_w(0.02 + tx_shift, ty + 0.080, 0.0), (0.055 * s, 0.012 * s, 0.92 * s), (12, 16, 24), rot=(0.0, yaw, 0.0), metallic=0.10)
@@ -486,10 +512,9 @@ def _render_shot1(
             look_pitch=-0.10,
             lean_forward=0.04 + 0.06 * anticipation,
             squash=-0.05 * anticipation,
-            arm_energy=1.15,
+            arm_energy=1.10,
             visor_gaze=(0.76, -0.18),
             r_hand_target=anchors["push_handle"],
-            l_hand_target=anchors["table_left_corner"],
             hand_ik_weight=1.0,
         )
     else:
@@ -503,7 +528,7 @@ def _render_shot1(
         else:
             sq = -0.10 * impact_envelope(t, t_hit + 0.46, attack_s=0.04, decay_s=0.30)
         blend_p = clamp(dt / 0.30, 0.0, 1.0)
-        ik_release = max(0.0, 1.0 - dt / 0.09)
+        ik_release = max(0.0, 1.0 - dt / 0.11)
         bolt_pos = (-1.16 - recoil_f * 0.26, -0.58, 0.16 + recoil_f * 0.34)
         add_crash_test_dummy(
             sc,
@@ -519,10 +544,9 @@ def _render_shot1(
             look_pitch=-0.04 if dt < 1.4 else -0.14,
             squash=sq,
             hop_y=hop_f * 0.24,
-            arm_energy=1.40,
+            arm_energy=1.35,
             visor_gaze=(0.78, -0.12 if dt < 1.3 else -0.24),
             r_hand_target=anchors["push_handle"],
-            l_hand_target=anchors["table_left_corner"],
             hand_ik_weight=ik_release,
         )
 
@@ -651,7 +675,7 @@ def _render_shot2(
     pose_b = clamp((t_rel - 1.55) / 0.75, 0.0, 1.0)
     gaze_x = _lerp(0.62, 0.90, smootherstep(1.25, 2.25, t_rel))
     gaze_y = _lerp(-0.08, 0.32, smootherstep(0.25, 0.95, t_rel)) * (1.0 - step_back) + (-0.20) * step_back
-    bolt_pos2 = (_lerp(-1.38, -1.24, step_back), -0.60, _lerp(0.26, 0.36, step_back))
+    bolt_pos2 = (_lerp(-1.46, -1.24, step_back), -0.60, _lerp(0.26, 0.36, step_back))
     add_crash_test_dummy(
         sc,
         pos=bolt_pos2,
@@ -672,13 +696,17 @@ def _render_shot2(
         hand_ik_weight=ik_w,
     )
 
+    # Smooth 3-stage Cinema Rack Focus: sharp on BOLT lifting the tabletop -> glides to 3V sensor -> racks to brake pawl!
+    z_lift = cam.depth_of((bolt_pos2[0] + 0.35, 0.15, bolt_pos2[2]))
     z_sensor = cam.depth_of(anchors["sensor"])
     z_pawl = cam.depth_of(anchors["pawl"])
-    focus_z = _lerp(z_sensor, z_pawl, rack_f)
+    lift_to_sensor = smootherstep(0.95, 1.65, t_rel)
+    focus_z = _lerp(_lerp(z_lift, z_sensor, lift_to_sensor), z_pawl, rack_f)
+    dof_s2 = _lerp(0.42, 0.86, smootherstep(0.95, 1.85, t_rel))
     bgr = sc.render_to_bgr(
         bg_bgr,
         focus_depth=focus_z,
-        dof_strength=0.86,
+        dof_strength=dof_s2,
         dof_range=1.22,
         dof_bokeh_boost=0.40,
         vignette=0.22,
@@ -1057,16 +1085,20 @@ def _synthesize_showcase_audio(wav_path: Path) -> None:
         wf.writeframes(pcm.tobytes())
 
 
-def _save_contact_sheet(frames_with_labels: list[tuple[str, Image.Image]], out_path: Path) -> None:
+def _save_contact_sheet(
+    frames_with_labels: list[tuple[str, Image.Image]],
+    out_path: Path,
+    title: str = "ENGINE v4.0 CINEMA PBR + 3D VISOR + ZERO-CLIP IK — SAWSTOP (ep22A)",
+) -> None:
     cols, rows = 3, 2
     tw, th = 360, 640
     pad = 18
     hdr = 72
     sheet = Image.new("RGB", (cols * tw + (cols + 1) * pad, hdr + rows * th + (rows + 1) * pad), (9, 14, 24))
     draw = ImageDraw.Draw(sheet)
-    fh = load_font(str(REPO_ROOT / "assets/fonts/Montserrat-Black.ttf"), 27)
+    fh = load_font(str(REPO_ROOT / "assets/fonts/Montserrat-Black.ttf"), 24)
     fs = load_font(str(REPO_ROOT / "assets/fonts/Montserrat-ExtraBold.ttf"), 17)
-    draw.text((pad, 20), "ENGINE v3.1 INTERACTIVE BOLT IK — SAWSTOP 5MS BRAKE (ep22A)", fill=CYAN, font=fh)
+    draw.text((pad, 22), title, fill=CYAN, font=fh)
     for idx, (lbl, im) in enumerate(frames_with_labels[: cols * rows]):
         r, c = divmod(idx, cols)
         x0 = pad + c * (tw + pad)
@@ -1079,9 +1111,60 @@ def _save_contact_sheet(frames_with_labels: list[tuple[str, Image.Image]], out_p
     sheet.save(out_path, optimize=True)
 
 
+def _save_face_closeup_audit(palette: Palette, out_path: Path) -> None:
+    """Render 2x4 studio close-up audit of BOLT's 3D curved smoked-glass visor across emotions & 3D head turns."""
+    pw, ph = 340, 340
+    bg_small = cv2.cvtColor(np.asarray(build_stage_background(pw, ph, palette, spot_cy=0.50)), cv2.COLOR_RGB2BGR)
+    specs = [
+        ("CURIOUS (+18°)", "curious", 0.30, 0.0, (0.20, 0.0)),
+        ("SHOCK (+18°)", "shock", 0.30, 0.0, (0.0, 0.0)),
+        ("BRACE (+18°)", "brace", 0.30, 0.0, (0.0, 0.0)),
+        ("EXCITED (+18°)", "excited", 0.30, 0.0, (0.0, 0.0)),
+        ("3D TURN LEFT (-34°)", "engineer", -0.60, 0.0, (-0.35, 0.0)),
+        ("3D FRONT (0°)", "engineer", 0.0, 0.0, (0.0, 0.0)),
+        ("3D TURN RIGHT (+34°)", "curious", 0.60, 0.0, (0.35, 0.0)),
+        ("3D LOOK UP (+22°)", "excited", 0.28, 0.26, (0.15, 0.35)),
+    ]
+    cols, rows = 4, 2
+    pad, hdr = 16, 64
+    sheet = Image.new("RGB", (cols * pw + (cols + 1) * pad, hdr + rows * ph + (rows + 1) * pad), (9, 14, 24))
+    draw = ImageDraw.Draw(sheet)
+    fh = load_font(str(REPO_ROOT / "assets/fonts/Montserrat-Black.ttf"), 24)
+    fs = load_font(str(REPO_ROOT / "assets/fonts/Montserrat-ExtraBold.ttf"), 16)
+    draw.text((pad, 18), "BOLT v5 — 3D CURVED SMOKED-GLASS VISOR & EAR-PODS CLOSE-UP AUDIT", fill=CYAN, font=fh)
+    cam = Camera3D(eye=(0.0, 0.85, 2.55), target=(0.0, 0.80, 0.0), fov_deg=34.0, width=pw, height=ph, cy_offset=0.0)
+    for idx, (lbl, emo, hy, hp, vg) in enumerate(specs):
+        sc = Scene3D(cam)
+        add_crash_test_dummy(
+            sc,
+            pos=(0.0, -0.42, 0.0),
+            scale=1.0,
+            yaw=hy * 0.55,
+            pose="explain",
+            emotion=emo,
+            t=0.75,
+            show_legs=False,
+            ground_shadow=False,
+            look_yaw=hy * 0.45,
+            look_pitch=hp,
+            visor_gaze=vg,
+        )
+        bgr = sc.render_to_bgr(bg_small, vignette=0.18)
+        im = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
+        r, c = divmod(idx, cols)
+        x0 = pad + c * (pw + pad)
+        y0 = hdr + pad + r * (ph + pad)
+        sheet.paste(im, (x0, y0))
+        draw.rectangle([x0, y0, x0 + pw, y0 + ph], outline=(46, 130, 190), width=2)
+        draw.rectangle([x0 + 6, y0 + 6, x0 + pw - 6, y0 + 34], fill=(10, 18, 32))
+        draw.text((x0 + 12, y0 + 10), lbl, fill=(240, 248, 255), font=fs)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_path, optimize=True)
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Render Engine v3.1 Interactive BOLT Fluid Motion Showcase Test Video.")
-    parser.add_argument("--preview-only", action="store_true", help="Render 6-panel contact sheet only (~4s) for visual audit.")
+    parser = argparse.ArgumentParser(description="Render Engine v4.0 Cinema PBR + 3D Visor + Zero-Clip IK Test Video.")
+    parser.add_argument("--preview-only", action="store_true", help="Render 6-panel contact sheet + face & transition audits (~8s).")
     args = parser.parse_args()
 
     brand = BrandConfig.load(REPO_ROOT / "brand.json")
@@ -1113,7 +1196,24 @@ def main() -> None:
                 print(f"FRAME0_HERO_LAP_VAR={lap:.1f}")
             panels.append((lbl, im))
         _save_contact_sheet(panels, sheet_path)
-        print(f"Saved preview contact sheet: {sheet_path} in {time.perf_counter() - t0:.2f}s")
+
+        # Also render close-up face visor audit + arm-transition self-clip audit strip!
+        face_audit_path = REPO_ROOT / "docs/reviews/bolt_face_closeup_audit.png"
+        _save_face_closeup_audit(palette, face_audit_path)
+
+        trans_path = REPO_ROOT / "docs/reviews/bolt_arm_transitions_audit.png"
+        trans_specs = [
+            ("t=0.80s • MID PUSH", 0.80),
+            ("t=1.69s • IK RELEASE 1", 1.69),
+            ("t=1.74s • IK RELEASE 2", 1.74),
+            ("t=4.85s • GRAB LID", 4.85),
+            ("t=5.45s • MID HEAVE", 5.45),
+            ("t=6.05s • LID RELEASE", 6.05),
+        ]
+        trans_panels = [(lbl, _render_frame_at(ts, bg_bgr, brand, palette, font_bold, font_black)) for lbl, ts in trans_specs]
+        _save_contact_sheet(trans_panels, trans_path, title="BOLT v5 — ARM TRANSITION & ZERO SELF-CLIPPING AUDIT")
+
+        print(f"Saved preview contact sheet + face/arm audits in {time.perf_counter() - t0:.2f}s")
         return
 
     mp4_path = REPO_ROOT / "docs/reviews/test_fluid_motion_ep22_demo.mp4"

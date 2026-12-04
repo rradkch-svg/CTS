@@ -11,6 +11,8 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+import numpy as np
+
 from cts_factory.engine.renderer3d import Camera3D
 
 
@@ -263,4 +265,197 @@ def solve_two_bone_ik(
     elbow = (sx + ux * a + nx * h, sy + uy * a + ny * h, sz + uz * a + nz * h)
     hand = (sx + ux * d_eff, sy + uy * d_eff, sz + uz * d_eff)
     return elbow, hand
+
+
+def blend_hand_arc(
+    shoulder: tuple[float, float, float],
+    pose_hand: tuple[float, float, float],
+    ik_hand: tuple[float, float, float],
+    weight: float,
+    outward_hint: tuple[float, float, float] = (0.0, 0.0, 1.0),
+) -> tuple[float, float, float]:
+    """Interpolate a hand target on a natural circular shoulder arc instead of a straight chord through the chest.
+
+    Prevents arms from slicing straight across BOLT's torso during IK engage/release transitions.
+    """
+    w = max(0.0, min(1.0, float(weight)))
+    if w <= 1e-5:
+        return pose_hand
+    if w >= 1.0 - 1e-5:
+        return ik_hand
+
+    sh = np.array(shoulder, dtype=np.float32)
+    v0 = np.array(pose_hand, dtype=np.float32) - sh
+    v1 = np.array(ik_hand, dtype=np.float32) - sh
+    r0 = float(np.linalg.norm(v0))
+    r1 = float(np.linalg.norm(v1))
+    if r0 < 1e-5 or r1 < 1e-5:
+        return tuple((sh + v0 * (1.0 - w) + v1 * w).tolist())
+
+    u0 = v0 / r0
+    u1 = v1 / r1
+    dot = float(np.clip(np.dot(u0, u1), -1.0, 1.0))
+    if dot > 0.9995:
+        u_mid = u0 * (1.0 - w) + u1 * w
+    elif dot < -0.98:
+        # Nearly opposite directions: swing cleanly around the outward anatomical side!
+        hint = np.array(outward_hint, dtype=np.float32)
+        h_n = float(np.linalg.norm(hint))
+        hint = hint / h_n if h_n > 1e-5 else np.array([0.0, 0.0, 1.0], dtype=np.float32)
+        arc = math.sin(w * math.pi)
+        u_mid = u0 * (1.0 - w) + u1 * w + hint * (0.65 * arc)
+    else:
+        omega = math.acos(dot)
+        sin_o = math.sin(omega)
+        u_mid = (math.sin((1.0 - w) * omega) / sin_o) * u0 + (math.sin(w * omega) / sin_o) * u1
+        # Add subtle outward anatomical arc bow at mid-swing when crossing wide angles
+        if omega > 0.85:
+            hint = np.array(outward_hint, dtype=np.float32)
+            h_n = float(np.linalg.norm(hint))
+            if h_n > 1e-5:
+                u_mid = u_mid + (hint / h_n) * (0.18 * math.sin(w * math.pi))
+
+    un = float(np.linalg.norm(u_mid))
+    u_mid = u_mid / un if un > 1e-5 else u1
+    r_mid = r0 + (r1 - r0) * w
+    return tuple((sh + u_mid * r_mid).tolist())
+
+
+def _closest_pt_segment(p: np.ndarray, a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    ab = b - a
+    ab2 = float(np.dot(ab, ab))
+    if ab2 < 1e-8:
+        return a
+    t = float(np.clip(np.dot(p - a, ab) / ab2, 0.0, 1.0))
+    return a + ab * t
+
+
+def enforce_arm_body_clearance(
+    shoulder: tuple[float, float, float],
+    elbow: tuple[float, float, float],
+    hand: tuple[float, float, float],
+    *,
+    torso_p0: tuple[float, float, float],
+    torso_p1: tuple[float, float, float],
+    torso_r: float,
+    head_c: tuple[float, float, float],
+    head_r: float,
+    forward_dir: tuple[float, float, float],
+    side_dir: tuple[float, float, float],
+    len_upper: float,
+    len_lower: float,
+    pole_dir: tuple[float, float, float],
+    arm_r: float = 0.105,
+) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+    """Enforce zero self-clipping of elbow, forearm segment, and hand against BOLT's torso capsule & head sphere.
+
+    If the arm is already strictly outside both keep-out volumes, returns ``(elbow, hand)`` unchanged.
+    Otherwise smoothly pushes intruding points outward into anatomical front/side space and re-solves
+    exact 2-bone IK so bone lengths remain rigid and zero self-intersections occur.
+    """
+    sh = np.array(shoulder, dtype=np.float32)
+    el = np.array(elbow, dtype=np.float32)
+    ha = np.array(hand, dtype=np.float32)
+    tp0 = np.array(torso_p0, dtype=np.float32)
+    tp1 = np.array(torso_p1, dtype=np.float32)
+    hc = np.array(head_c, dtype=np.float32)
+    fwd = np.array(forward_dir, dtype=np.float32)
+    side = np.array(side_dir, dtype=np.float32)
+    fwd_n = float(np.linalg.norm(fwd))
+    side_n = float(np.linalg.norm(side))
+    fwd = fwd / fwd_n if fwd_n > 1e-5 else np.array([0.0, 0.0, 1.0], dtype=np.float32)
+    side = side / side_n if side_n > 1e-5 else np.array([1.0, 0.0, 0.0], dtype=np.float32)
+    escape_pref = side * 0.78 + fwd * 0.62
+    escape_pref = escape_pref / max(1e-6, float(np.linalg.norm(escape_pref)))
+
+    min_torso_hand = float(torso_r) + float(arm_r)
+    min_head_hand = float(head_r) + float(arm_r) * 1.05
+    min_torso_seg = float(torso_r) + float(arm_r) * 0.90
+    min_head_seg = float(head_r) + float(arm_r) * 0.92
+
+    def _intrusion_vec(pt: np.ndarray, r_t: float, r_h: float) -> np.ndarray:
+        push = np.zeros(3, dtype=np.float32)
+        qt = _closest_pt_segment(pt, tp0, tp1)
+        dt_v = pt - qt
+        dt = float(np.linalg.norm(dt_v))
+        if dt < r_t:
+            n = (dt_v / dt) if dt > 1e-4 else escape_pref.copy()
+            # Keep escape direction outward/forward so arm never snaps behind the spine
+            if float(np.dot(n, side)) < -0.15 or float(np.dot(n, fwd)) < -0.25:
+                n = n * 0.35 + escape_pref * 0.65
+                n = n / max(1e-6, float(np.linalg.norm(n)))
+            push += n * (r_t - dt + 0.012)
+        dh_v = pt - hc
+        dh = float(np.linalg.norm(dh_v))
+        if dh < r_h:
+            n = (dh_v / dh) if dh > 1e-4 else escape_pref.copy()
+            if float(np.dot(n, side)) < 0.0:
+                n = n * 0.45 + escape_pref * 0.55
+                n = n / max(1e-6, float(np.linalg.norm(n)))
+            push += n * (r_h - dh + 0.012)
+        return push
+
+    # Fast early-exit check: leave already-clean arms bit-exact!
+    clean = float(np.linalg.norm(_intrusion_vec(ha, min_torso_hand, min_head_hand))) < 1e-5
+    if clean:
+        for frac in (0.0, 0.25, 0.50, 0.75):
+            seg_pt = el * (1.0 - frac) + ha * frac
+            if float(np.linalg.norm(_intrusion_vec(seg_pt, min_torso_seg, min_head_seg))) >= 1e-5:
+                clean = False
+                break
+    if clean:
+        return elbow, hand
+
+    eff_pole = np.array(pole_dir, dtype=np.float32)
+    cur_el = el.copy()
+    cur_ha = ha.copy()
+
+    for _ in range(5):
+        # 1. Push hand strictly outside torso & head volumes
+        p_ha = _intrusion_vec(cur_ha, min_torso_hand, min_head_hand)
+        if float(np.linalg.norm(p_ha)) > 1e-5:
+            cur_ha = cur_ha + p_ha
+            # Re-verify second obstacle after first push
+            p_ha2 = _intrusion_vec(cur_ha, min_torso_hand, min_head_hand)
+            if float(np.linalg.norm(p_ha2)) > 1e-5:
+                cur_ha = cur_ha + p_ha2
+
+        # 2. Check elbow and forearm samples for torso/head grazing
+        worst_push = np.zeros(3, dtype=np.float32)
+        worst_mag = 0.0
+        for frac in (0.0, 0.25, 0.50, 0.75):
+            seg_pt = cur_el * (1.0 - frac) + cur_ha * frac
+            pv = _intrusion_vec(seg_pt, min_torso_seg, min_head_seg)
+            pm = float(np.linalg.norm(pv))
+            if pm > worst_mag:
+                worst_mag = pm
+                worst_push = pv
+
+        if worst_mag > 1e-5:
+            # Bias elbow pole outward & gently lift hand out of chest chord
+            eff_pole = eff_pole + worst_push * 3.8 + escape_pref * 0.45
+            cur_ha = cur_ha + worst_push * 0.55
+
+        el_t, ha_t = solve_two_bone_ik(
+            tuple(sh.tolist()),
+            tuple(cur_ha.tolist()),
+            len_upper,
+            len_lower,
+            pole_dir=tuple(eff_pole.tolist()),
+        )
+        cur_el = np.array(el_t, dtype=np.float32)
+        cur_ha = np.array(ha_t, dtype=np.float32)
+
+        # Check convergence
+        rem = float(np.linalg.norm(_intrusion_vec(cur_ha, min_torso_hand - 0.004, min_head_hand - 0.004)))
+        if rem < 1e-5:
+            seg_rem = max(
+                float(np.linalg.norm(_intrusion_vec(cur_el * (1.0 - f) + cur_ha * f, min_torso_seg - 0.004, min_head_seg - 0.004)))
+                for f in (0.0, 0.25, 0.50, 0.75)
+            )
+            if seg_rem < 1e-5:
+                break
+
+    return tuple(cur_el.tolist()), tuple(cur_ha.tolist())
+
 

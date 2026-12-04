@@ -92,10 +92,12 @@ def build_stage_background(
     ny = (yy - height * spot_cy) / (height * 0.36)
     dist2 = nx * nx + ny * ny
 
-    # Overhead volumetric spotlight cone + radial focal bloom
-    radial = np.exp(-dist2 * 1.45)
-    cone_x = np.abs(xx - width * 0.5) / (width * 0.16 + yy * 0.34)
-    cone = np.clip(1.0 - cone_x * cone_x, 0.0, 1.0) * np.exp(-((yy / height) * 0.9))
+    # Studio cyclorama lighting: soft overhead softbox shaft + radial hero glow + subtle deep-floor separation
+    radial = np.exp(-dist2 * 1.38)
+    cone_x = np.abs(xx - width * 0.48) / (width * 0.18 + yy * 0.36)
+    cone = np.clip(1.0 - cone_x * cone_x, 0.0, 1.0) ** 1.4 * np.exp(-((yy / height) * 0.82))
+    # Subtle horizon studio bounce band separating upper backdrop from lower lab floor
+    horizon_band = np.exp(-(((yy / height) - 0.62) ** 2) / 0.022) * np.exp(-((nx * 0.82) ** 2))
 
     base = np.zeros((height, width, 3), dtype=np.float32)
     bg = np.array(palette.bg_dark, dtype=np.float32)
@@ -105,33 +107,41 @@ def build_stage_background(
         bot_c = np.array([4.0, 9.0, 18.0], dtype=np.float32)
         base[:] = top_c[None, None, :] * (1.0 - depth_t[:, :, None]) + bot_c[None, None, :] * depth_t[:, :, None]
     else:
-        base[:] = bg[None, None, :]
+        # Rich deep slate studio vertical gradient (slightly cooler zenith, deeper dark charcoal-navy floor)
+        vt = np.clip(yy / height, 0.0, 1.0)[:, :, None]
+        top_studio = bg * 1.12 + np.array([3.0, 6.0, 12.0], dtype=np.float32)
+        bot_studio = bg * 0.72
+        base[:] = top_studio * (1.0 - vt) + bot_studio * vt
 
     accent = np.array(spot_color or palette.cyan, dtype=np.float32)
-    mid_blue = np.array([22.0, 44.0, 78.0], dtype=np.float32)
-    base += mid_blue[None, None, :] * (radial[:, :, None] * 0.65 + cone[:, :, None] * 0.30)
-    base += accent[None, None, :] * (radial[:, :, None] * 0.13 + cone[:, :, None] * 0.07)
+    mid_blue = np.array([24.0, 48.0, 84.0], dtype=np.float32)
+    warm_rim = np.array([30.0, 24.0, 18.0], dtype=np.float32)
+    base += mid_blue[None, None, :] * (radial[:, :, None] * 0.72 + cone[:, :, None] * 0.34 + horizon_band[:, :, None] * 0.24)
+    base += accent[None, None, :] * (radial[:, :, None] * 0.14 + cone[:, :, None] * 0.08 + horizon_band[:, :, None] * 0.05)
+    # Subtle warm studio key-light hint from upper-left to harmonize with metallic gold & warm sparks
+    key_glow = np.exp(-(((xx / width - 0.18) ** 2) / 0.14 + ((yy / height - 0.24) ** 2) / 0.12))
+    base += warm_rim[None, None, :] * (key_glow[:, :, None] * 0.45)
 
-    # Subtle edge vignette for contrast around HUD and captions
-    vx = (xx - width * 0.5) / (width * 0.62)
-    vy = (yy - height * 0.5) / (height * 0.58)
-    vig = np.clip(1.0 - 0.38 * (vx * vx + vy * vy), 0.52, 1.0)
+    # Smooth cinema edge vignette for clean contrast around HUD and captions
+    vx = (xx - width * 0.5) / (width * 0.60)
+    vy = (yy - height * 0.5) / (height * 0.56)
+    vig = np.clip(1.0 - 0.42 * (vx * vx + vy * vy), 0.48, 1.0)
     base *= vig[:, :, None]
 
     img = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), mode="RGB")
     draw = ImageDraw.Draw(img, "RGBA")
 
-    # Subtle 30-deg isometric CAD blueprint lines + fine crosshair ticks
-    grid_rgba = (*palette.bg_grid, 85)
+    # Refined subtle 30-deg isometric CAD blueprint lines (clean & unobtrusive)
+    grid_rgba = (*palette.bg_grid, 58)
     for x in range(-height, width + height, grid_step):
         draw.line([(x, 0), (x + int(height * 1.732), height)], fill=grid_rgba, width=1)
         draw.line([(x, 0), (x - int(height * 1.732), height)], fill=grid_rgba, width=1)
 
     # Clean technical border reticle lines (outside caption/hook areas)
-    frame_rgba = (*palette.steel_mid, 55)
+    frame_rgba = (*palette.steel_mid, 46)
     draw.rectangle([28, 28, width - 28, height - 28], outline=frame_rgba, width=2)
     for cx_m, cy_m in ((48, 48), (width - 48, 48), (48, height - 48), (width - 48, height - 48)):
-        draw.line([(cx_m - 12, cy_m), (cx_m + 12, cy_m)], fill=(*palette.cyan, 110), width=2)
-        draw.line([(cx_m, cy_m - 12), (cx_m, cy_m + 12)], fill=(*palette.cyan, 110), width=2)
+        draw.line([(cx_m - 12, cy_m), (cx_m + 12, cy_m)], fill=(*palette.cyan, 105), width=2)
+        draw.line([(cx_m, cy_m - 12), (cx_m, cy_m + 12)], fill=(*palette.cyan, 105), width=2)
 
     return img

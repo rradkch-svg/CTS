@@ -142,3 +142,103 @@ def test_anchored_label_anim_p_stays_inside_safe_zone() -> None:
         )
         assert x0 >= 48 and x1 <= 852
         assert y0 >= 240 and y1 <= 1340
+
+
+def test_bolt_zero_self_collision_all_poses_and_ik() -> None:
+    """Engine v4.0: verify zero self-penetration of hands/elbows/forearms into BOLT's torso or head."""
+    from cts_factory.engine.motion import blend_hand_arc
+
+    cam = Camera3D(eye=(0.0, 0.3, 5.8), target=(0.0, 0.0, 0.0), fov_deg=42.0, width=360, height=640)
+    poses = (
+        "explain",
+        "inspect_lean",
+        "push_operate",
+        "double_take",
+        "brace_impact",
+        "startle_recoil",
+        "excited_point",
+        "celebrate_hop",
+        "relief_wave",
+    )
+
+    def _dist_seg(p: tuple[float, float, float], a: tuple[float, float, float], b: tuple[float, float, float]) -> float:
+        pa, aa, bb = np.array(p, dtype=np.float32), np.array(a, dtype=np.float32), np.array(b, dtype=np.float32)
+        ab = bb - aa
+        t_s = float(np.clip(np.dot(pa - aa, ab) / max(1e-8, float(np.dot(ab, ab))), 0.0, 1.0))
+        return float(np.linalg.norm(pa - (aa + ab * t_s)))
+
+    # 1. All poses & blend transitions stay clear of BOLT's head and torso core
+    for pose in poses:
+        for b in (0.0, 0.35, 0.70, 1.0):
+            sc = Scene3D(cam)
+            pts = add_crash_test_dummy(
+                sc,
+                pos=(0.0, -0.5, 0.0),
+                scale=1.0,
+                yaw=0.45,
+                pose=pose,
+                pose_to="double_take",
+                pose_blend=b,
+                t=1.15,
+            )
+            head = pts["head"]
+            chest = pts["chest"]
+            pelvis_approx = (chest[0], chest[1] - 0.56, chest[2])
+            for ha, el in ((pts["l_hand"], pts["l_elbow"]), (pts["r_hand"], pts["r_elbow"])):
+                assert math.dist(ha, head) >= 0.42, f"{pose} b={b} hand inside head"
+                mid = tuple((0.5 * (np.array(el) + np.array(ha))).tolist())
+                assert math.dist(mid, head) >= 0.39, f"{pose} b={b} forearm inside head"
+                assert _dist_seg(ha, pelvis_approx, chest) >= 0.35, f"{pose} b={b} hand inside torso"
+
+    # 2. Adversarial IK targets placed deliberately INSIDE chest & head are pushed cleanly outside!
+    for w in (0.25, 0.50, 0.75, 1.0):
+        sc = Scene3D(cam)
+        pts = add_crash_test_dummy(
+            sc,
+            pos=(0.0, -0.5, 0.0),
+            scale=1.0,
+            yaw=0.2,
+            pose="push_operate",
+            l_hand_target=(0.0, 0.05, 0.04),   # directly inside chest center!
+            r_hand_target=(0.0, 0.72, 0.04),   # directly inside head center!
+            hand_ik_weight=w,
+        )
+        assert math.dist(pts["l_hand"], pts["chest"]) >= 0.36
+        assert math.dist(pts["r_hand"], pts["head"]) >= 0.43
+
+    # 3. Spherical arc blend preserves shoulder radius & avoids cutting linearly through origin
+    sh = (0.4, 0.5, 0.0)
+    arc_pt = blend_hand_arc(sh, (0.4, 0.0, 0.5), (0.4, 1.0, 0.5), 0.5, outward_hint=(1.0, 0.0, 0.0))
+    assert math.dist(sh, arc_pt) > 0.65
+
+
+def test_curved_glass_visor_and_pixel_capsule_rendering() -> None:
+    """Engine v4.0: verify 3D curved smoked-glass OLED visor, per-pixel capsules, and turned_steel discs render cleanly."""
+    bg = np.full((480, 360, 3), (24, 16, 11), dtype=np.uint8)
+    cam = Camera3D(eye=(0.0, 0.5, 3.4), target=(0.0, 0.45, 0.0), fov_deg=38.0, width=360, height=480)
+    for emo, hy, hp in (
+        ("curious", -0.50, 0.0),
+        ("shock", 0.0, 0.0),
+        ("brace", 0.45, -0.15),
+        ("excited", 0.30, 0.20),
+        ("cta", 0.0, 0.0),
+    ):
+        sc = Scene3D(cam)
+        add_crash_test_dummy(
+            sc,
+            pos=(-0.3, -0.55, 0.0),
+            scale=0.95,
+            yaw=hy * 0.5,
+            pose="explain",
+            emotion=emo,
+            t=0.8,
+            look_yaw=hy * 0.5,
+            look_pitch=hp,
+            visor_gaze=(0.25, 0.10),
+        )
+        sc.add_disc_textured((0.75, 0.15, -0.2), radius=0.45, rot=(0.0, -0.25, 0.4), texture="turned_steel")
+        out = sc.render_to_bgr(bg, focus_depth=3.4, dof_strength=0.35, vignette=0.18)
+        assert out.shape == (480, 360, 3)
+        assert out.dtype == np.uint8
+        assert float(out.std()) > 15.0
+

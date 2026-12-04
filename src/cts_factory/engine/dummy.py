@@ -1,8 +1,9 @@
-"""Sculpted Studio 3D Crash-Test Dummy Mascot ('UNIT-01' v2) for FailSafe Lab.
+"""Sculpted Studio 3D Crash-Test Dummy Mascot ('BOLT' v5) for FailSafe Lab.
 
-Features clearcoat Phong-shaded amber-gold polymer shell, machined titanium shoulder
-pauldrons & collar ring, high-res quadrant crash-test decals, grounded soft contact
-shadow, and a glossy curved dark-glass visor with bloom-lit expressive LED eyes.
+Features clearcoat HDRI-shaded amber-gold polymer shell, machined titanium ear-pods with
+cyan LED temple rings, sculpted shoulder pauldrons & wrist cuffs, under-clearcoat curved
+chest calibration emblem, zero-self-clipping 2-bone 3D Hand IK, and a deeply recessed
+curved smoked-glass 3D visor with soft volumetric OLED eyes behind glossy studio glass.
 """
 
 from __future__ import annotations
@@ -12,27 +13,360 @@ import math
 import cv2
 import numpy as np
 
-from cts_factory.engine.motion import anticipate_overshoot, solve_two_bone_ik, squash_stretch
+from cts_factory.engine.motion import (
+    anticipate_overshoot,
+    blend_hand_arc,
+    enforce_arm_body_clearance,
+    solve_two_bone_ik,
+    squash_stretch,
+)
 from cts_factory.engine.renderer3d import Scene3D, rot_matrix
 
 DUMMY_SHELL = (246, 188, 48)       # Satin clearcoat crash-test gold-amber
 DUMMY_SHELL_ALT = (218, 154, 34)   # Sculpted lower torso polymer
-DUMMY_JOINT = (48, 62, 82)         # Machined dark titanium ball joints
-DUMMY_TRIM = (176, 194, 216)       # Brushed chrome accent rings
+DUMMY_JOINT = (44, 56, 74)         # Machined dark titanium ball joints & ear-pods
+DUMMY_TRIM = (182, 198, 218)       # Brushed chrome accent rings & visor bezel
+DUMMY_SOLE = (26, 32, 42)          # Vulcanized dark rubber boot sole
 DUMMY_RIM = (90, 225, 255)         # Studio cyan Fresnel rim light
+DUMMY_LED_CYAN = (40, 232, 255)    # Ear-pod temple micro-LED ring
 
 
-def _draw_quadrant_target(canvas: np.ndarray, cx: int, cy: int, r: int) -> None:
-    """Crisp high-contrast crash-test dummy calibration target decal."""
-    if r < 4:
+def _sdf_rounded_box(px: np.ndarray, py: np.ndarray, bx: float, by: float, r: float) -> np.ndarray:
+    """Exact 2D signed distance field of a smoothly rounded rectangle / pill centered at (0, 0)."""
+    qx = np.abs(px) - max(1e-4, bx - r)
+    qy = np.abs(py) - max(1e-4, by - r)
+    out_d = np.sqrt(np.maximum(qx, 0.0) ** 2 + np.maximum(qy, 0.0) ** 2)
+    in_d = np.minimum(np.maximum(qx, qy), 0.0)
+    return out_d + in_d - r
+
+
+def _sdf_arc(
+    px: np.ndarray,
+    py: np.ndarray,
+    cx: float,
+    cy: float,
+    radius: float,
+    center_angle: float,
+    half_span: float,
+    thickness: float,
+) -> np.ndarray:
+    """Exact 2D signed distance field of a thick curved crescent arc with smoothly rounded endcaps."""
+    dx = px - cx
+    dy = py - cy
+    # Rotate coordinates so the arc is symmetric around +Y (angle = pi/2)
+    ca = math.cos(center_angle - math.pi * 0.5)
+    sa = math.sin(center_angle - math.pi * 0.5)
+    rx = dx * ca + dy * sa
+    ry = -dx * sa + dy * ca
+    rx_abs = np.abs(rx)
+
+    sc_x = math.sin(half_span)
+    sc_y = math.cos(half_span)
+    # Inside angular span -> radial distance to ring; outside -> distance to rounded endcap!
+    in_span = (sc_y * rx_abs) < (sc_x * ry)
+    d_ring = np.abs(np.sqrt(rx_abs * rx_abs + ry * ry) - radius)
+    d_cap = np.sqrt((rx_abs - sc_x * radius) ** 2 + (ry - sc_y * radius) ** 2)
+    return np.where(in_span, d_ring, d_cap) - thickness
+
+
+def _render_curved_chest_emblem_3d(
+    canvas: np.ndarray,
+    u: float,
+    v: float,
+    pr_x: float,
+    pr_y: float,
+    yaw_rad: float,
+    pitch_rad: float = 0.0,
+) -> None:
+    """Sphere-projected, studio-lit crash-test calibration emblem baked UNDER the clearcoat lacquer."""
+    if pr_x < 10.0 or pr_y < 10.0:
         return
-    cv2.circle(canvas, (cx, cy), r + 1, (220, 232, 245), max(1, r // 10), lineType=cv2.LINE_AA)
-    cv2.circle(canvas, (cx, cy), r, (22, 24, 30), -1, lineType=cv2.LINE_AA)
-    cv2.ellipse(canvas, (cx, cy), (r - 1, r - 1), 0, 0, 90, (48, 206, 252), -1, lineType=cv2.LINE_AA)
-    cv2.ellipse(canvas, (cx, cy), (r - 1, r - 1), 0, 180, 270, (48, 206, 252), -1, lineType=cv2.LINE_AA)
-    cv2.circle(canvas, (cx, cy), r, (14, 16, 22), max(1, r // 8), lineType=cv2.LINE_AA)
-    cv2.line(canvas, (cx - r, cy), (cx + r, cy), (14, 16, 22), max(1, r // 10), lineType=cv2.LINE_AA)
-    cv2.line(canvas, (cx, cy - r), (cx, cy + r), (14, 16, 22), max(1, r // 10), lineType=cv2.LINE_AA)
+    H, W = canvas.shape[:2]
+    x0 = max(0, int(math.floor(u - pr_x * 0.85)))
+    y0 = max(0, int(math.floor(v - pr_y * 0.85)))
+    x1 = min(W, int(math.ceil(u + pr_x * 0.85)) + 1)
+    y1 = min(H, int(math.ceil(v + pr_y * 0.85)) + 1)
+    if x1 <= x0 + 3 or y1 <= y0 + 3:
+        return
+
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    sx = (xx - u) / max(1.0, pr_x)
+    sy = -((yy - v) / max(1.0, pr_y))
+    r2 = sx * sx + sy * sy
+    inside = r2 <= 0.96
+    if not bool(np.any(inside)):
+        return
+    sz = np.sqrt(np.maximum(0.0, 1.0 - np.minimum(r2, 1.0)))
+
+    # Rotate camera-space sphere point into chest-local coordinates so decal foreshortens accurately in 3D!
+    cy, sy_r = math.cos(-yaw_rad), math.sin(-yaw_rad)
+    lx = cy * sx + sy_r * sz
+    lz_y = -sy_r * sx + cy * sz
+    cp, sp = math.cos(pitch_rad), math.sin(pitch_rad)
+    ly = cp * sy - sp * lz_y
+    lz = sp * sy + cp * lz_y
+
+    emblem_r = 0.30
+    d2 = lx * lx + (ly + 0.04) ** 2
+    rad = np.sqrt(d2)
+    front = inside & (lz > 0.12) & (rad <= emblem_r * 1.14)
+    if not bool(np.any(front)):
+        return
+
+    # Crisp enameled metallic badge under clearcoat (dark gunmetal + warm champagne-gold quadrants + chrome rim)
+    q_mask = ((lx >= 0.0) & ((ly + 0.04) >= 0.0)) | ((lx < 0.0) & ((ly + 0.04) < 0.0))
+    c_dark = np.array([22.0, 24.0, 30.0], dtype=np.float32)
+    c_gold = np.array([128.0, 214.0, 250.0], dtype=np.float32)
+    c_ring = np.array([205.0, 218.0, 232.0], dtype=np.float32)
+
+    albedo = np.where(q_mask[:, :, None], c_gold[None, None, :], c_dark[None, None, :])
+    outer_dark = (rad > emblem_r * 0.88) & (rad <= emblem_r * 0.99)
+    ring_band = (rad > emblem_r * 0.99) & (rad <= emblem_r * 1.11)
+    albedo = np.where(outer_dark[:, :, None], c_dark[None, None, :] * 0.75, albedo)
+    albedo = np.where(ring_band[:, :, None], c_ring[None, None, :], albedo)
+    cross = (np.abs(lx) < 0.020) | (np.abs(ly + 0.04) < 0.020)
+    albedo = np.where((cross & (rad <= emblem_r * 0.92))[:, :, None], c_dark[None, None, :] * 0.60, albedo)
+
+    # Apply the EXACT same 3-point clearcoat lighting & specular sheen OVER the painted emblem!
+    ndotl = np.clip((sx * -0.44 + sy * 0.64 + sz * 0.63) * 0.60 + 0.40, 0.0, 1.0) ** 1.35
+    ndoth = np.clip(sx * -0.256 + sy * 0.372 + sz * 0.892, 0.0, 1.0)
+    coat = (ndoth ** 62.0) * 0.45
+    lit = albedo * (0.24 + 0.86 * ndotl)[:, :, None] + 255.0 * coat[:, :, None]
+
+    # Soft anti-aliased outer edge blending smoothly into chest lacquer
+    edge_px = max(0.018, 1.4 / max(12.0, pr_x))
+    alpha = np.clip((emblem_r * 1.11 - rad) / edge_px, 0.0, 1.0) * front.astype(np.float32) * 0.95
+    roi = canvas[y0:y1, x0:x1].astype(np.float32)
+    canvas[y0:y1, x0:x1] = np.clip(lit * alpha[:, :, None] + roi * (1.0 - alpha[:, :, None]), 0, 255).astype(np.uint8)
+
+
+def _render_curved_glass_visor_3d(
+    canvas: np.ndarray,
+    u: float,
+    v: float,
+    pr_x: float,
+    pr_y: float,
+    emotion: str,
+    t: float,
+    head_yaw: float = 0.0,
+    head_pitch: float = 0.0,
+    visor_gaze: tuple[float, float] = (0.0, 0.0),
+    scale_factor: float = 1.0,
+    bloom_only: bool = False,
+) -> None:
+    """Per-pixel true 3D spherical recessed smoked-glass visor + soft volumetric OLED eyes behind glossy curved glass.
+
+    Matches the EVE (WALL-E) / Astro Bot studio aesthetic:
+    - Visor aperture, beveled brushed-titanium bezel rim, and recessed cavity shadow wrap authentically
+      around the 3D helmet sphere as BOLT turns or tilts his head.
+    - Expressive OLED eyes are computed via analytical SDFs in visor-curved UV space with smooth vertical
+      luminous gradients and subtle micro-OLED texture (zero flat stick eyebrows or cartoon mouths).
+    - Curved studio dual-softbox & Fresnel glass reflections composite OVER the eyes so they visibly glow
+      from INSIDE the dark curved helmet visor.
+    """
+    sf = float(scale_factor)
+    rx_s = pr_x * sf
+    ry_s = pr_y * sf
+    if rx_s < 4.5 or ry_s < 4.5:
+        return
+
+    H, W = canvas.shape[:2]
+    cu = u * sf
+    cv_y = v * sf
+    x0 = max(0, int(math.floor(cu - rx_s - 2)))
+    y0 = max(0, int(math.floor(cv_y - ry_s - 2)))
+    x1 = min(W, int(math.ceil(cu + rx_s + 2)) + 1)
+    y1 = min(H, int(math.ceil(cv_y + ry_s + 2)) + 1)
+    if x1 <= x0 + 3 or y1 <= y0 + 3:
+        return
+
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    sx = (xx - cu) / max(1.0, rx_s)
+    sy = -((yy - cv_y) / max(1.0, ry_s))
+    r2 = sx * sx + sy * sy
+    on_sphere = r2 <= 0.985
+    if not bool(np.any(on_sphere)):
+        return
+    sz = np.sqrt(np.maximum(0.0, 1.0 - np.minimum(r2, 1.0)))
+
+    # Transform camera-space normal (sx, sy, sz) into head-local (lx, ly, lz) via inverse yaw & pitch!
+    yaw_c = max(-1.18, min(1.18, float(head_yaw)))
+    pitch_c = max(-0.48, min(0.48, float(head_pitch)))
+    cy_r, sy_r = math.cos(-yaw_c), math.sin(-yaw_c)
+    lx = cy_r * sx + sy_r * sz
+    lz_y = -sy_r * sx + cy_r * sz
+    cp_r, sp_r = math.cos(pitch_c), math.sin(pitch_c)
+    ly = cp_r * sy - sp_r * lz_y
+    lz = sp_r * sy + cp_r * lz_y
+
+    # Sleek rounded-shield visor aperture on the front of the helmet (wider across brows, gently tapered toward chin)
+    ly_c = ly + 0.075
+    w_ap = 0.67 + 0.08 * np.clip(ly_c, -0.55, 0.55)
+    h_ap = 0.54
+    d_vis = (np.power(np.abs(lx) / w_ap, 3.2) + np.power(np.abs(ly_c) / h_ap, 3.2)) ** (1.0 / 3.2)
+
+    front_mask = on_sphere & (lz > 0.06)
+    in_outer = front_mask & (d_vis <= 1.13)
+    if not bool(np.any(in_outer)):
+        return
+
+    # --- SOFT VOLUMETRIC OLED EYES (curved head-local UV coordinates + live gaze tracking!) ---
+    gx = max(-1.0, min(1.0, float(visor_gaze[0]))) * 0.11
+    gy = max(-1.0, min(1.0, float(visor_gaze[1]))) * 0.085
+    ex_sep = 0.235
+    ey_base = -0.015 + gy
+
+    # Organic double-blink cycle
+    cyc = (t * 0.92) % 4.6
+    blink = 0.16 if (cyc < 0.10 or (2.16 < cyc < 2.25)) else 1.0
+
+    lx_l = lx - (-ex_sep + gx)
+    lx_r = lx - (+ex_sep + gx)
+    ly_e = ly_c - ey_base
+
+    if emotion in ("panic", "shock"):
+        # Concept #2: Tall radiant wide-eyed cyan-to-warm-amber glowing ovals with micro-tremor
+        jit = math.sin(t * 42.0) * 0.012
+        sdf_l = _sdf_rounded_box(lx_l - jit, ly_e, 0.158, 0.240, 0.142)
+        sdf_r = _sdf_rounded_box(lx_r - jit, ly_e, 0.158, 0.240, 0.142)
+        sdf = np.minimum(sdf_l, sdf_r)
+        # Vivid sky-cyan top -> warm golden-amber bottom (BGR), calibrated so bloom preserves rich color gradient!
+        col_top = np.array([255.0, 224.0, 72.0], dtype=np.float32)
+        col_bot = np.array([112.0, 204.0, 255.0], dtype=np.float32)
+        glow_boost = 1.04
+    elif emotion == "brace":
+        # Concept #3: Smooth thick glowing warm honey-amber strained crescents (zero jagged lines!)
+        sdf_l = _sdf_arc(lx_l, ly_e + 0.02, 0.0, -0.14, 0.165, math.pi * 0.5 - 0.14, 0.78, 0.044)
+        sdf_r = _sdf_arc(lx_r, ly_e + 0.02, 0.0, -0.14, 0.165, math.pi * 0.5 + 0.14, 0.78, 0.044)
+        sdf = np.minimum(sdf_l, sdf_r)
+        col_top = np.array([105.0, 222.0, 255.0], dtype=np.float32)
+        col_bot = np.array([42.0, 160.0, 255.0], dtype=np.float32)
+        glow_boost = 1.04
+    elif emotion in ("excited", "relief"):
+        # Concept #4: Joyful thick emerald-mint upward happy crescents (Astro Bot / EVE smile eyes!)
+        bounce_e = abs(math.sin(t * 8.5)) * 0.024 if emotion == "excited" else 0.0
+        sdf_l = _sdf_arc(lx_l, ly_e - bounce_e, 0.0, -0.095, 0.142, math.pi * 0.5, 1.16, 0.045)
+        sdf_r = _sdf_arc(lx_r, ly_e - bounce_e, 0.0, -0.095, 0.142, math.pi * 0.5, 1.16, 0.045)
+        sdf = np.minimum(sdf_l, sdf_r)
+        col_top = np.array([185.0, 255.0, 118.0], dtype=np.float32)
+        col_bot = np.array([135.0, 238.0, 205.0], dtype=np.float32)
+        glow_boost = 1.05
+    elif emotion == "curious":
+        # Concept #1: Expressive asymmetric curiosity — sleek narrowed left pill + taller bright right pill!
+        sdf_l = _sdf_rounded_box(lx_l, ly_e + 0.01, 0.142, max(0.032, 0.068 * blink), max(0.026, 0.052 * blink))
+        sdf_r = _sdf_rounded_box(lx_r, ly_e - 0.01, 0.118, max(0.036, 0.168 * blink), max(0.030, 0.098 * blink))
+        sdf = np.minimum(sdf_l, sdf_r)
+        col_top = np.array([255.0, 228.0, 82.0], dtype=np.float32)
+        col_bot = np.array([128.0, 214.0, 255.0], dtype=np.float32)
+        glow_boost = 1.03
+    else:
+        # Friendly engineer / CTA upright luminous rounded-pill OLED eyes
+        sdf_l = _sdf_rounded_box(lx_l, ly_e, 0.125, max(0.034, 0.182 * blink), max(0.028, 0.105 * blink))
+        sdf_r = _sdf_rounded_box(lx_r, ly_e, 0.125, max(0.034, 0.182 * blink), max(0.028, 0.105 * blink))
+        sdf = np.minimum(sdf_l, sdf_r)
+        if emotion == "cta":
+            cheek = np.sqrt(lx_l * lx_l + (ly_e + 0.24) ** 2) - 0.155
+            cheek_r = np.sqrt(lx_r * lx_r + (ly_e + 0.24) ** 2) - 0.155
+            sdf = np.maximum(sdf, -np.minimum(cheek, cheek_r))
+        col_top = np.array([255.0, 228.0, 78.0], dtype=np.float32)
+        col_bot = np.array([130.0, 214.0, 255.0], dtype=np.float32)
+        glow_boost = 1.02
+
+    # Smooth anti-aliased OLED core + soft volumetric cavity scatter halo
+    aa_w = max(0.018, 1.5 / max(18.0, rx_s))
+    eye_core = np.clip(0.5 - sdf / aa_w, 0.0, 1.0)
+    eye_hot = np.clip(0.5 - (sdf + 0.032) / (aa_w * 2.0), 0.0, 1.0)
+    eye_halo = np.exp(-np.maximum(0.0, sdf) * 14.5) * 0.34
+    # Subtle OLED micro-scanline modulation (4%) so close-ups feel like a real recessed micro-display
+    scan = 0.96 + 0.04 * np.sin(yy * (2.6 / max(0.25, sf)))
+
+    grad_t = np.clip((ly_e + 0.19) / 0.38, 0.0, 1.0)[:, :, None]
+    eye_col = col_bot[None, None, :] * (1.0 - grad_t) + col_top[None, None, :] * grad_t
+    # Rich saturated luminous center without clipping to solid white!
+    eye_emission = (
+        eye_col * (eye_core * 0.94 + eye_halo)[:, :, None]
+        + 255.0 * (eye_hot * 0.10)[:, :, None]
+    ) * (scan[:, :, None] * glow_boost)
+
+    in_glass = front_mask & (d_vis <= 0.935)
+
+    if bloom_only:
+        # Emit soft eye glow only inside glass aperture into quarter-res optical bloom buffer
+        bloom_add = np.clip(eye_emission * (in_glass.astype(np.float32)[:, :, None] * 0.56), 0.0, 255.0).astype(np.uint8)
+        canvas[y0:y1, x0:x1] = cv2.add(canvas[y0:y1, x0:x1], bloom_add)
+        return
+
+    roi = canvas[y0:y1, x0:x1].astype(np.float32)
+    out = roi.copy()
+
+    # 1. Outer helmet recess groove (1.045 < d <= 1.125): darkens yellow helmet edge where bezel seats in!
+    groove = front_mask & (d_vis > 1.035) & (d_vis <= 1.125)
+    if bool(np.any(groove)):
+        g_t = 1.0 - np.abs((d_vis - 1.075) / 0.048)
+        g_shade = np.clip(g_t, 0.0, 1.0) * 0.46
+        out = np.where(groove[:, :, None], out * (1.0 - g_shade[:, :, None]), out)
+
+    # 2. Brushed Metallic Bezel Rim (0.925 < d <= 1.045) with real 3D chamfered bevel lighting!
+    bezel_edge = max(0.022, 1.6 / max(18.0, rx_s))
+    bezel_alpha = np.clip((1.045 - d_vis) / bezel_edge, 0.0, 1.0) * np.clip((d_vis - 0.915) / bezel_edge, 0.0, 1.0) * front_mask.astype(np.float32)
+    if float(np.max(bezel_alpha)) > 1e-3:
+        # Outward bevel normal tilted radially along aperture gradient so upper/lower lips catch real studio light
+        bx = lx / np.maximum(0.15, w_ap)
+        by = ly_c / np.maximum(0.15, h_ap)
+        bm = np.sqrt(bx * bx + by * by + 1e-5)
+        bnx = sx * 0.70 + (bx / bm) * 0.30
+        bny = sy * 0.70 + (by / bm) * 0.30
+        bnz = np.maximum(0.10, sz * 0.85)
+        bn_inv = 1.0 / np.sqrt(bnx * bnx + bny * bny + bnz * bnz)
+        bnx *= bn_inv
+        bny *= bn_inv
+        bnz *= bn_inv
+        b_ndotl = np.clip((bnx * -0.44 + bny * 0.64 + bnz * 0.63) * 0.62 + 0.38, 0.0, 1.0) ** 1.3
+        b_ndoth = np.clip(bnx * -0.256 + bny * 0.372 + bnz * 0.892, 0.0, 1.0)
+        # Inner recess lip (d < 0.965) is darker gunmetal, outer chamfer is bright brushed silver
+        outer_lip = np.clip((d_vis - 0.955) / 0.045, 0.0, 1.0)[:, :, None]
+        bezel_base = np.array([186.0, 198.0, 212.0], dtype=np.float32) * outer_lip + np.array([34.0, 40.0, 48.0], dtype=np.float32) * (1.0 - outer_lip)
+        bezel_col = bezel_base * (0.28 + 0.85 * b_ndotl)[:, :, None] + 255.0 * ((b_ndoth ** 42.0) * 0.55)[:, :, None]
+        # Subtle cyan Fresnel edge catch on metallic bezel
+        b_fres = ((1.0 - sz) ** 2.6) * 0.30
+        bezel_col += np.array([245.0, 215.0, 115.0], dtype=np.float32)[None, None, :] * b_fres[:, :, None]
+        ba = bezel_alpha[:, :, None]
+        out = bezel_col * ba + out * (1.0 - ba)
+
+    # 3. Deep Curved Smoked-Glass Cavity + Recessed OLED Eyes + Glossy Studio Glass Reflections OVER the Eyes!
+    glass_alpha = np.clip((0.935 - d_vis) / bezel_edge, 0.0, 1.0) * front_mask.astype(np.float32)
+    if float(np.max(glass_alpha)) > 1e-3:
+        # Deep obsidian cavity with radial edge recess AO + helmet upper-brow overhang shadow
+        cavity_ao = 1.0 - 0.58 * np.clip((d_vis - 0.62) / 0.32, 0.0, 1.0) ** 1.6
+        brow_shadow = 1.0 - 0.38 * np.clip((ly_c - 0.16) / 0.38, 0.0, 1.0)
+        cavity_col = np.array([18.0, 14.0, 12.0], dtype=np.float32)[None, None, :] * (cavity_ao * brow_shadow)[:, :, None]
+
+        # Camera-space curved glass dome reflection vector R = 2*(N.V)*N - V
+        ref_x = 2.0 * sz * sx
+        ref_y = 2.0 * sz * sy
+        # Dual curved studio softbox window reflections sweeping smoothly across the upper smoked glass dome!
+        pane_left = np.exp(-(((ref_x + 0.44) ** 2) / 0.11 + ((ref_y - 0.56) ** 2) / 0.085)) * 0.42
+        pane_right = np.exp(-(((ref_x - 0.46) ** 2) / 0.10 + ((ref_y - 0.54) ** 2) / 0.075)) * 0.25
+        # Tight specular highlight glint on upper-left curvature of the smoked glass
+        glint = np.exp(-(((ref_x + 0.52) ** 2) / 0.028 + ((ref_y - 0.64) ** 2) / 0.022)) * 0.38
+        # Curved glass Fresnel rim reflection + subtle lower chin rim catchlight
+        glass_fresnel = (np.clip(1.0 - sz, 0.0, 1.0) ** 2.65) * 0.34
+        chin_bounce = np.exp(-(((ref_y + 0.68) ** 2) / 0.045 + (ref_x ** 2) / 0.45)) * 0.16
+
+        # Mask studio reflections subtly under the recessed top rim overhang
+        ref_mask = (0.35 + 0.65 * cavity_ao)
+        glass_spec = (
+            np.array([228.0, 218.0, 206.0], dtype=np.float32)[None, None, :] * ((pane_left + pane_right + glint) * ref_mask)[:, :, None]
+            + np.array([215.0, 192.0, 138.0], dtype=np.float32)[None, None, :] * (glass_fresnel * ref_mask)[:, :, None]
+            + np.array([150.0, 138.0, 124.0], dtype=np.float32)[None, None, :] * (chin_bounce * ref_mask)[:, :, None]
+        )
+
+        # Composite curved glass reflection OVER the recessed glowing OLED eyes (eliminates "pasted PNG" look!)
+        glass_col = cavity_col + eye_emission + glass_spec * (1.0 - 0.24 * eye_core[:, :, None])
+        ga = glass_alpha[:, :, None]
+        out = glass_col * ga + out * (1.0 - ga)
+
+    canvas[y0:y1, x0:x1] = np.clip(out, 0.0, 255.0).astype(np.uint8)
 
 
 def _draw_dummy_face_visor(
@@ -48,117 +382,22 @@ def _draw_dummy_face_visor(
     pitch_bias: float = 0.0,
     visor_gaze: tuple[float, float] = (0.0, 0.0),
 ) -> None:
-    """Render glossy curved obsidian glass visor + bloom-lit animated LED eyes, brows & gaze tracking."""
-    if pr * scale_factor < 4:
-        return
-    sf = scale_factor
-    pb = max(-0.45, min(0.45, float(pitch_bias)))
-    gx = max(-1.0, min(1.0, float(visor_gaze[0])))
-    gy = max(-1.0, min(1.0, float(visor_gaze[1])))
-    cx = int(round((u + yaw_bias * pr * 0.28) * sf))
-    cy = int(round((v + (0.04 - pb * 0.30) * pr) * sf))
-    vw = max(4, int(round(pr * 0.74 * sf)))
-    vh = max(3, int(round(pr * 0.45 * sf)))
-
-    if not bloom_only:
-        # Metallic bezel + glossy obsidian curved glass visor
-        cv2.ellipse(canvas, (cx, cy), (vw + max(2, int(pr * 0.04 * sf)), vh + max(2, int(pr * 0.04 * sf))), 0, 0, 360, (165, 182, 204), -1, lineType=cv2.LINE_AA)
-        cv2.ellipse(canvas, (cx, cy), (vw, vh), 0, 0, 360, (24, 16, 11), -1, lineType=cv2.LINE_AA)
-        # Dual glossy studio reflection arcs on curved visor glass
-        cv2.ellipse(
-            canvas,
-            (cx - int(vw * 0.24), cy - int(vh * 0.42)),
-            (max(3, int(vw * 0.42)), max(2, int(vh * 0.14))),
-            -14,
-            0,
-            360,
-            (115, 98, 80),
-            -1,
-            lineType=cv2.LINE_AA,
-        )
-        # Forehead calibration target decal
-        _draw_quadrant_target(
-            canvas,
-            int(round((u + yaw_bias * pr * 0.14) * sf)),
-            int(round((v - (0.58 + pb * 0.18) * pr) * sf)),
-            max(5, int(round(pr * 0.21 * sf))),
-        )
-
-    eye_dx = int(round(vw * 0.40))
-    gaze_px = int(round(gx * vw * 0.16))
-    gaze_py = int(round(-gy * vh * 0.16))
-    eye_y = cy - int(round(vh * 0.05)) + gaze_py
-    # Natural organic blink with occasional lively double-blink
-    cyc = (t * 0.92) % 4.6
-    blink = 0.14 if (cyc < 0.11 or (2.15 < cyc < 2.25)) else 1.0
-    brow_th = max(1, int(round(pr * 0.052 * sf)))
-    brow_w = max(2, int(round(pr * 0.16 * sf)))
-
-    if emotion in ("panic", "shock"):
-        eye_bgr = (65, 222, 255)
-        er = max(2, int(round(pr * 0.22 * sf)))
-        jitter = int(round(math.sin(t * 44.0) * max(1.0, pr * 0.024 * sf)))
-        for sx in (-1, 1):
-            ex = cx + sx * eye_dx + gaze_px + jitter
-            cv2.circle(canvas, (ex, eye_y), er, eye_bgr, -1, lineType=cv2.LINE_AA)
-            if not bloom_only:
-                cv2.circle(canvas, (ex + int(gaze_px * 0.25), eye_y + int(gaze_py * 0.25)), max(2, int(er * 0.28)), (16, 12, 10), -1, lineType=cv2.LINE_AA)
-                cv2.circle(canvas, (ex - max(1, er // 3), eye_y - max(1, er // 3)), max(1, er // 5), (255, 255, 255), -1, lineType=cv2.LINE_AA)
-            # High startled brows arched above eyes
-            by = eye_y - int(round(er * 1.28))
-            cv2.line(canvas, (ex - brow_w, by + sx * max(1, brow_w // 4)), (ex + brow_w, by - sx * max(1, brow_w // 4)), (135, 240, 255), brow_th, lineType=cv2.LINE_AA)
-        mw = max(2, int(round(pr * 0.15 * sf)))
-        mh = max(3, int(round(pr * 0.17 * sf)))
-        cv2.ellipse(canvas, (cx + gaze_px // 2, cy + int(vh * 0.46)), (mw, mh), 0, 0, 360, (60, 150, 255), max(1, int(pr * 0.055 * sf)), lineType=cv2.LINE_AA)
-    elif emotion == "brace":
-        eye_bgr = (60, 185, 255)
-        s = max(2, int(round(pr * 0.16 * sf)))
-        th = max(1, int(round(pr * 0.065 * sf)))
-        cv2.line(canvas, (cx - eye_dx - s + gaze_px, eye_y - s // 2), (cx - eye_dx + s // 2 + gaze_px, eye_y), eye_bgr, th, lineType=cv2.LINE_AA)
-        cv2.line(canvas, (cx - eye_dx - s + gaze_px, eye_y + s // 2), (cx - eye_dx + s // 2 + gaze_px, eye_y), eye_bgr, th, lineType=cv2.LINE_AA)
-        cv2.line(canvas, (cx + eye_dx + s + gaze_px, eye_y - s // 2), (cx + eye_dx - s // 2 + gaze_px, eye_y), eye_bgr, th, lineType=cv2.LINE_AA)
-        cv2.line(canvas, (cx + eye_dx + s + gaze_px, eye_y + s // 2), (cx + eye_dx - s // 2 + gaze_px, eye_y), eye_bgr, th, lineType=cv2.LINE_AA)
-        cv2.line(canvas, (cx - s + gaze_px // 2, cy + int(vh * 0.45)), (cx + s + gaze_px // 2, cy + int(vh * 0.45)), eye_bgr, th, lineType=cv2.LINE_AA)
-    elif emotion == "relief":
-        eye_bgr = (145, 242, 70)
-        r_arc = max(2, int(round(pr * 0.17 * sf)))
-        th = max(1, int(round(pr * 0.07 * sf)))
-        for sx in (-1, 1):
-            cv2.ellipse(canvas, (cx + sx * eye_dx + gaze_px, eye_y + r_arc // 2), (r_arc, r_arc), 0, 200, 340, eye_bgr, th, lineType=cv2.LINE_AA)
-        cv2.ellipse(canvas, (cx + gaze_px // 2, cy + int(vh * 0.34)), (r_arc, max(1, int(r_arc * 0.6))), 0, 15, 165, eye_bgr, th, lineType=cv2.LINE_AA)
-    elif emotion == "excited":
-        # Sparkling energized cyan-lime visor expression (celebrations, breakthroughs, discoveries!)
-        eye_bgr = (120, 250, 95)
-        r_arc = max(2, int(round(pr * 0.19 * sf)))
-        th = max(1, int(round(pr * 0.075 * sf)))
-        bounce_e = int(round(abs(math.sin(t * 9.0)) * max(1.0, pr * 0.04 * sf)))
-        for sx in (-1, 1):
-            ex = cx + sx * eye_dx + gaze_px
-            cv2.ellipse(canvas, (ex, eye_y + r_arc // 2 - bounce_e), (r_arc, r_arc), 0, 195, 345, eye_bgr, th, lineType=cv2.LINE_AA)
-            by = eye_y - int(round(r_arc * 0.95)) - bounce_e
-            cv2.line(canvas, (ex - brow_w, by), (ex + brow_w, by), (210, 255, 140), brow_th, lineType=cv2.LINE_AA)
-        cv2.ellipse(canvas, (cx + gaze_px // 2, cy + int(vh * 0.28)), (int(r_arc * 1.15), max(2, int(r_arc * 0.72))), 0, 10, 170, eye_bgr, th, lineType=cv2.LINE_AA)
-    elif emotion == "curious":
-        eye_bgr = (255, 224, 45)
-        er = max(2, int(round(pr * 0.17 * sf)))
-        ex_l = cx - eye_dx + gaze_px
-        ex_r = cx + eye_dx + gaze_px
-        cv2.ellipse(canvas, (ex_l, eye_y), (er, max(1, int(er * blink))), 0, 0, 360, eye_bgr, -1, lineType=cv2.LINE_AA)
-        cv2.ellipse(canvas, (ex_r, eye_y - max(1, int(2 * sf))), (int(er * 1.15), max(1, int(er * 0.68 * blink))), 0, 0, 360, eye_bgr, -1, lineType=cv2.LINE_AA)
-        # Asymmetric inquisitive raised brow + focused brow
-        cv2.line(canvas, (ex_l - brow_w, eye_y - int(er * 1.45)), (ex_l + brow_w, eye_y - int(er * 1.25)), (255, 240, 120), brow_th, lineType=cv2.LINE_AA)
-        cv2.line(canvas, (ex_r - brow_w, eye_y - int(er * 1.05)), (ex_r + brow_w, eye_y - int(er * 1.25)), (255, 240, 120), brow_th, lineType=cv2.LINE_AA)
-    else:
-        eye_bgr = (255, 222, 42)
-        er_x = max(2, int(round(pr * 0.165 * sf)))
-        er_y = max(1, int(round(pr * 0.185 * blink * sf)))
-        for sx in (-1, 1):
-            ex = cx + sx * eye_dx + gaze_px
-            cv2.ellipse(canvas, (ex, eye_y), (er_x, er_y), 0, 0, 360, eye_bgr, -1, lineType=cv2.LINE_AA)
-            if not bloom_only:
-                cv2.circle(canvas, (ex - max(1, er_x // 3) + int(gaze_px * 0.15), eye_y - max(1, er_y // 3)), max(1, er_x // 4), (255, 255, 255), -1, lineType=cv2.LINE_AA)
-        if emotion == "cta":
-            cv2.ellipse(canvas, (cx + gaze_px // 2, cy + int(vh * 0.38)), (max(2, int(pr * 0.18 * sf)), max(1, int(pr * 0.10 * sf))), 0, 10, 170, (70, 215, 255), max(1, int(pr * 0.055 * sf)), lineType=cv2.LINE_AA)
+    """Backward-compatible wrapper routing legacy callers to the 3D curved smoked-glass visor shader."""
+    head_yaw = math.asin(max(-0.95, min(0.95, float(yaw_bias))))
+    _render_curved_glass_visor_3d(
+        canvas,
+        u=u,
+        v=v,
+        pr_x=pr,
+        pr_y=pr * 1.10,
+        emotion=emotion,
+        t=t,
+        head_yaw=head_yaw,
+        head_pitch=pitch_bias,
+        visor_gaze=visor_gaze,
+        scale_factor=scale_factor,
+        bloom_only=bloom_only,
+    )
 
 
 def _v_lerp(a: tuple[float, float, float], b: tuple[float, float, float], f: float) -> tuple[float, float, float]:
@@ -387,10 +626,10 @@ def _compute_pose_joints(pose: str, t: float) -> dict[str, tuple[float, float, f
         head = (sway_lag * 0.5 + 0.08, 1.12 + bob + head_lag, 0.28)
         l_sh = (-0.42 + chest[0], 0.68 + bob + sh_lift, 0.12)
         r_sh = (0.42 + chest[0], 0.70 + bob + sh_lift, 0.18)
-        l_el = (-0.50 + chest[0], 0.44 + bob + drv * 0.5, 0.36)
-        l_ha = (-0.18 + chest[0], 0.42 + bob + drv_lag * 0.5, 0.74)
-        r_el = (0.52 + chest[0], 0.48 + bob + drv, 0.42)
-        r_ha = (0.44 + chest[0], 0.44 + bob + drv_lag, 0.84)
+        l_el = (-0.64 + chest[0], 0.48 + bob + drv * 0.5, 0.12)
+        l_ha = (-0.58 + chest[0], 0.24 + bob + drv_lag * 0.5, 0.36)
+        r_el = (0.56 + chest[0], 0.48 + bob + drv, 0.40)
+        r_ha = (0.48 + chest[0], 0.44 + bob + drv_lag, 0.82)
         l_kn = (-0.26 + sway * 0.4, -0.60, 0.16)
         l_ft = (-0.30, -1.16, -0.14)
         r_kn = (0.24 + sway * 0.4, -0.58, 0.30)
@@ -606,78 +845,164 @@ def add_crash_test_dummy(
         shadow_v = np.array([pelvis[0] * 0.5 * scale, -1.24 * scale, 0.0], dtype=np.float32)
         scene.add_ground_shadow(tuple((origin + R @ shadow_v).tolist()), 0.64 * scale * sh_scale, 0.56 * scale * sh_scale, opacity=sh_op)
 
-    # Sculpted 3D Torso, Chrome Belt Ring & Pelvis (follows articulated spine!)
+    # Sculpted 3D Torso, Chrome 2-Stage Belt Ring & Pelvis (follows articulated spine!)
     torso_top = _v_lerp(pelvis, chest, 0.90)
-    belt_b = _v_lerp(pelvis, chest, 0.24)
-    belt_t = _v_lerp(pelvis, chest, 0.38)
-    scene.add_capsule(_pt(*pelvis), _pt(*torso_top), 0.23 * scale * sxz, 0.31 * scale * sxz, DUMMY_SHELL_ALT, metallic=0.42, rim_rgb=DUMMY_RIM, segments=14)
-    scene.add_sphere(_pt(*pelvis), 0.25 * scale * sxz, DUMMY_JOINT, metallic=0.65)
-    scene.add_cylinder(_pt(*belt_b), _pt(*belt_t), 0.26 * scale * sxz, 0.26 * scale * sxz, DUMMY_TRIM, segments=14, metallic=0.82, caps=False)
+    belt_b = _v_lerp(pelvis, chest, 0.22)
+    belt_m = _v_lerp(pelvis, chest, 0.30)
+    belt_t = _v_lerp(pelvis, chest, 0.39)
+    pelvis_w = _pt(*pelvis)
+    chest_spine_w = _pt(*chest)
+    scene.add_capsule(pelvis_w, _pt(*torso_top), 0.23 * scale * sxz, 0.31 * scale * sxz, DUMMY_SHELL_ALT, metallic=0.44, rim_rgb=DUMMY_RIM, segments=14)
+    scene.add_sphere(pelvis_w, 0.25 * scale * sxz, DUMMY_JOINT, metallic=0.68)
+    scene.add_cylinder(_pt(*belt_b), _pt(*belt_m), 0.265 * scale * sxz, 0.265 * scale * sxz, DUMMY_JOINT, segments=14, metallic=0.72, caps=False)
+    scene.add_cylinder(_pt(*belt_m), _pt(*belt_t), 0.272 * scale * sxz, 0.268 * scale * sxz, DUMMY_TRIM, segments=14, metallic=0.86, caps=False)
 
     # Chrome neck collar + recessed neck hydraulic piston following articulated chest -> head line
-    collar = _v_lerp(chest, head, 0.42)
-    neck_p = _v_lerp(chest, head, 0.56)
-    scene.add_sphere(_pt(*collar), 0.15 * scale, DUMMY_TRIM, metallic=0.82, squash_y=0.55, depth_bias=0.06)
-    scene.add_sphere(_pt(*neck_p), 0.11 * scale, DUMMY_JOINT, metallic=0.70, depth_bias=0.05)
+    collar_b = _v_lerp(chest, head, 0.35)
+    collar_t = _v_lerp(chest, head, 0.48)
+    neck_p = _v_lerp(chest, head, 0.58)
+    scene.add_cylinder(_pt(*collar_b), _pt(*collar_t), 0.165 * scale, 0.145 * scale, DUMMY_TRIM, segments=12, metallic=0.84, caps=False)
+    scene.add_sphere(_pt(*neck_p), 0.115 * scale, DUMMY_JOINT, metallic=0.72, depth_bias=0.05)
 
-    # Sculpted clearcoat chest shell + calibration target decal
+    # Sculpted clearcoat chest shell + sphere-wrapped under-clearcoat calibration emblem
     chest_front = (chest[0], chest[1] + 0.02, chest[2] + 0.04)
     chest_w = _pt(*chest_front)
-    cu, cv, cr = scene.add_sphere(chest_w, 0.34 * scale * sxz, DUMMY_SHELL, metallic=0.45, squash_y=1.06 * (sy / max(0.7, sxz)))
-    chest_z = scene.cam.project_point(_pt(chest_front[0], chest_front[1], chest_front[2] + 0.37))[2]
+    chest_sq_y = 1.06 * (sy / max(0.7, sxz))
+    cu, cv, cr = scene.add_sphere(chest_w, 0.34 * scale * sxz, DUMMY_SHELL, metallic=0.46, squash_y=chest_sq_y)
+    chest_z = scene.cam.depth_of(chest_w)
     scene.add_custom_2d(
-        chest_z - 0.03,
-        lambda c, _u=cu, _v=cv, _r=cr: _draw_quadrant_target(c, int(round(_u)), int(round(_v + _r * 0.05)), max(5, int(round(_r * 0.31)))),
+        chest_z - 0.04,
+        lambda c, _u=cu, _v=cv, _rx=cr, _ry=cr * chest_sq_y, _y=yaw, _p=-waist_rx * 0.6: _render_curved_chest_emblem_3d(c, _u, _v, _rx, _ry, _y, _p),
     )
 
-    # Glossy 3D Head + Bloom-lit Expressive Curved Glass Visor with independent look-tracking & visor gaze!
+    # Glossy 3D Sculpted Helmet + Machined Titanium Ear-Pods (with Cyan LED Rings) + True Curved Glass OLED Visor!
     head_w = _pt(*head)
-    hu, hv, hr = scene.add_sphere(head_w, 0.38 * scale, DUMMY_SHELL, metallic=0.42, squash_y=1.06 * min(1.12, max(0.90, sy)), rim_rgb=DUMMY_RIM)
-    head_front_z = scene.cam.project_point(_pt(head[0], head[1], head[2] + 0.42))[2]
-    eff_head_yaw = yaw + float(j["head_yaw"]) + float(look_yaw)  # type: ignore[arg-type]
-    yaw_bias = max(-0.88, min(0.88, math.sin(eff_head_yaw)))
+    head_sq_y = 1.10 * min(1.12, max(0.90, sy))
+    hu, hv, hr = scene.add_sphere(head_w, 0.385 * scale, DUMMY_SHELL, metallic=0.45, squash_y=head_sq_y, rim_rgb=DUMMY_RIM)
+    eff_head_yaw = float(yaw) + float(j["head_yaw"]) + float(look_yaw)  # type: ignore[arg-type]
     pitch_bias = float(j["head_pitch"]) + float(look_pitch) - waist_rx * 0.55  # type: ignore[arg-type]
     vg = (float(visor_gaze[0]), float(visor_gaze[1]))
+
+    # 3D Sculpted Titanium Ear-Pods with Cyan Temple LED Rings rotated in true 3D with the helmet!
+    R_head_w = rot_matrix(-pitch_bias, eff_head_yaw, tilt_z)
+    head_arr = np.array(head_w, dtype=np.float32)
+
+    def _hpt(lx: float, ly: float, lz: float) -> tuple[float, float, float]:
+        return tuple((head_arr + R_head_w @ np.array([lx * scale, ly * scale, lz * scale], dtype=np.float32)).tolist())
+
+    for side_s in (-1.0, 1.0):
+        # Sleek 24-segment dark anodized titanium ear-pod + brushed inner collar + razor-thin cyan LED ring
+        scene.add_cylinder(_hpt(side_s * 0.34, -0.02, -0.02), _hpt(side_s * 0.388, -0.02, -0.02), 0.136 * scale, 0.130 * scale, DUMMY_JOINT, segments=24, metallic=0.80, caps=True)
+        scene.add_cylinder(_hpt(side_s * 0.386, -0.02, -0.02), _hpt(side_s * 0.402, -0.02, -0.02), 0.122 * scale, 0.120 * scale, DUMMY_LED_CYAN, segments=24, metallic=0.25, emissive=0.78, caps=False, bloom=True)
+        scene.add_cylinder(_hpt(side_s * 0.400, -0.02, -0.02), _hpt(side_s * 0.430, -0.02, -0.02), 0.112 * scale, 0.102 * scale, DUMMY_JOINT, segments=24, metallic=0.82, caps=True)
+        scene.add_cylinder(_hpt(side_s * 0.428, -0.02, -0.02), _hpt(side_s * 0.436, -0.02, -0.02), 0.088 * scale, 0.082 * scale, DUMMY_TRIM, segments=20, metallic=0.88, caps=True)
+
+    head_z = scene.cam.depth_of(head_w)
     scene.add_custom_2d(
-        head_front_z - 0.04,
-        lambda c, _u=hu, _v=hv, _r=hr, _em=emotion, _t=t, _yb=yaw_bias, _pb=pitch_bias, _vg=vg: _draw_dummy_face_visor(c, _u, _v, _r, _em, _t, _yb, 1.0, False, _pb, _vg),
-        bloom_fn=lambda b, _u=hu, _v=hv, _r=hr, _em=emotion, _t=t, _yb=yaw_bias, _pb=pitch_bias, _vg=vg: _draw_dummy_face_visor(b, _u, _v, _r, _em, _t, _yb, 0.25, True, _pb, _vg),
+        head_z - 0.08,
+        lambda c, _u=hu, _v=hv, _rx=hr, _ry=hr * head_sq_y, _em=emotion, _t=t, _hy=eff_head_yaw, _hp=pitch_bias, _vg=vg: _render_curved_glass_visor_3d(
+            c, _u, _v, _rx, _ry, _em, _t, _hy, _hp, _vg, 1.0, False
+        ),
+        bloom_fn=lambda b, _u=hu, _v=hv, _rx=hr, _ry=hr * head_sq_y, _em=emotion, _t=t, _hy=eff_head_yaw, _hp=pitch_bias, _vg=vg: _render_curved_glass_visor_3d(
+            b, _u, _v, _rx, _ry, _em, _t, _hy, _hp, _vg, 0.25, True
+        ),
     )
 
-    # Articulated 3D Arms with machined titanium joints + optional analytic 2-bone World-Space Hand IK!
+    # Articulated 3D Arms with Spherical-Arc 2-Bone IK + Mandatory Zero-Self-Clipping Clearance!
     l_sh_w, l_el_w, l_ha_w = _pt(*l_sh), _pt(*l_el), _pt(*l_ha)
     r_sh_w, r_el_w, r_ha_w = _pt(*r_sh), _pt(*r_el), _pt(*r_ha)
 
+    upper_len = 0.48 * scale
+    lower_len = 0.48 * scale
+    fwd_w = tuple((R @ np.array([0.0, 0.0, 1.0], dtype=np.float32)).tolist())
+    l_side_w = tuple((R @ np.array([-1.0, 0.0, 0.0], dtype=np.float32)).tolist())
+    r_side_w = tuple((R @ np.array([1.0, 0.0, 0.0], dtype=np.float32)).tolist())
+    l_pole = tuple((R @ np.array([-0.82, -0.52, -0.24], dtype=np.float32)).tolist())
+    r_pole = tuple((R @ np.array([0.82, -0.52, -0.24], dtype=np.float32)).tolist())
+    l_arc_hint = tuple((R @ np.array([-0.75, 0.15, 0.65], dtype=np.float32)).tolist())
+    r_arc_hint = tuple((R @ np.array([0.75, 0.15, 0.65], dtype=np.float32)).tolist())
+
     w_ik = _smoother(max(0.0, min(1.0, float(hand_ik_weight))))
     if w_ik > 1e-4:
-        upper_len = 0.48 * scale
-        lower_len = 0.48 * scale
         if l_hand_target is not None:
-            l_pole = tuple((R @ np.array([-0.72, -0.56, -0.40], dtype=np.float32)).tolist())
-            ik_el, ik_ha = solve_two_bone_ik(l_sh_w, l_hand_target, upper_len, lower_len, pole_dir=l_pole)
-            l_el_w = _v_lerp(l_el_w, ik_el, w_ik)
-            l_ha_w = _v_lerp(l_ha_w, ik_ha, w_ik)
+            l_tgt_arc = blend_hand_arc(l_sh_w, l_ha_w, l_hand_target, w_ik, outward_hint=l_arc_hint)
+            l_el_w, l_ha_w = solve_two_bone_ik(l_sh_w, l_tgt_arc, upper_len, lower_len, pole_dir=l_pole)
         if r_hand_target is not None:
-            r_pole = tuple((R @ np.array([0.72, -0.56, -0.40], dtype=np.float32)).tolist())
-            ik_el, ik_ha = solve_two_bone_ik(r_sh_w, r_hand_target, upper_len, lower_len, pole_dir=r_pole)
-            r_el_w = _v_lerp(r_el_w, ik_el, w_ik)
-            r_ha_w = _v_lerp(r_ha_w, ik_ha, w_ik)
+            r_tgt_arc = blend_hand_arc(r_sh_w, r_ha_w, r_hand_target, w_ik, outward_hint=r_arc_hint)
+            r_el_w, r_ha_w = solve_two_bone_ik(r_sh_w, r_tgt_arc, upper_len, lower_len, pole_dir=r_pole)
+
+    # Guarantee ZERO self-penetration of elbow, forearm, or hand into BOLT's own torso capsule or head sphere!
+    torso_clear_r = 0.33 * scale * sxz
+    head_clear_r = 0.40 * scale
+    arm_clear_r = 0.112 * scale
+    l_el_w, l_ha_w = enforce_arm_body_clearance(
+        l_sh_w,
+        l_el_w,
+        l_ha_w,
+        torso_p0=pelvis_w,
+        torso_p1=chest_spine_w,
+        torso_r=torso_clear_r,
+        head_c=head_w,
+        head_r=head_clear_r,
+        forward_dir=fwd_w,
+        side_dir=l_side_w,
+        len_upper=upper_len,
+        len_lower=lower_len,
+        pole_dir=l_pole,
+        arm_r=arm_clear_r,
+    )
+    r_el_w, r_ha_w = enforce_arm_body_clearance(
+        r_sh_w,
+        r_el_w,
+        r_ha_w,
+        torso_p0=pelvis_w,
+        torso_p1=chest_spine_w,
+        torso_r=torso_clear_r,
+        head_c=head_w,
+        head_r=head_clear_r,
+        forward_dir=fwd_w,
+        side_dir=r_side_w,
+        len_upper=upper_len,
+        len_lower=lower_len,
+        pole_dir=r_pole,
+        arm_r=arm_clear_r,
+    )
 
     for sh_w, el_w, ha_w in ((l_sh_w, l_el_w, l_ha_w), (r_sh_w, r_el_w, r_ha_w)):
-        scene.add_sphere(sh_w, 0.145 * scale, DUMMY_JOINT, metallic=0.68)
-        scene.add_capsule(sh_w, el_w, 0.11 * scale, 0.095 * scale, DUMMY_SHELL, metallic=0.42, segments=12)
-        scene.add_sphere(el_w, 0.108 * scale, DUMMY_JOINT, metallic=0.68)
-        scene.add_capsule(el_w, ha_w, 0.095 * scale, 0.082 * scale, DUMMY_SHELL, metallic=0.42, segments=12)
-        scene.add_sphere(ha_w, 0.115 * scale, DUMMY_JOINT, metallic=0.62)
+        # Machined titanium shoulder ball + sleek brushed collar ring + seamless per-pixel capsules + wrist cuff!
+        scene.add_sphere(sh_w, 0.145 * scale, DUMMY_JOINT, metallic=0.74)
+        sh_cuff0 = _v_lerp(sh_w, el_w, 0.14)
+        sh_cuff1 = _v_lerp(sh_w, el_w, 0.25)
+        scene.add_cylinder(sh_cuff0, sh_cuff1, 0.112 * scale, 0.106 * scale, DUMMY_TRIM, segments=12, metallic=0.86, caps=False)
+        scene.add_capsule(sh_w, el_w, 0.106 * scale, 0.094 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
+        scene.add_sphere(el_w, 0.108 * scale, DUMMY_JOINT, metallic=0.74)
+        scene.add_capsule(el_w, ha_w, 0.094 * scale, 0.082 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
+        cuff_p0 = _v_lerp(el_w, ha_w, 0.72)
+        cuff_p1 = _v_lerp(el_w, ha_w, 0.88)
+        scene.add_cylinder(cuff_p0, cuff_p1, 0.092 * scale, 0.088 * scale, DUMMY_TRIM, segments=12, metallic=0.84, caps=False)
+        scene.add_sphere(ha_w, 0.114 * scale, DUMMY_JOINT, metallic=0.68)
 
-    # Articulated 3D Legs & Industrial Boots
+    # Articulated 3D Legs, Sculpted Knee Caps & Industrial Boots with Dark Rubber Soles
     if show_legs:
         for hip, kn, ft in ((l_hip, l_kn, l_ft), (r_hip, r_kn, r_ft)):
-            scene.add_sphere(_pt(*hip), 0.135 * scale, DUMMY_JOINT, metallic=0.68)
-            scene.add_capsule(_pt(*hip), _pt(*kn), 0.135 * scale, 0.112 * scale, DUMMY_SHELL, metallic=0.42, segments=12)
-            scene.add_sphere(_pt(*kn), 0.118 * scale, DUMMY_JOINT, metallic=0.68)
-            scene.add_capsule(_pt(*kn), _pt(*ft), 0.105 * scale, 0.092 * scale, DUMMY_SHELL, metallic=0.42, segments=12)
-            scene.add_sphere(_pt(ft[0], ft[1] - 0.04, ft[2] + 0.09), 0.13 * scale, DUMMY_JOINT, metallic=0.65, squash_y=0.70)
+            hip_w, kn_w, ft_w = _pt(*hip), _pt(*kn), _pt(*ft)
+            scene.add_sphere(hip_w, 0.135 * scale, DUMMY_JOINT, metallic=0.70)
+            scene.add_capsule(hip_w, kn_w, 0.134 * scale, 0.112 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
+            scene.add_sphere(kn_w, 0.120 * scale, DUMMY_JOINT, metallic=0.72)
+            scene.add_capsule(kn_w, ft_w, 0.105 * scale, 0.092 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
+            # Brushed ankle cuff + sculpted dark titanium boot upper + vulcanized rubber sole
+            ank0 = _v_lerp(kn_w, ft_w, 0.78)
+            ank1 = _v_lerp(kn_w, ft_w, 0.94)
+            scene.add_cylinder(ank0, ank1, 0.102 * scale, 0.098 * scale, DUMMY_TRIM, segments=10, metallic=0.82, caps=False)
+            scene.add_sphere(_pt(ft[0], ft[1] - 0.03, ft[2] + 0.08), 0.128 * scale, DUMMY_JOINT, metallic=0.68, squash_y=0.72)
+            scene.add_box(
+                _pt(ft[0], ft[1] - 0.09, ft[2] + 0.09),
+                (0.21 * scale, 0.055 * scale, 0.30 * scale),
+                DUMMY_SOLE,
+                rot=(0.0, yaw, tilt_z),
+                metallic=0.18,
+                texture="rubber_tread",
+            )
 
     return {
         "l_hand": l_ha_w,
