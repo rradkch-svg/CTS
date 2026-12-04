@@ -78,10 +78,11 @@ Pipeline automatizado de ponta a ponta para produzir, auditar visualmente, empac
 
 ## Publicação Automática na Nuvem (`YouTube Shorts` + `TikTok` + `Instagram Reels`)
 
-O workflow [`.github/workflows/auto-publish.yml`](.github/workflows/auto-publish.yml) roda automaticamente **2× por dia** em horários espaçados (**14:17 BRT** / `17 17 * * *` UTC e **19:17 BRT** / `17 22 * * *` UTC — exatamente no teto diário de 2 posts/dia do Buffer para YouTube), sem instalar nenhum pacote `pip`:
+O workflow [`.github/workflows/auto-publish.yml`](.github/workflows/auto-publish.yml) roda um **watchdog idempotente a cada 6 horas** (`23 1,7,13,19 * * *` UTC) sem instalar nenhum pacote `pip`, mantendo um **horizonte rolante de 6 slots (3 dias × 2 vídeos/dia)** já pré-agendados nativamente no **Buffer (`customScheduled`)** para os horários exatos **14:17 BRT (`17:17:00Z`)** e **19:17 BRT (`22:17:00Z`)** — imune a atrasos/quedas do cron do GitHub Actions e respeitando o teto de 2 posts/dia nas datas UTC e BRT:
 
-1. **Recomendado (100% grátis nos 3 canais):** `PUBLISH_PROVIDER = buffer` + `PUBLISH_API_KEY` (Buffer Free inclui 3 canais — YouTube Shorts, TikTok e Instagram Reels — via API GraphQL oficial).
-2. **Alternativas suportadas:** `webhook` (Make.com/n8n), `direct` (YouTube Data API v3 + Instagram Graph API), `upload_post`, `postiz` e `ayrshare`.
+1. **Recomendado (100% grátis nos 3 canais):** `PUBLISH_PROVIDER = buffer` + `PUBLISH_API_KEY` (Buffer Free inclui 3 canais — YouTube Shorts, TikTok e Instagram Reels — com até 10 posts agendados/canal via API GraphQL oficial).
+2. **Recuperação segura:** falhas parciais são registradas como `status = "partial"` (com `succeeded_platforms` e `failed_platforms`) e recuperáveis via `mode = retry_partial` sem duplicar plataformas já publicadas; a persistência de `publish_queue.json` usa `--merge-queue` seguro contra conflitos de `git push`.
+3. **Alternativas suportadas:** `webhook` (Make.com/n8n), `direct` (YouTube Data API v3 + Instagram Graph API), `upload_post`, `postiz` e `ayrshare`.
 
 Veja o passo a passo completo em **[`PUBLISH_AUTOMATION.md`](PUBLISH_AUTOMATION.md)**.
 
@@ -112,11 +113,14 @@ PYTHONPATH=src uv run --offline --with pillow --with numpy --with opencv-python-
 # Descobrir novos episódios aprovados no QA e adicionar em publish_queue.json
 PYTHONPATH=src python3 -m cts_factory.publish --sync-only
 
-# Verificar contas/canais conectados (somente leitura, sem postar nada)
+# Verificar contas/canais conectados, filas pausadas e fila agendada (somente leitura)
 PYTHONPATH=src python3 -m cts_factory.publish --check-account
 
-# Simular o próximo envio sem chamar API externa
-PYTHONPATH=src python3 -m cts_factory.publish --count 1 --dry-run
+# Simular o reabastecimento do horizonte rolante (6 slots: 14:17 & 19:17 BRT) sem alterar publish_queue.json
+PYTHONPATH=src python3 -m cts_factory.publish --refill-schedule --dry-run
+
+# Simular recuperação apenas das plataformas faltantes em episódios parciais
+PYTHONPATH=src python3 -m cts_factory.publish --retry-partial --count 5 --dry-run
 ```
 
 ### 4. Rodar a suíte completa de testes (`53` testes)

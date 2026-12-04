@@ -2,6 +2,9 @@
   "mp4_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep17_impact_wrench_hammer/ep17_impact_wrench_hammer.mp4",
   "passed": true,
   "violations": [],
+  "advisories": [
+    "Title front-load: Emphasis word 'BREAKS' sits at word #5 (recommend words 1..4 for mobile Shorts shelf legibility)."
+  ],
   "ffprobe": {
     "width": 1080,
     "height": 1920,
@@ -12,7 +15,8 @@
     "audio_sample_rate": 48000,
     "audio_channels": 2,
     "duration_s": 69.9,
-    "size_bytes": 20912684
+    "size_bytes": 20912684,
+    "faststart_moov_before_mdat": true
   },
   "ebur128": {
     "integrated_lufs": -14.5,
@@ -30,8 +34,35 @@
       1080,
       1920
     ],
-    "cover_1x1_std": 50.85,
+    "cover_1x1_std": 50.86,
+    "cover_jpg_bytes": 207048,
+    "frame0_qa": {
+      "available": true,
+      "frame0_luma_mean": 41.28,
+      "frame0_std": 38.92,
+      "frame0_hero_lap_var": 328.12,
+      "frame0_shelf_180x320_std": 37.2,
+      "best_thumbnail_frame_sec": 1.0,
+      "best_thumbnail_hero_lap_var": 551.41
+    },
     "script_format_clean": true
+  },
+  "seo_metadata": {
+    "youtube_title_length": 40,
+    "title_front_load": {
+      "front_loaded": false,
+      "shelf_preview_35": "How an Impact Wrench BREAKS Rusted ",
+      "emphasis_word": "BREAKS",
+      "emphasis_word_index": 5,
+      "emphasis_end_char": 27,
+      "warnings": [
+        "Emphasis word 'BREAKS' sits at word #5 (recommend words 1..4 for mobile Shorts shelf legibility)."
+      ]
+    },
+    "youtube_description_chars": 216,
+    "youtube_tags_count": 9,
+    "youtube_tags_budget_chars": 250,
+    "youtube_category_id": "28"
   },
   "reel_watch_stdout": null
 }

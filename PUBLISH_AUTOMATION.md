@@ -1,10 +1,22 @@
-# Automação 100% na Nuvem e 100% Gratuita (`YouTube Shorts` + `Instagram Reels`)
+# Automação 100% na Nuvem e 100% Gratuita (`YouTube Shorts` + `TikTok` + `Instagram Reels`)
 
-Este repositório publica automaticamente via **GitHub Actions** ([`.github/workflows/auto-publish.yml`](.github/workflows/auto-publish.yml)) + fila idempotente ([`publish_queue.json`](publish_queue.json)).
+Este repositório publica automaticamente via **GitHub Actions** ([`.github/workflows/auto-publish.yml`](.github/workflows/auto-publish.yml)) + **agendamento nativo rolante no Buffer (`customScheduled`)** + fila idempotente ([`publish_queue.json`](publish_queue.json)).
 
-## Opção #1 (A MELHOR DE TODAS — 100% GRÁTIS nas 3 redes que monetizam!): `PUBLISH_PROVIDER = buffer`
+## Arquitetura Confiável (Por que não depende mais do relógio do cron do GitHub)
 
-O plano **Free do [Buffer](https://buffer.com/)** inclui **3 canais grátis para sempre** (**YouTube Shorts + TikTok >61s + Instagram Reels**), **API GraphQL oficial grátis** (3.000 requisições/mês, 10 posts na fila *por vez* = **vídeos ilimitados no mês** com envio imediato!), **sem Google Cloud, sem política de privacidade, sem limite de 5 MB e sem vídeo travado em Privado no YouTube!**
+O agendador `schedule` do GitHub Actions em repositórios públicos pode atrasar de **5 h a 14 h** ou até pular disparos em dias de pico. Para garantir publicação pontual às **14:17 BRT (`17:17:00Z`)** e **19:17 BRT (`22:17:00Z`)** todos os dias:
+
+1. **GitHub Actions atua apenas como reabastecedor idempotente a cada 6 horas** (`23 1,7,13,19 * * *`), mantendo um **horizonte rolante de 6 slots futuros (3 dias × 2 vídeos/dia)** já pré-agendados dentro do agendador de produção do **Buffer** (`mode: "customScheduled"` + `dueAt` exato em ISO-8601 UTC).
+2. **Teto diário duplo (`max_per_day = 2`):** o planejador (`src/cts_factory/publish/schedule.py`) contabiliza posts `published`, `scheduled`, `partial` e `submitted` tanto na **data UTC** quanto na **data local (`America/Sao_Paulo`)**, além de consultar os posts já agendados no Buffer (com limite de segurança de 8 posts/canal, abaixo do teto de 10 do plano Free).
+3. **Proteção contra falhas parciais (`status: "partial"` + `--retry-partial`):** se 1 plataforma falhar (ex.: YouTube rejeitou, TikTok + Instagram passaram), o episódio é salvo como **`partial`** com `succeeded_platforms` e `failed_platforms`, o workflow **falha visivelmente (alerta)** enquanto ainda persiste `publish_queue.json`, e o modo **`retry_partial`** reenvia **apenas** para as plataformas faltantes sem nunca duplicar as que já publicaram.
+4. **Persistência segura contra corrida de `git push`:** o workflow salva o estado atualizado, faz `git fetch` + `reset --hard` no topo atual da branch, executa `--merge-queue` (preservando novos episódios adicionados por PRs concorrentes sem regredir nenhum status) e tenta até 3 vezes.
+5. **Observabilidade no Step Summary:** cada execução publica um resumo em Markdown no **GitHub Actions Step Summary** com tabela de slots, alertas de fila baixa (`⚠️ <= 4 pendentes` / `🚨 0 pendentes`), canais pausados no Buffer e diagnósticos de falhas parciais.
+
+---
+
+## Opção #1 (RECOMENDADA — 100% GRÁTIS nas 3 redes que monetizam!): `PUBLISH_PROVIDER = buffer`
+
+O plano **Free do [Buffer](https://buffer.com/)** inclui **3 canais grátis para sempre** (**YouTube Shorts + TikTok >61s + Instagram Reels**), **API GraphQL oficial grátis** (3.000 requisições/mês, até **10 posts agendados por canal simultaneamente** — reabastecidos continuamente pelo horizonte rolante de 6 slots!), sem Google Cloud e sem vídeo travado em Privado no YouTube.
 
 ### Como configurar em 2 minutos (só 2 Secrets no GitHub!):
 1. Crie uma conta grátis em **[buffer.com](https://buffer.com/)** e conecte seus **3 canais**: **YouTube**, **TikTok** e **Instagram**.
@@ -12,9 +24,10 @@ O plano **Free do [Buffer](https://buffer.com/)** inclui **3 canais grátis para
 3. No GitHub (**Settings → Secrets and variables → Actions**), adicione apenas:
    - `PUBLISH_PROVIDER` = **`buffer`**
    - `PUBLISH_API_KEY` = *(cole sua API key do Buffer)*
-4. Teste em 5 segundos: **Actions → Auto-Publish Shorts → Run workflow → `check_account = true`** — o log confirma seus 3 canais conectados (`youtube`, `tiktok`, `instagram`) sem postar nada!
-5. Depois rode com `count = 1` e `dry_run = false` — ou deixe o cron automático de aquecimento (**1 vídeo/dia às 14:17 BRT**, minuto `:17` fora de pico) publicar sozinho!
-   > **Ritmo recomendado (aquecimento → escala):** durante o aquecimento inicial de contas novas no YouTube e TikTok, mantenha **1 vídeo/dia (`17 17 * * *`)**. Assim que YouTube e TikTok começarem a entregar views orgânicas como o Instagram, basta descomentar a 2ª linha em `.github/workflows/auto-publish.yml` para subir para **2 vídeos/dia** (teto diário do YouTube no Buffer, 100% sincronizado nos 3 canais!).
+   - *(Opcionais)* `BUFFER_API_URL`, `BUFFER_SHARE_MODE`, `BUFFER_ENABLE_FIRST_COMMENT` (`1` somente em plano pago do Buffer).
+4. Teste em 5 segundos: **Actions → Auto-Publish Shorts → Run workflow → `mode = check_account`** — confirma os 3 canais (`youtube`, `tiktok`, `instagram`), alerta se alguma fila estiver pausada (`isQueuePaused`) e exibe a profundidade atual da fila agendada no Buffer sem postar nada.
+5. Simule o horizonte rolante: **`mode = refill_schedule`** com **`dry_run = true`** — confira no **Step Summary** exatamente quais episódios serão agendados e para quais datas/horários exatos (`14:17 BRT` e `19:17 BRT`), sem alterar `publish_queue.json`.
+6. Ative o reabastecimento imediato: **`mode = refill_schedule`** com **`dry_run = false`** — pré-agenda os próximos 6 slots (3 dias) no Buffer. A partir daí, o cron a cada 6 horas mantém o horizonte sempre cheio automaticamente!
 
 ---
 
@@ -22,6 +35,7 @@ O plano **Free do [Buffer](https://buffer.com/)** inclui **3 canais grátis para
 
 - Siga [`automation/MAKE_COM_SETUP.md`](automation/MAKE_COM_SETUP.md) e importe [`automation/make_com_blueprint.json`](automation/make_com_blueprint.json).
 - Configure `PUBLISH_PROVIDER = webhook` e `PUBLISH_WEBHOOK_URL = <URL do Make>`.
+- Em `--refill-schedule`, provedores sem agendamento nativo (`webhook`, `postiz`, `ayrshare`, `direct`) usam automaticamente o modo **catch-up de slot devido** (no máximo 1 slot vencido por execução, respeitando `max_per_day = 2`).
 - Nota: no Make Free, o limite de arquivo binário é 5 MB (funciona grátis no Instagram Reels via URL; YouTube pelo Make exige Make Core).
 
 ---
@@ -30,7 +44,7 @@ O plano **Free do [Buffer](https://buffer.com/)** inclui **3 canais grátis para
 
 ### A. YouTube Shorts — 100% Grátis (~6 vídeos/dia, ~180/mês, funciona até em repo privado!)
 Envia o `.mp4` em binário direto para a **YouTube Data API v3** (10.000 unidades/dia grátis do Google), já com:
-- Título otimizado, `categoryId=28` (*Science & Technology*), `tags[]`, idioma `en-US`, `selfDeclaredMadeForKids=false`, `containsSyntheticMedia=false`
+- Título otimizado (com sanitização automática de `<`/`>`), `categoryId=28` (*Science & Technology*), `tags[]`, idioma `en-US`, `selfDeclaredMadeForKids=false`, `containsSyntheticMedia=false`
 - Capa customizada (`cover.jpg`), primeiro comentário automático (`pinned_comment`), agendamento nativo (`scheduled_date`) e playlist opcional (`YOUTUBE_PLAYLIST_ID`).
 
 #### Como obter os 3 Secrets do YouTube em 3 minutos (100% pelo navegador, sem instalar nada!):
@@ -80,41 +94,41 @@ Envia Reels diretamente com `cover.jpg`, legenda completa + hashtags, `share_to_
 
 ---
 
-## Passo 2 — Testar a conexão em 5 segundos (`check_account = true`)
+## Modos Manuais no GitHub Actions (`Run workflow`)
 
-1. Abra **Actions → Auto-Publish Shorts (YouTube + TikTok + Reels) → Run workflow**.
-2. Marque **`check_account = true`** e clique em **Run workflow**.
-3. Nos logs, o script confirma o nome exato do seu canal do YouTube e do seu `@` do Instagram — **sem postar nada e sem mostrar nenhum token**.
+| `mode` | O que faz |
+|---|---|
+| `refill_schedule` *(padrão)* | Reabastece o horizonte rolante de 6 slots (`14:17` & `19:17 BRT`, 2/dia UTC+BRT) no Buffer `customScheduled` (ou catch-up de 1 slot em provedores sem agendamento nativo). |
+| `publish_now` | Publica imediatamente (`count` episódios, ou `--episode` / `--scheduled_date` específicos). |
+| `retry_partial` | Reenvia **somente** as plataformas que falharam em episódios parciais (incluindo registros legados como `ep06` e `ep08`), sem nunca duplicar plataformas já publicadas. |
+| `check_account` | Diagnóstico somente leitura: lista organizações/canais conectados, fila agendada e alerta se algum canal estiver pausado. |
+| `sync_only` | Descobre novos episódios aprovados no QA em `episodios/` e atualiza `publish_queue.json`. |
 
----
-
-## Passo 3 — Publicar agora e deixar no piloto automático diário
-
-1. Em **Actions → Auto-Publish Shorts → Run workflow**:
-   - `count`: **`1`** *(ou quantos episódios pendentes quiser postar hoje)*
-   - `dry_run`: **DESMARCADO (`false`)**
-2. Depois disso, o cron (`0 15 * * *`, todo dia às 12:00 BRT) continua publicando `ep06` → `ep10` (e futuros `ep11+`) sozinho, 1 por dia, **100% grátis**!
+> Por segurança, disparos manuais vêm com **`dry_run = true`** marcado por padrão (não chama APIs externas nem altera `publish_queue.json`). O cron automático (`schedule`) executa sempre com `mode = refill_schedule` e `dry_run = false`.
 
 ---
 
 ## Outros Conectores Suportados (opcionais)
 
-- **`upload_post`**: Upload-Post.com (`PUBLISH_API_KEY`, `UPLOAD_POST_USER` — plano Free limitado a 10 uploads/mês).
+- **`upload_post`**: Upload-Post.com (`PUBLISH_API_KEY`, `UPLOAD_POST_USER` — plano Free limitado a 10 uploads/mês; suporta agendamento nativo em `refill_schedule`).
 - **`postiz`**: Postiz Cloud ou self-hosted (`PUBLISH_API_KEY`, `POSTIZ_INTEGRATION_IDS`, `POSTIZ_BASE_URL`).
 - **`ayrshare`**: Ayrshare (`PUBLISH_API_KEY`, `PUBLISH_MEDIA_BASE_URL`).
 - **`webhook`**: n8n / Make.com / Zapier (`PUBLISH_WEBHOOK_URL`, `PUBLISH_API_KEY` opcional).
 
 ---
 
-## Comandos Úteis (Local ou CI)
+## Comandos Úteis (Local ou CI — zero dependências `pip`)
 
 ```bash
-# Testar credenciais configuradas (direct ou upload_post) sem postar nada
-PYTHONPATH=src python -m cts_factory.publish --check-account
+# Testar credenciais configuradas (buffer, direct ou upload_post) sem postar nada
+PYTHONPATH=src python3 -m cts_factory.publish --check-account
 
-# Atualizar publish_queue.json após criar novos episódios (ep11+)
-PYTHONPATH=src python -m cts_factory.publish --sync-only
+# Simular o reabastecimento do horizonte rolante (6 slots a 14:17 e 19:17 BRT) sem tocar publish_queue.json
+PYTHONPATH=src python3 -m cts_factory.publish --refill-schedule --dry-run
 
-# Simular o próximo envio sem chamar API externa
-PYTHONPATH=src python -m cts_factory.publish --count 1 --dry-run
+# Reenviar apenas plataformas faltantes em episódios com falha parcial (preview seguro)
+PYTHONPATH=src python3 -m cts_factory.publish --retry-partial --count 5 --dry-run
+
+# Atualizar publish_queue.json após criar novos episódios aprovados no QA
+PYTHONPATH=src python3 -m cts_factory.publish --sync-only
 ```

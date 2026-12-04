@@ -87,9 +87,9 @@ Before any episode is considered final or merged:
    ```bash
    PYTHONPATH=src:. uv run --offline --with pytest --with pillow --with numpy --with google-genai --with faster-whisper --with rapidocr --with onnxruntime --with imageio-ffmpeg pytest -q
    ```
-2. **Pre-Render Visual Preview:** Render key beats + `cover.png` and visually inspect them before committing CPU time to a full MP4 render.
+2. **Pre-Render Visual Preview:** Render key beats + `cover.png` + `180×320` mobile Shorts-shelf legibility strip (`scripts/preview_episode.py`) and visually inspect them (including Frame 0 sharpness & 35-char title front-loading) before committing CPU time to a full MP4 render.
 3. **Final Render + Technical QA + `/reel-watch` (0 violations):**
    - Dedicated sequential `render --episode <slug> --final`
-   - `qa --episode <slug> --with-reel-watch` (`1080x1920`, `30 fps`, `65–80s`, `-14.5 ± 1.2 LUFS`, `TP <= -1.0 dBTP`, `0` silence gaps, `0` violations)
+   - `qa --episode <slug> --with-reel-watch` (`1080x1920`, `h264`, `faststart`, `30 fps`, `65–80s`, `-14.5 ± 1.2 LUFS`, `TP <= -1.0 dBTP`, `0` silence gaps, Frame 0 contrast/sharpness telemetry + `best_thumbnail_frame_sec`, YouTube Search SEO description anti-stuffing & 500-char `+2` tag budget check, `0` violations)
    - Visually inspect extracted frames and `cover.png` to confirm zero overlaps, clipping, or narrative disconnects.
 4. **Secret & Git Hygiene:** Never stage, print, or commit `.env`, `reels/`, `cache/`, or API keys.

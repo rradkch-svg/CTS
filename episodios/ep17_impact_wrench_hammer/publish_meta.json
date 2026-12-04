@@ -6,7 +6,31 @@
   "language": "en-US",
   "youtube_title": "How an Impact Wrench BREAKS Rusted Bolts",
   "youtube_title_length": 40,
-  "youtube_description": "",
+  "youtube_title_front_load": {
+    "front_loaded": false,
+    "shelf_preview_35": "How an Impact Wrench BREAKS Rusted ",
+    "emphasis_word": "BREAKS",
+    "emphasis_word_index": 5,
+    "emphasis_end_char": 27,
+    "warnings": [
+      "Emphasis word 'BREAKS' sits at word #5 (recommend words 1..4 for mobile Shorts shelf legibility)."
+    ]
+  },
+  "youtube_description": "How does a cordless impact wrench deliver 1,200 ft-lb of torque without twisting your wrist? This 3D mechanical cutaway reveals the spring-loaded rotary hammer, V-cam groove, and anvil impact physics on FailSafe Lab.",
+  "youtube_tags": [
+    "how an impact wrench works",
+    "impact wrench hammer mechanism",
+    "impact driver vs breaker bar",
+    "rotary hammer anvil physics",
+    "cordless impact wrench torque",
+    "power tool engineering",
+    "3d mechanical cutaway",
+    "mechanical engineering shorts",
+    "FailSafe Lab"
+  ],
+  "youtube_tags_budget_chars": 250,
+  "youtube_category_id": "28",
+  "thumbnail_frame_sec": null,
   "ig_tiktok_caption": "A three-foot breaker bar won't budge a rusted lug bolt — yet a cordless impact wrench snaps it loose in one second without twisting your wrist! Inside the nose cone hides a spring-loaded rotary steel hammer riding a V-shaped cam groove, striking the anvil 3,000 times a minute. Would you change a flat tire with only a manual lug wrench? Comment YES or NO.",
   "hashtags": [
     "#engineering",
@@ -20,6 +44,9 @@
   "related_video_slot": "ep18_jet_thrust_reverser",
   "schedule_hour": "12:00",
   "ai_disclosure": false,
+  "youtube_hd_warmup_minutes": 30,
+  "youtube_hide_likes_early_channel": true,
+  "youtube_allow_remix_default": true,
   "never_delete_stalled_shorts": true,
   "review_metrics_after_hours": 48,
   "stayed_to_watch_target_pct": 75.0

@@ -123,6 +123,112 @@ def _scan_rms_gaps(mp4_path: Path, window_s: float = 0.5, silence_db: float = -5
     }
 
 
+def _check_mp4_faststart(mp4_path: Path) -> bool | None:
+    """Return True if the top-level MP4 'moov' atom precedes 'mdat' (-movflags +faststart)."""
+    try:
+        file_size = mp4_path.stat().st_size
+        pos = 0
+        moov_pos: int | None = None
+        mdat_pos: int | None = None
+        with mp4_path.open("rb") as fh:
+            while pos + 8 <= file_size:
+                fh.seek(pos)
+                header = fh.read(8)
+                if len(header) < 8:
+                    break
+                size = int.from_bytes(header[:4], "big")
+                box_type = header[4:8]
+                if size == 1:
+                    ext = fh.read(8)
+                    if len(ext) < 8:
+                        break
+                    size = int.from_bytes(ext, "big")
+                elif size == 0:
+                    size = file_size - pos
+                if size < 8:
+                    break
+                if box_type == b"moov" and moov_pos is None:
+                    moov_pos = pos
+                elif box_type == b"mdat" and mdat_pos is None:
+                    mdat_pos = pos
+                if moov_pos is not None and mdat_pos is not None:
+                    break
+                pos += size
+        if moov_pos is None or mdat_pos is None:
+            return None
+        return moov_pos < mdat_pos
+    except OSError:
+        return None
+
+
+def _inspect_video_frames(mp4_path: Path, sample_max_s: float = 6.0, step_s: float = 0.5) -> dict[str, Any]:
+    """Measure Frame 0 luma/contrast/hero sharpness/180x320 shelf contrast & best thumbnail timestamp."""
+    try:
+        import cv2  # type: ignore[import-not-found]
+    except ImportError:
+        return {"available": False}
+
+    cap = cv2.VideoCapture(str(mp4_path))
+    if not cap.isOpened():
+        return {"available": False}
+
+    try:
+        fps = float(cap.get(cv2.CAP_PROP_FPS) or 30.0)
+        total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        if fps <= 0:
+            fps = 30.0
+
+        def _measure_bgr(frame_bgr: np.ndarray) -> tuple[float, float, float, float]:
+            gray = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2GRAY)
+            h, w = gray.shape[:2]
+            luma_mean = float(gray.mean())
+            luma_std = float(gray.std())
+            y0, y1 = int(h * 0.27), int(h * 0.71)
+            x0, x1 = int(w * 0.13), int(w * 0.87)
+            hero = gray[y0:y1, x0:x1]
+            hero_lap = float(cv2.Laplacian(hero, cv2.CV_64F).var())
+            shelf = cv2.resize(gray, (180, 320), interpolation=cv2.INTER_AREA)
+            shelf_std = float(shelf.std())
+            return luma_mean, luma_std, hero_lap, shelf_std
+
+        ok0, frame0 = cap.read()
+        if not ok0 or frame0 is None:
+            return {"available": False}
+
+        f0_luma, f0_std, f0_lap, f0_shelf_std = _measure_bgr(frame0)
+        best_sec = 0.0
+        best_score = f0_lap * max(1.0, f0_shelf_std)
+        best_lap = f0_lap
+
+        t_s = step_s
+        while t_s <= sample_max_s + 1e-6:
+            idx = int(round(t_s * fps))
+            if total_frames > 0 and idx >= total_frames:
+                break
+            cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
+            ok, fr = cap.read()
+            if ok and fr is not None:
+                _, _, lap, shelf_std = _measure_bgr(fr)
+                score = lap * max(1.0, shelf_std)
+                if score > best_score:
+                    best_score = score
+                    best_sec = round(t_s, 2)
+                    best_lap = lap
+            t_s += step_s
+
+        return {
+            "available": True,
+            "frame0_luma_mean": round(f0_luma, 2),
+            "frame0_std": round(f0_std, 2),
+            "frame0_hero_lap_var": round(f0_lap, 2),
+            "frame0_shelf_180x320_std": round(f0_shelf_std, 2),
+            "best_thumbnail_frame_sec": best_sec,
+            "best_thumbnail_hero_lap_var": round(best_lap, 2),
+        }
+    finally:
+        cap.release()
+
+
 def run_episode_qa(
     brand: BrandConfig,
     mp4_path: Path,
@@ -130,21 +236,36 @@ def run_episode_qa(
     with_reel_watch: bool = False,
     repo_root: Path | None = None,
 ) -> dict[str, Any]:
-    """Execute full technical QA gate and save qa_report.json."""
+    """Execute full technical, Frame 0, and YouTube Search SEO QA gate and save qa_report.json."""
+    from cts_factory.config import validate_youtube_title
+    from cts_factory.seo import (
+        check_youtube_title_front_load,
+        validate_youtube_description_seo,
+        validate_youtube_tags,
+        youtube_tag_budget_chars,
+    )
+
     probe = _probe_video(mp4_path)
     loud = _measure_ebur128(mp4_path)
     rms = _scan_rms_gaps(mp4_path)
+    faststart_ok = _check_mp4_faststart(mp4_path)
+    probe["faststart_moov_before_mdat"] = faststart_ok
 
     vs = brand.video_spec
     min_d, max_d = vs.target_duration_sec
     violations: list[str] = []
+    advisories: list[str] = []
 
     if (probe["width"], probe["height"]) != (vs.width, vs.height):
         violations.append(f"Resolution {probe['width']}x{probe['height']} != {vs.width}x{vs.height}")
     if abs(probe["fps"] - vs.fps) > 0.05:
         violations.append(f"FPS {probe['fps']} != {vs.fps}")
+    if probe["video_codec"] != "h264":
+        violations.append(f"video_codec {probe['video_codec']} != 'h264'")
     if probe["pix_fmt"] != vs.pixel_format:
         violations.append(f"pix_fmt {probe['pix_fmt']} != {vs.pixel_format}")
+    if faststart_ok is False:
+        advisories.append("MP4 moov atom appears after mdat (recommend encoding with -movflags +faststart).")
     if probe["audio_codec"] != vs.audio_codec:
         violations.append(f"audio_codec {probe['audio_codec']} != {vs.audio_codec}")
     if probe["audio_sample_rate"] != vs.audio_sample_rate:
@@ -167,6 +288,7 @@ def run_episode_qa(
 
     visual_standards: dict[str, Any] = {}
     cover_path = episode_dir / "cover.png"
+    cover_jpg_path = episode_dir / "cover.jpg"
     grid_preview_path = episode_dir / "cover_grid_preview.png"
     if not cover_path.is_file():
         violations.append("Missing cover.png (required by QUALITY_STANDARDS.md)")
@@ -181,8 +303,28 @@ def run_episode_qa(
             visual_standards["cover_1x1_std"] = crop_std
             if crop_std < 12.0:
                 violations.append(f"Cover 1:1 center crop looks blank/low-contrast (std={crop_std})")
+    if cover_jpg_path.is_file():
+        jpg_bytes = cover_jpg_path.stat().st_size
+        visual_standards["cover_jpg_bytes"] = jpg_bytes
+        if jpg_bytes > 50 * 1024 * 1024:
+            violations.append(f"cover.jpg exceeds YouTube 50 MB thumbnail cap ({jpg_bytes} bytes)")
+    else:
+        advisories.append("Missing cover.jpg (required by Instagram Reels / YouTube thumbnails.set).")
     if not grid_preview_path.is_file():
         violations.append("Missing cover_grid_preview.png (required by QUALITY_STANDARDS.md)")
+
+    frame_qa = _inspect_video_frames(mp4_path)
+    if frame_qa.get("available"):
+        visual_standards["frame0_qa"] = frame_qa
+        if frame_qa["frame0_luma_mean"] < 12.0 or frame_qa["frame0_std"] < 12.0:
+            violations.append(
+                f"Frame 0 looks black/faded-in (luma={frame_qa['frame0_luma_mean']}, std={frame_qa['frame0_std']})"
+            )
+        if frame_qa["frame0_hero_lap_var"] < 200.0:
+            advisories.append(
+                f"Frame 0 hero sharpness is soft (Laplacian var={frame_qa['frame0_hero_lap_var']} < 200); "
+                f"consider keeping t=0.0s dof_strength <= 0.45 or scrubbing Shorts thumbnail to t={frame_qa['best_thumbnail_frame_sec']}s."
+            )
 
     script_path = episode_dir / "script.json"
     if script_path.is_file():
@@ -191,6 +333,48 @@ def run_episode_qa(
             if banned in script_raw:
                 violations.append(f"Banned formatting token {banned!r} found in script.json")
         visual_standards["script_format_clean"] = True
+
+    # Packaging & YouTube Search SEO Audit (publish_meta.json)
+    seo_metadata: dict[str, Any] = {}
+    meta_path = episode_dir / "publish_meta.json"
+    if meta_path.is_file():
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        yt_title = str(meta.get("youtube_title", ""))
+        yt_desc = str(meta.get("youtube_description", ""))
+        yt_tags = [str(t) for t in (meta.get("youtube_tags") or [])]
+
+        for err in validate_youtube_title(yt_title, max_chars=brand.publishing.youtube_title_max_chars):
+            violations.append(f"publish_meta.youtube_title: {err}")
+
+        front_load = check_youtube_title_front_load(yt_title)
+        for warn in front_load["warnings"]:
+            advisories.append(f"Title front-load: {warn}")
+
+        for err in validate_youtube_description_seo(
+            yt_desc,
+            require_non_empty=False,
+            max_chars=brand.publishing.youtube_description_max_chars,
+        ):
+            violations.append(f"publish_meta.youtube_description: {err}")
+        if not yt_desc.strip():
+            advisories.append(
+                "publish_meta.youtube_description is blank (populate 1-2 natural English SEO sentences, 120-320 chars)."
+            )
+
+        if yt_tags:
+            for err in validate_youtube_tags(yt_tags):
+                violations.append(f"publish_meta.youtube_tags: {err}")
+        else:
+            advisories.append("publish_meta.youtube_tags is empty (add 8-10 focused multi-word en-US engineering tags).")
+
+        seo_metadata = {
+            "youtube_title_length": len(yt_title),
+            "title_front_load": front_load,
+            "youtube_description_chars": len(yt_desc.strip()),
+            "youtube_tags_count": len(yt_tags),
+            "youtube_tags_budget_chars": youtube_tag_budget_chars(yt_tags),
+            "youtube_category_id": str(meta.get("youtube_category_id") or brand.publishing.youtube_category_id),
+        }
 
     reel_watch_out: str | None = None
     if with_reel_watch:
@@ -230,10 +414,12 @@ def run_episode_qa(
         "mp4_path": str(mp4_path),
         "passed": len(violations) == 0,
         "violations": violations,
+        "advisories": advisories,
         "ffprobe": probe,
         "ebur128": loud,
         "rms_scan": rms,
         "visual_standards": visual_standards,
+        "seo_metadata": seo_metadata,
         "reel_watch_stdout": reel_watch_out,
     }
     (episode_dir / "qa_report.json").write_text(

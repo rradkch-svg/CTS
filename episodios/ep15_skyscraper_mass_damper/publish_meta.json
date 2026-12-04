@@ -6,7 +6,31 @@
   "language": "en-US",
   "youtube_title": "The 730-Ton Steel Ball SAVING This Tower",
   "youtube_title_length": 40,
-  "youtube_description": "",
+  "youtube_title_front_load": {
+    "front_loaded": false,
+    "shelf_preview_35": "The 730-Ton Steel Ball SAVING This ",
+    "emphasis_word": "SAVING",
+    "emphasis_word_index": 5,
+    "emphasis_end_char": 29,
+    "warnings": [
+      "Emphasis word 'SAVING' sits at word #5 (recommend words 1..4 for mobile Shorts shelf legibility)."
+    ]
+  },
+  "youtube_description": "How does a 730-ton gold steel pendulum stop Taipei 101 from swaying in a 130 mph typhoon? This 3D structural cutaway explains tuned mass dampers, hydraulic shock absorbers, and skyscraper engineering on FailSafe Lab.",
+  "youtube_tags": [
+    "taipei 101 mass damper",
+    "tuned mass damper explained",
+    "how skyscrapers resist wind",
+    "730 ton pendulum skyscraper",
+    "structural engineering shorts",
+    "civil engineering cutaway",
+    "earthquake damper physics",
+    "typhoon skyscraper engineering",
+    "FailSafe Lab"
+  ],
+  "youtube_tags_budget_chars": 250,
+  "youtube_category_id": "28",
+  "thumbnail_frame_sec": null,
   "ig_tiktok_caption": "Suspended 1,000 feet in the sky inside Taipei 101 hangs a 730-ton gold steel sphere built from 41 welded plates. When a 130 mph typhoon pushes the skyscraper sideways, the pendulum swings the opposite way and cuts sway by 40% using zero electricity. Would you stand next to it in a typhoon? Comment YES or NO.",
   "hashtags": [
     "#engineering",
@@ -20,6 +44,9 @@
   "related_video_slot": "ep11_cordless_drill_planetary_gear",
   "schedule_hour": "12:00",
   "ai_disclosure": false,
+  "youtube_hd_warmup_minutes": 30,
+  "youtube_hide_likes_early_channel": true,
+  "youtube_allow_remix_default": true,
   "never_delete_stalled_shorts": true,
   "review_metrics_after_hours": 48,
   "stayed_to_watch_target_pct": 75.0

@@ -2,6 +2,9 @@
   "mp4_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep18_jet_thrust_reverser/ep18_jet_thrust_reverser.mp4",
   "passed": true,
   "violations": [],
+  "advisories": [
+    "Title front-load: Emphasis word 'STOPS' sits at word #5 (recommend words 1..4 for mobile Shorts shelf legibility)."
+  ],
   "ffprobe": {
     "width": 1080,
     "height": 1920,
@@ -12,7 +15,8 @@
     "audio_sample_rate": 48000,
     "audio_channels": 2,
     "duration_s": 66.533,
-    "size_bytes": 21717384
+    "size_bytes": 21717384,
+    "faststart_moov_before_mdat": true
   },
   "ebur128": {
     "integrated_lufs": -14.4,
@@ -30,8 +34,35 @@
       1080,
       1920
     ],
-    "cover_1x1_std": 77.81,
+    "cover_1x1_std": 77.82,
+    "cover_jpg_bytes": 222376,
+    "frame0_qa": {
+      "available": true,
+      "frame0_luma_mean": 55.15,
+      "frame0_std": 56.59,
+      "frame0_hero_lap_var": 222.26,
+      "frame0_shelf_180x320_std": 55.53,
+      "best_thumbnail_frame_sec": 4.0,
+      "best_thumbnail_hero_lap_var": 479.09
+    },
     "script_format_clean": true
+  },
+  "seo_metadata": {
+    "youtube_title_length": 39,
+    "title_front_load": {
+      "front_loaded": false,
+      "shelf_preview_35": "How a 400-Ton Jet STOPS on a Wet Ru",
+      "emphasis_word": "STOPS",
+      "emphasis_word_index": 5,
+      "emphasis_end_char": 23,
+      "warnings": [
+        "Emphasis word 'STOPS' sits at word #5 (recommend words 1..4 for mobile Shorts shelf legibility)."
+      ]
+    },
+    "youtube_description_chars": 217,
+    "youtube_tags_count": 9,
+    "youtube_tags_budget_chars": 253,
+    "youtube_category_id": "28"
   },
   "reel_watch_stdout": null
 }

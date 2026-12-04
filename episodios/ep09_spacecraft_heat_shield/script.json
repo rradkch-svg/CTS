@@ -1,7 +1,7 @@
 {
   "episode_id": "ep09",
   "slug": "ep09_spacecraft_heat_shield",
-  "title": "How a 3-Inch Shield Survives 5,000°F Reentry",
+  "title": "How a 3-Inch Shield SURVIVES 5,000°F Reentry",
   "hook_text": "5,000°F PLASMA WALL",
   "cta_text": "Comment YES or NO",
   "bpm": 108,
@@ -10,7 +10,7 @@
     "3-INCH SHIELD."
   ],
   "publish_meta": {
-    "youtube_title": "How a 3-Inch Shield Survives 5,000°F Reentry",
+    "youtube_title": "How a 3-Inch Shield SURVIVES 5,000°F Reentry",
     "youtube_description": "",
     "ig_tiktok_caption": "At 17,500 mph, a spacecraft slams into Earth's atmosphere inside a 5,000°F plasma fireball — hotter than molten steel — yet stays room temperature inside thanks to a blunt bow shock and ablative charring. Would you ride a capsule back from orbit? Comment YES or NO.",
     "hashtags": [
@@ -35,8 +35,18 @@
       "camera_preset": "FRAME0_HERO",
       "scene_key": "capsule_plasma_hero",
       "sfx_cues": [
-        { "name": "pressure_rumble", "offset_s": 0.15, "gain_db": -5.0, "pan": 0.0 },
-        { "name": "alarm_ping", "offset_s": 1.4, "gain_db": -8.0, "pan": 0.0 }
+        {
+          "name": "pressure_rumble",
+          "offset_s": 0.15,
+          "gain_db": -5.0,
+          "pan": 0.0
+        },
+        {
+          "name": "alarm_ping",
+          "offset_s": 1.4,
+          "gain_db": -8.0,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.18
@@ -49,10 +59,23 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "bolt_capsule_wave",
       "sfx_cues": [
-        { "name": "whoosh_cut", "offset_s": 0.0, "gain_db": -9.5, "pan": 0.0 },
-        { "name": "ui_tick", "offset_s": 1.6, "gain_db": -11.0, "pan": 0.0 }
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.0,
+          "gain_db": -9.5,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 1.6,
+          "gain_db": -11.0,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "REENTRY SPEED", "value": "17,000 MPH" },
+      "callout": {
+        "label": "REENTRY SPEED",
+        "value": "17,000 MPH"
+      },
       "pause_after_s": 0.22
     },
     {
@@ -63,10 +86,23 @@
       "camera_preset": "MACRO_CUTAWAY",
       "scene_key": "air_compression_shock",
       "sfx_cues": [
-        { "name": "hydraulic_hiss", "offset_s": 0.3, "gain_db": -8.5, "pan": 0.0 },
-        { "name": "ui_tick", "offset_s": 2.4, "gain_db": -11.0, "pan": 0.0 }
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 0.3,
+          "gain_db": -8.5,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.4,
+          "gain_db": -11.0,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "HEAT SOURCE", "value": "AIR COMPRESSION" },
+      "callout": {
+        "label": "HEAT SOURCE",
+        "value": "AIR COMPRESSION"
+      },
       "pause_after_s": 0.22
     },
     {
@@ -77,10 +113,23 @@
       "camera_preset": "EXPLODED_BLUEPRINT",
       "scene_key": "sharp_vs_blunt_nose",
       "sfx_cues": [
-        { "name": "whoosh_cut", "offset_s": 0.2, "gain_db": -9.5, "pan": 0.0 },
-        { "name": "metal_clank", "offset_s": 2.4, "gain_db": -8.0, "pan": 0.0 }
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.2,
+          "gain_db": -9.5,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.4,
+          "gain_db": -8.0,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "AERODYNAMICS", "value": "BLUNT BELLY" },
+      "callout": {
+        "label": "AERODYNAMICS",
+        "value": "BLUNT BELLY"
+      },
       "pause_after_s": 0.22
     },
     {
@@ -91,10 +140,23 @@
       "camera_preset": "MACRO_CUTAWAY",
       "scene_key": "detached_bow_shock",
       "sfx_cues": [
-        { "name": "pressure_rumble", "offset_s": 0.3, "gain_db": -8.0, "pan": 0.0 },
-        { "name": "ui_tick", "offset_s": 2.5, "gain_db": -10.5, "pan": 0.0 }
+        {
+          "name": "pressure_rumble",
+          "offset_s": 0.3,
+          "gain_db": -8.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.5,
+          "gain_db": -10.5,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "BOW SHOCK", "value": "98% DEFLECTED" },
+      "callout": {
+        "label": "BOW SHOCK",
+        "value": "98% DEFLECTED"
+      },
       "pause_after_s": 0.24
     },
     {
@@ -105,9 +167,17 @@
       "camera_preset": "MACRO_CUTAWAY",
       "scene_key": "bolt_bow_shock_gap",
       "sfx_cues": [
-        { "name": "alarm_ping", "offset_s": 2.0, "gain_db": -9.0, "pan": 0.0 }
+        {
+          "name": "alarm_ping",
+          "offset_s": 2.0,
+          "gain_db": -9.0,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "REMAINING HEAT", "value": "3,000+ °F" },
+      "callout": {
+        "label": "REMAINING HEAT",
+        "value": "3,000+ °F"
+      },
       "pause_after_s": 0.24
     },
     {
@@ -118,10 +188,23 @@
       "camera_preset": "EXPLODED_BLUEPRINT",
       "scene_key": "ablative_layers_cutaway",
       "sfx_cues": [
-        { "name": "whoosh_cut", "offset_s": 0.2, "gain_db": -9.5, "pan": 0.0 },
-        { "name": "hydraulic_hiss", "offset_s": 1.8, "gain_db": -8.5, "pan": 0.0 }
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.2,
+          "gain_db": -9.5,
+          "pan": 0.0
+        },
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 1.8,
+          "gain_db": -8.5,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "SHIELD TYPE", "value": "ABLATIVE CHAR" },
+      "callout": {
+        "label": "SHIELD TYPE",
+        "value": "ABLATIVE CHAR"
+      },
       "pause_after_s": 0.25
     },
     {
@@ -132,10 +215,23 @@
       "camera_preset": "IMPACT_CLOSEUP",
       "scene_key": "ablative_gas_shedding",
       "sfx_cues": [
-        { "name": "pressure_rumble", "offset_s": 0.2, "gain_db": -6.0, "pan": 0.0 },
-        { "name": "hydraulic_hiss", "offset_s": 1.6, "gain_db": -6.5, "pan": 0.0 }
+        {
+          "name": "pressure_rumble",
+          "offset_s": 0.2,
+          "gain_db": -6.0,
+          "pan": 0.0
+        },
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 1.6,
+          "gain_db": -6.5,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "COOLING", "value": "SACRIFICIAL GAS" },
+      "callout": {
+        "label": "COOLING",
+        "value": "SACRIFICIAL GAS"
+      },
       "pause_after_s": 0.26
     },
     {
@@ -146,10 +242,23 @@
       "camera_preset": "EXPLODED_BLUEPRINT",
       "scene_key": "temp_gradient_bars",
       "sfx_cues": [
-        { "name": "ui_tick", "offset_s": 0.4, "gain_db": -10.5, "pan": -0.2 },
-        { "name": "ui_tick", "offset_s": 2.4, "gain_db": -10.5, "pan": 0.2 }
+        {
+          "name": "ui_tick",
+          "offset_s": 0.4,
+          "gain_db": -10.5,
+          "pan": -0.2
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.4,
+          "gain_db": -10.5,
+          "pan": 0.2
+        }
       ],
-      "callout": { "label": "CABIN TEMP", "value": "72°F SAFE" },
+      "callout": {
+        "label": "CABIN TEMP",
+        "value": "72°F SAFE"
+      },
       "pause_after_s": 0.25
     },
     {
@@ -160,10 +269,23 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "triple_chute_descent",
       "sfx_cues": [
-        { "name": "whoosh_cut", "offset_s": 0.8, "gain_db": -6.0, "pan": 0.0 },
-        { "name": "wedge_lock_slam", "offset_s": 1.6, "gain_db": -7.5, "pan": 0.0 }
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.8,
+          "gain_db": -6.0,
+          "pan": 0.0
+        },
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 1.6,
+          "gain_db": -7.5,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "FINAL BRAKE", "value": "3X PARACHUTES" },
+      "callout": {
+        "label": "FINAL BRAKE",
+        "value": "3X PARACHUTES"
+      },
       "pause_after_s": 0.25
     },
     {
@@ -174,10 +296,23 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "bolt_ocean_splashdown",
       "sfx_cues": [
-        { "name": "hydraulic_hiss", "offset_s": 0.6, "gain_db": -8.0, "pan": 0.0 },
-        { "name": "ui_tick", "offset_s": 2.4, "gain_db": -10.5, "pan": 0.0 }
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 0.6,
+          "gain_db": -8.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.4,
+          "gain_db": -10.5,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "SPLASHDOWN", "value": "17 MPH SAFE" },
+      "callout": {
+        "label": "SPLASHDOWN",
+        "value": "17 MPH SAFE"
+      },
       "pause_after_s": 0.25
     },
     {
@@ -188,9 +323,17 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "verdict_cta_card",
       "sfx_cues": [
-        { "name": "ui_tick", "offset_s": 0.1, "gain_db": -10.0, "pan": 0.0 }
+        {
+          "name": "ui_tick",
+          "offset_s": 0.1,
+          "gain_db": -10.0,
+          "pan": 0.0
+        }
       ],
-      "callout": { "label": "YOUR CALL", "value": "YES OR NO" },
+      "callout": {
+        "label": "YOUR CALL",
+        "value": "YES OR NO"
+      },
       "pause_after_s": 0.35
     }
   ]

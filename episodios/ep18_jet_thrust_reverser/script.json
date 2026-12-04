@@ -11,7 +11,7 @@
   ],
   "publish_meta": {
     "youtube_title": "How a 400-Ton Jet STOPS on a Wet Runway",
-    "youtube_description": "",
+    "youtube_description": "How does a 400-ton jumbo jet stop on a rain-slick runway without reversing its spinning turbine? This 3D aviation cutaway explains thrust reverser blocker doors, cascade vanes, and turbofan bypass air on FailSafe Lab.",
     "ig_tiktok_caption": "When a 400-ton jumbo jet touches down at 170 MPH on a rain-slick runway, wheel brakes alone can hydroplane straight off the tarmac! Watch the engine cowling slide open: folding blocker doors slam shut inside the bypass duct and cascade vanes hurl freezing air FORWARD without ever reversing the spinning turbine! Would you fly in a thunderstorm landing? Comment YES or NO.",
     "hashtags": [
       "#engineering",
@@ -24,7 +24,19 @@
     "pinned_comment": "Be honest — do you love or hate that roaring engine blast the second a jet hits a rainy runway? Would you sit by the wing? Comment YES or NO",
     "related_video_slot": "ep19_comet_square_windows",
     "schedule_hour": "12:00",
-    "ai_disclosure": false
+    "ai_disclosure": false,
+    "youtube_tags": [
+      "how jet thrust reversers work",
+      "jet engine thrust reverser",
+      "cascade vanes blocker doors",
+      "turbofan bypass air explained",
+      "how airplanes stop on landing",
+      "aviation engineering cutaway",
+      "aircraft braking physics",
+      "jet engine animation 3d",
+      "FailSafe Lab"
+    ],
+    "youtube_category_id": "28"
   },
   "beats": [
     {
@@ -35,8 +47,18 @@
       "camera_preset": "FRAME0_HERO",
       "scene_key": "jet_cowl_split_wet_hero",
       "sfx_cues": [
-        { "name": "hydraulic_hiss", "offset_s": 2.2, "gain_db": -4.0, "pan": 0.1 },
-        { "name": "pressure_rumble", "offset_s": 2.6, "gain_db": -4.5, "pan": 0.0 }
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 2.2,
+          "gain_db": -4.0,
+          "pan": 0.1
+        },
+        {
+          "name": "pressure_rumble",
+          "offset_s": 2.6,
+          "gain_db": -4.5,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -49,8 +71,18 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "wet_tire_hydroplane_problem",
       "sfx_cues": [
-        { "name": "whoosh_cut", "offset_s": 0.0, "gain_db": -8.0, "pan": 0.0 },
-        { "name": "alarm_ping", "offset_s": 2.6, "gain_db": -8.5, "pan": 0.0 }
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.0,
+          "gain_db": -8.0,
+          "pan": 0.0
+        },
+        {
+          "name": "alarm_ping",
+          "offset_s": 2.6,
+          "gain_db": -8.5,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -63,8 +95,18 @@
       "camera_preset": "EXPLODED_BLUEPRINT",
       "scene_key": "reverser_nacelle_exploded_3plane",
       "sfx_cues": [
-        { "name": "whoosh_cut", "offset_s": 0.1, "gain_db": -7.5, "pan": 0.0 },
-        { "name": "metal_clank", "offset_s": 2.4, "gain_db": -7.0, "pan": 0.0 }
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -7.5,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.4,
+          "gain_db": -7.0,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -77,8 +119,18 @@
       "camera_preset": "MACRO_CUTAWAY",
       "scene_key": "bypass_fan_forward_myth",
       "sfx_cues": [
-        { "name": "servo_hum", "offset_s": 0.3, "gain_db": -7.0, "pan": 0.0 },
-        { "name": "pressure_rumble", "offset_s": 1.8, "gain_db": -8.0, "pan": 0.0 }
+        {
+          "name": "servo_hum",
+          "offset_s": 0.3,
+          "gain_db": -7.0,
+          "pan": 0.0
+        },
+        {
+          "name": "pressure_rumble",
+          "offset_s": 1.8,
+          "gain_db": -8.0,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -91,8 +143,18 @@
       "camera_preset": "MACRO_CUTAWAY",
       "scene_key": "cold_bypass_duct_airflow",
       "sfx_cues": [
-        { "name": "hydraulic_hiss", "offset_s": 0.6, "gain_db": -7.5, "pan": -0.1 },
-        { "name": "whoosh_cut", "offset_s": 2.4, "gain_db": -8.0, "pan": 0.1 }
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 0.6,
+          "gain_db": -7.5,
+          "pan": -0.1
+        },
+        {
+          "name": "whoosh_cut",
+          "offset_s": 2.4,
+          "gain_db": -8.0,
+          "pan": 0.1
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -105,8 +167,18 @@
       "camera_preset": "MACRO_CUTAWAY",
       "scene_key": "translating_cowl_cascade_reveal",
       "sfx_cues": [
-        { "name": "hydraulic_hiss", "offset_s": 0.4, "gain_db": -5.5, "pan": 0.0 },
-        { "name": "metal_clank", "offset_s": 2.2, "gain_db": -6.5, "pan": 0.1 }
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 0.4,
+          "gain_db": -5.5,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.2,
+          "gain_db": -6.5,
+          "pan": 0.1
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -119,8 +191,18 @@
       "camera_preset": "IMPACT_CLOSEUP",
       "scene_key": "blocker_doors_fold_shut",
       "sfx_cues": [
-        { "name": "wedge_lock_slam", "offset_s": 1.2, "gain_db": -3.5, "pan": 0.0 },
-        { "name": "pressure_rumble", "offset_s": 2.0, "gain_db": -5.5, "pan": 0.0 }
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 1.2,
+          "gain_db": -3.5,
+          "pan": 0.0
+        },
+        {
+          "name": "pressure_rumble",
+          "offset_s": 2.0,
+          "gain_db": -5.5,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -133,9 +215,24 @@
       "camera_preset": "IMPACT_CLOSEUP",
       "scene_key": "forward_cascade_blast_climax",
       "sfx_cues": [
-        { "name": "pressure_rumble", "offset_s": 0.3, "gain_db": -2.5, "pan": 0.0 },
-        { "name": "hydraulic_hiss", "offset_s": 0.8, "gain_db": -3.5, "pan": -0.2 },
-        { "name": "whoosh_cut", "offset_s": 2.4, "gain_db": -5.0, "pan": 0.2 }
+        {
+          "name": "pressure_rumble",
+          "offset_s": 0.3,
+          "gain_db": -2.5,
+          "pan": 0.0
+        },
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 0.8,
+          "gain_db": -3.5,
+          "pan": -0.2
+        },
+        {
+          "name": "whoosh_cut",
+          "offset_s": 2.4,
+          "gain_db": -5.0,
+          "pan": 0.2
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -148,8 +245,18 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "wet_runway_stopping_comparison",
       "sfx_cues": [
-        { "name": "whoosh_cut", "offset_s": 0.1, "gain_db": -8.0, "pan": 0.0 },
-        { "name": "ui_tick", "offset_s": 2.2, "gain_db": -9.0, "pan": 0.0 }
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -8.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.2,
+          "gain_db": -9.0,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -162,7 +269,12 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "verdict_cta_card",
       "sfx_cues": [
-        { "name": "ui_tick", "offset_s": 0.1, "gain_db": -9.5, "pan": 0.0 }
+        {
+          "name": "ui_tick",
+          "offset_s": 0.1,
+          "gain_db": -9.5,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.08

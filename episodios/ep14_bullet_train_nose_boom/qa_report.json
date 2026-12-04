@@ -2,6 +2,7 @@
   "mp4_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep14_bullet_train_nose_boom/ep14_bullet_train_nose_boom.mp4",
   "passed": true,
   "violations": [],
+  "advisories": [],
   "ffprobe": {
     "width": 1080,
     "height": 1920,
@@ -12,7 +13,8 @@
     "audio_sample_rate": 48000,
     "audio_channels": 2,
     "duration_s": 77.533,
-    "size_bytes": 17120532
+    "size_bytes": 17120532,
+    "faststart_moov_before_mdat": true
   },
   "ebur128": {
     "integrated_lufs": -14.8,
@@ -30,8 +32,33 @@
       1080,
       1920
     ],
-    "cover_1x1_std": 70.39,
+    "cover_1x1_std": 72.67,
+    "cover_jpg_bytes": 229295,
+    "frame0_qa": {
+      "available": true,
+      "frame0_luma_mean": 45.65,
+      "frame0_std": 46.73,
+      "frame0_hero_lap_var": 317.63,
+      "frame0_shelf_180x320_std": 45.01,
+      "best_thumbnail_frame_sec": 6.0,
+      "best_thumbnail_hero_lap_var": 335.54
+    },
     "script_format_clean": true
+  },
+  "seo_metadata": {
+    "youtube_title_length": 36,
+    "title_front_load": {
+      "front_loaded": true,
+      "shelf_preview_35": "Why Bullet Trains COPY a Bird's Bea",
+      "emphasis_word": "COPY",
+      "emphasis_word_index": 4,
+      "emphasis_end_char": 22,
+      "warnings": []
+    },
+    "youtube_description_chars": 212,
+    "youtube_tags_count": 9,
+    "youtube_tags_budget_chars": 234,
+    "youtube_category_id": "28"
   },
   "reel_watch_stdout": null
 }

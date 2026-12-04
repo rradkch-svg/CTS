@@ -6,7 +6,29 @@
   "language": "en-US",
   "youtube_title": "Why Semi-Trucks LOCK Up If Brake Lines Snap",
   "youtube_title_length": 43,
-  "youtube_description": "",
+  "youtube_title_front_load": {
+    "front_loaded": true,
+    "shelf_preview_35": "Why Semi-Trucks LOCK Up If Brake Li",
+    "emphasis_word": "LOCK",
+    "emphasis_word_index": 3,
+    "emphasis_end_char": 20,
+    "warnings": []
+  },
+  "youtube_description": "Why do semi-truck air brakes slam locked automatically when a brake line snaps? This 3D mechanical cutaway explains spring-brake chambers, 120 PSI air pressure, and fail-safe heavy truck engineering on FailSafe Lab.",
+  "youtube_tags": [
+    "how semi truck air brakes work",
+    "air brake chamber explained",
+    "spring brake fail safe",
+    "semi truck braking system",
+    "120 psi air brakes",
+    "heavy truck engineering",
+    "3d mechanical cutaway",
+    "how it works engineering",
+    "FailSafe Lab"
+  ],
+  "youtube_tags_budget_chars": 228,
+  "youtube_category_id": "28",
+  "thumbnail_frame_sec": null,
   "ig_tiktok_caption": "Cut a normal car's brake line and you lose your brakes. Snap an 80,000-pound semi-truck's air line and every wheel SLAMS shut instantly! Inside each brake chamber sits a 2,500-pound steel spring held back by 120 PSI of air. Lose pressure and pure physics locks the rig dead. Would you trust a semi with hydraulic brakes? Comment YES or NO.",
   "hashtags": [
     "#engineering",
@@ -20,6 +42,9 @@
   "related_video_slot": "ep17_impact_wrench_hammer",
   "schedule_hour": "12:00",
   "ai_disclosure": false,
+  "youtube_hd_warmup_minutes": 30,
+  "youtube_hide_likes_early_channel": true,
+  "youtube_allow_remix_default": true,
   "never_delete_stalled_shorts": true,
   "review_metrics_after_hours": 48,
   "stayed_to_watch_target_pct": 75.0

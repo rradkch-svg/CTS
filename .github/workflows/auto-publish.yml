@@ -2,58 +2,66 @@ name: Auto-Publish Shorts (YouTube + TikTok + Reels)
 
 on:
   schedule:
-    # Post-warm-up cadence: 2 videos/day spaced 5h apart (exact Buffer daily cap for YouTube = 2/day):
-    - cron: "17 17 * * *"  # 17:17 UTC (14:17 BRT / 12:17 EST)
-    - cron: "17 22 * * *"  # 22:17 UTC (19:17 BRT / 17:17 EST)
+    # Idempotent 6-hour watchdog at off-peak minute :23.
+    # Refills a rolling 6-slot (3-day) native Buffer customScheduled horizon at exact
+    # 14:17 BRT (17:17Z) & 19:17 BRT (22:17Z), enforcing 2/day across BOTH UTC and BRT dates.
+    # Even a 24-48h GitHub Actions cron backlog causes zero missed or off-hour publishes.
+    - cron: "23 1,7,13,19 * * *"
   workflow_dispatch:
     inputs:
+      mode:
+        description: "Execution mode"
+        required: false
+        default: "refill_schedule"
+        type: choice
+        options:
+          - refill_schedule
+          - publish_now
+          - retry_partial
+          - check_account
+          - sync_only
+      horizon_slots:
+        description: "Target future scheduled slots for refill_schedule (default: 6 = 3 days at 2/day)"
+        required: false
+        default: "6"
+        type: string
       count:
-        description: "Number of episodes to publish now (use 3 for initial launch burst)"
+        description: "Max episodes to process in publish_now or retry_partial (default: 1)"
         required: false
         default: "1"
         type: string
       batch:
-        description: "Optional batch filter (e.g. launch-3 or daily; leave blank for next pending)"
+        description: "Optional batch filter (e.g. launch-3 or daily; blank for next pending)"
         required: false
         default: ""
         type: string
       episode:
-        description: "Optional specific episode slug (e.g. ep01_elevator_safety_brake)"
+        description: "Optional specific episode slug (e.g. ep06_skywalk_bolt_load)"
         required: false
         default: ""
         type: string
       platforms:
-        description: "Optional comma-separated platforms (e.g. youtube,instagram or youtube,tiktok,instagram)"
+        description: "Optional comma-separated platforms (e.g. youtube,tiktok,instagram)"
         required: false
         default: ""
         type: string
       scheduled_date:
-        description: "Optional ISO-8601 future timestamp to schedule via Upload-Post (e.g. 2026-11-26T15:00:00Z)"
+        description: "Optional ISO-8601 future timestamp for publish_now (e.g. 2026-12-02T17:17:00Z)"
         required: false
         default: ""
         type: string
       timezone:
-        description: "Optional IANA timezone for scheduled_date (e.g. America/Sao_Paulo)"
+        description: "IANA timezone for scheduling (default: America/Sao_Paulo)"
         required: false
-        default: ""
+        default: "America/Sao_Paulo"
         type: string
-      add_to_queue:
-        description: "Add post to Upload-Post's next queue slot instead of posting immediately"
-        required: false
-        default: false
-        type: boolean
       retry_failed:
-        description: "Include previously failed episodes from publish_queue.json"
-        required: false
-        default: false
-        type: boolean
-      check_account:
-        description: "Read-only check: list your Upload-Post profiles & connected accounts (no upload)"
+        description: "Include previously failed episodes from publish_queue.json (publish_now mode)"
         required: false
         default: false
         type: boolean
       dry_run:
-        description: "Test safely without calling external social APIs"
+        description: "Preview without calling external social APIs or persisting publish_queue.json"
         required: false
         default: true
         type: boolean
@@ -68,24 +76,30 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: src
+      PUBLISH_MEDIA_REF: main
+      EFFECTIVE_MODE: ${{ github.event_name == 'schedule' && 'refill_schedule' || (github.event.inputs.mode || 'refill_schedule') }}
+      EFFECTIVE_DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || (github.event.inputs.dry_run == 'false' && 'false' || 'true') }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout repository (shallow)
+        uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Run automated multi-platform publisher
         env:
-          PYTHONPATH: src
           PUBLISH_PROVIDER: ${{ secrets.PUBLISH_PROVIDER }}
           PUBLISH_API_KEY: ${{ secrets.PUBLISH_API_KEY }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_API_URL: ${{ secrets.BUFFER_API_URL }}
           BUFFER_SHARE_MODE: ${{ secrets.BUFFER_SHARE_MODE }}
+          BUFFER_ENABLE_FIRST_COMMENT: ${{ secrets.BUFFER_ENABLE_FIRST_COMMENT }}
           PUBLISH_WEBHOOK_URL: ${{ secrets.PUBLISH_WEBHOOK_URL }}
           PUBLISH_MEDIA_BASE_URL: ${{ secrets.PUBLISH_MEDIA_BASE_URL }}
           PUBLISH_PLATFORMS: ${{ github.event.inputs.platforms || secrets.PUBLISH_PLATFORMS }}
@@ -102,22 +116,77 @@ jobs:
           TIKTOK_POST_MODE: ${{ secrets.TIKTOK_POST_MODE }}
           POSTIZ_BASE_URL: ${{ secrets.POSTIZ_BASE_URL }}
           POSTIZ_INTEGRATION_IDS: ${{ secrets.POSTIZ_INTEGRATION_IDS }}
+          INPUT_HORIZON_SLOTS: ${{ github.event.inputs.horizon_slots || '6' }}
           INPUT_COUNT: ${{ github.event.inputs.count || '1' }}
           INPUT_BATCH: ${{ github.event.inputs.batch || '' }}
           INPUT_EPISODE: ${{ github.event.inputs.episode || '' }}
           INPUT_SCHEDULED_DATE: ${{ github.event.inputs.scheduled_date || '' }}
-          INPUT_TIMEZONE: ${{ github.event.inputs.timezone || '' }}
-          INPUT_ADD_TO_QUEUE: ${{ github.event.inputs.add_to_queue || 'false' }}
+          INPUT_TIMEZONE: ${{ github.event.inputs.timezone || 'America/Sao_Paulo' }}
           INPUT_RETRY_FAILED: ${{ github.event.inputs.retry_failed || 'false' }}
-          INPUT_CHECK_ACCOUNT: ${{ github.event.inputs.check_account || 'false' }}
-          INPUT_DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
         run: |
-          if [ "$INPUT_CHECK_ACCOUNT" = "true" ]; then
-            python -m cts_factory.publish --check-account
+          set -euo pipefail
+          MODE="$EFFECTIVE_MODE"
+          DRY="$EFFECTIVE_DRY_RUN"
+          echo "Running auto-publish: event=${GITHUB_EVENT_NAME} mode=${MODE} dry_run=${DRY} ref=${GITHUB_REF_NAME}"
+
+          if [ "$MODE" = "check_account" ]; then
+            python -m cts_factory.publish --check-account --summary-file "$GITHUB_STEP_SUMMARY"
             exit $?
           fi
 
-          ARGS=(--count "$INPUT_COUNT")
+          if [ "$MODE" = "sync_only" ]; then
+            ARGS=(--sync-only --summary-file "$GITHUB_STEP_SUMMARY")
+            if [ "$DRY" = "true" ]; then
+              ARGS+=(--dry-run)
+            fi
+            python -m cts_factory.publish "${ARGS[@]}"
+            exit $?
+          fi
+
+          if [ "$MODE" = "refill_schedule" ]; then
+            ARGS=(
+              --refill-schedule
+              --horizon-slots "$INPUT_HORIZON_SLOTS"
+              --daily-slots "14:17,19:17"
+              --timezone "$INPUT_TIMEZONE"
+              --max-per-day 2
+              --summary-file "$GITHUB_STEP_SUMMARY"
+            )
+            if [ -n "$INPUT_BATCH" ]; then
+              ARGS+=(--batch "$INPUT_BATCH")
+            fi
+            if [ "$DRY" = "true" ]; then
+              ARGS+=(--dry-run)
+            fi
+            python -m cts_factory.publish "${ARGS[@]}"
+            exit $?
+          fi
+
+          if [ "$MODE" = "retry_partial" ]; then
+            ARGS=(
+              --retry-partial
+              --count "$INPUT_COUNT"
+              --timezone "$INPUT_TIMEZONE"
+              --summary-file "$GITHUB_STEP_SUMMARY"
+            )
+            if [ -n "$INPUT_BATCH" ]; then
+              ARGS+=(--batch "$INPUT_BATCH")
+            fi
+            if [ -n "$INPUT_EPISODE" ]; then
+              ARGS+=(--episode "$INPUT_EPISODE")
+            fi
+            if [ "$DRY" = "true" ]; then
+              ARGS+=(--dry-run)
+            fi
+            python -m cts_factory.publish "${ARGS[@]}"
+            exit $?
+          fi
+
+          # Default manual fallback: publish_now
+          ARGS=(
+            --count "$INPUT_COUNT"
+            --summary-file "$GITHUB_STEP_SUMMARY"
+          )
           if [ -n "$INPUT_BATCH" ]; then
             ARGS+=(--batch "$INPUT_BATCH")
           fi
@@ -130,27 +199,56 @@ jobs:
           if [ -n "$INPUT_TIMEZONE" ]; then
             ARGS+=(--timezone "$INPUT_TIMEZONE")
           fi
-          if [ "$INPUT_ADD_TO_QUEUE" = "true" ]; then
-            ARGS+=(--add-to-queue)
-          fi
           if [ "$INPUT_RETRY_FAILED" = "true" ]; then
             ARGS+=(--retry-failed)
           fi
-          if [ "$INPUT_DRY_RUN" = "true" ]; then
+          if [ "$DRY" = "true" ]; then
             ARGS+=(--dry-run)
           fi
-
           python -m cts_factory.publish "${ARGS[@]}"
 
-      - name: Persist updated publish_queue.json (idempotent state)
-        if: always()
+      - name: Persist updated publish_queue.json (conflict-safe)
+        if: always() && !cancelled() && env.EFFECTIVE_DRY_RUN != 'true' && env.EFFECTIVE_MODE != 'check_account'
         run: |
-          if [ -n "$(git status --porcelain publish_queue.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          set -euo pipefail
+          if [ -z "$(git status --porcelain publish_queue.json)" ]; then
+            echo "No queue changes to commit."
+            exit 0
+          fi
+
+          TARGET_BRANCH="${GITHUB_REF_NAME:-main}"
+          SNAPSHOT="${RUNNER_TEMP:-/tmp}/updated_publish_queue.json"
+          cp publish_queue.json "$SNAPSHOT"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          PUSHED=0
+          for ATTEMPT in 1 2 3; do
+            echo "Persisting publish_queue.json to ${TARGET_BRANCH} (attempt ${ATTEMPT}/3)..."
+            git checkout -- publish_queue.json
+            git fetch origin "$TARGET_BRANCH" --depth=1
+            git reset --hard "origin/$TARGET_BRANCH"
+            python -m cts_factory.publish --merge-queue "$SNAPSHOT"
+
+            if [ -z "$(git status --porcelain publish_queue.json)" ]; then
+              echo "Queue state already up to date with origin/${TARGET_BRANCH}."
+              PUSHED=1
+              break
+            fi
+
             git add publish_queue.json
             git commit -m "chore(publish): update publish_queue.json after automated dispatch [skip ci]"
-            git push
-          else
-            echo "No queue changes to commit."
+            if git push origin "HEAD:$TARGET_BRANCH"; then
+              PUSHED=1
+              break
+            fi
+            echo "Push rejected on attempt ${ATTEMPT} (concurrent update on ${TARGET_BRANCH}); retrying merge..."
+            sleep $((ATTEMPT * 2))
+          done
+
+          rm -f "$SNAPSHOT"
+          if [ "$PUSHED" -ne 1 ]; then
+            echo "::error::Failed to persist publish_queue.json after 3 conflict-safe merge attempts."
+            exit 1
           fi

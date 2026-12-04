@@ -11,7 +11,7 @@
   ],
   "publish_meta": {
     "youtube_title": "How the Panama Canal LIFTS Ships With Zero Pumps",
-    "youtube_description": "",
+    "youtube_description": "How does the Panama Canal lift 100,000-ton container ships 85 feet above sea level using zero water pumps? This 3D civil-engineering cutaway explains Gatun Lake gravity culverts and V-shaped miter gates on FailSafe Lab.",
     "ig_tiktok_caption": "Every single day, the Panama Canal lifts 100,000-ton container ships 85 feet above sea level using ZERO electric water pumps! How? A massive rainwater lake sits on top of the mountain — open giant underground gravity culverts and 52 million gallons rush in naturally, while V-shaped miter gates actually seal tighter the harder water pushes! Would you cross the canal on deck? Comment YES or NO.",
     "hashtags": [
       "#engineering",
@@ -24,7 +24,19 @@
     "pinned_comment": "Be honest — would you want to stand on the bow of a 100,000-ton cargo ship squeezing with only 2 feet of clearance inside the Panama Canal? Comment YES or NO",
     "related_video_slot": "ep21_manual_gearbox_synchro",
     "schedule_hour": "12:00",
-    "ai_disclosure": false
+    "ai_disclosure": false,
+    "youtube_tags": [
+      "how panama canal locks work",
+      "panama canal zero pumps",
+      "gatun lake gravity locks",
+      "panama canal miter gates",
+      "how ships cross panama canal",
+      "civil engineering cutaway",
+      "hydrostatic lock physics",
+      "mega engineering explained",
+      "FailSafe Lab"
+    ],
+    "youtube_category_id": "28"
   },
   "beats": [
     {
@@ -35,8 +47,18 @@
       "camera_preset": "FRAME0_HERO",
       "scene_key": "panama_ship_lock_hero",
       "sfx_cues": [
-        { "name": "deep_sonar_pulse", "offset_s": 0.4, "gain_db": -7.0, "pan": 0.0 },
-        { "name": "hydraulic_hiss", "offset_s": 2.4, "gain_db": -6.5, "pan": 0.1 }
+        {
+          "name": "deep_sonar_pulse",
+          "offset_s": 0.4,
+          "gain_db": -7.0,
+          "pan": 0.0
+        },
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 2.4,
+          "gain_db": -6.5,
+          "pan": 0.1
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -49,8 +71,18 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "three_step_water_staircase",
       "sfx_cues": [
-        { "name": "whoosh_cut", "offset_s": 0.0, "gain_db": -8.0, "pan": 0.0 },
-        { "name": "ui_tick", "offset_s": 2.5, "gain_db": -8.5, "pan": 0.0 }
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.0,
+          "gain_db": -8.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.5,
+          "gain_db": -8.5,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -63,8 +95,18 @@
       "camera_preset": "EXPLODED_BLUEPRINT",
       "scene_key": "canal_lock_exploded_3plane",
       "sfx_cues": [
-        { "name": "whoosh_cut", "offset_s": 0.1, "gain_db": -7.5, "pan": 0.0 },
-        { "name": "metal_clank", "offset_s": 2.4, "gain_db": -7.0, "pan": 0.0 }
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -7.5,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.4,
+          "gain_db": -7.0,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -77,8 +119,18 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "gatun_lake_gravity_reservoir",
       "sfx_cues": [
-        { "name": "deep_sonar_pulse", "offset_s": 0.5, "gain_db": -7.5, "pan": 0.0 },
-        { "name": "pressure_rumble", "offset_s": 1.8, "gain_db": -8.0, "pan": 0.0 }
+        {
+          "name": "deep_sonar_pulse",
+          "offset_s": 0.5,
+          "gain_db": -7.5,
+          "pan": 0.0
+        },
+        {
+          "name": "pressure_rumble",
+          "offset_s": 1.8,
+          "gain_db": -8.0,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -91,8 +143,18 @@
       "camera_preset": "MACRO_CUTAWAY",
       "scene_key": "culvert_tunnels_gravity_fill",
       "sfx_cues": [
-        { "name": "hydraulic_hiss", "offset_s": 0.4, "gain_db": -5.5, "pan": -0.1 },
-        { "name": "pressure_rumble", "offset_s": 1.2, "gain_db": -6.5, "pan": 0.0 }
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 0.4,
+          "gain_db": -5.5,
+          "pan": -0.1
+        },
+        {
+          "name": "pressure_rumble",
+          "offset_s": 1.2,
+          "gain_db": -6.5,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -105,8 +167,18 @@
       "camera_preset": "MACRO_CUTAWAY",
       "scene_key": "miter_gate_self_sealing_arch",
       "sfx_cues": [
-        { "name": "hull_creak", "offset_s": 0.8, "gain_db": -6.5, "pan": 0.0 },
-        { "name": "wedge_lock_slam", "offset_s": 2.4, "gain_db": -5.5, "pan": 0.1 }
+        {
+          "name": "hull_creak",
+          "offset_s": 0.8,
+          "gain_db": -6.5,
+          "pan": 0.0
+        },
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 2.4,
+          "gain_db": -5.5,
+          "pan": 0.1
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -119,8 +191,18 @@
       "camera_preset": "IMPACT_CLOSEUP",
       "scene_key": "miter_arch_wedge_climax",
       "sfx_cues": [
-        { "name": "wedge_lock_slam", "offset_s": 0.9, "gain_db": -3.5, "pan": 0.0 },
-        { "name": "metal_clank", "offset_s": 2.3, "gain_db": -6.0, "pan": 0.15 }
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 0.9,
+          "gain_db": -3.5,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.3,
+          "gain_db": -6.0,
+          "pan": 0.15
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -133,8 +215,18 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "ship_glides_summit_lake",
       "sfx_cues": [
-        { "name": "whoosh_cut", "offset_s": 0.2, "gain_db": -7.5, "pan": 0.0 },
-        { "name": "deep_sonar_pulse", "offset_s": 2.2, "gain_db": -8.0, "pan": 0.0 }
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.2,
+          "gain_db": -7.5,
+          "pan": 0.0
+        },
+        {
+          "name": "deep_sonar_pulse",
+          "offset_s": 2.2,
+          "gain_db": -8.0,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -147,8 +239,18 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "zero_pump_gravity_comparison",
       "sfx_cues": [
-        { "name": "whoosh_cut", "offset_s": 0.1, "gain_db": -8.0, "pan": 0.0 },
-        { "name": "ui_tick", "offset_s": 2.2, "gain_db": -9.0, "pan": 0.0 }
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -8.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.2,
+          "gain_db": -9.0,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.14
@@ -161,7 +263,12 @@
       "camera_preset": "ISO_WIDE",
       "scene_key": "verdict_cta_card",
       "sfx_cues": [
-        { "name": "ui_tick", "offset_s": 0.1, "gain_db": -9.5, "pan": 0.0 }
+        {
+          "name": "ui_tick",
+          "offset_s": 0.1,
+          "gain_db": -9.5,
+          "pan": 0.0
+        }
       ],
       "callout": null,
       "pause_after_s": 0.08
