@@ -99,59 +99,61 @@ def _add_saw_blade(
     glow_3v: float = 0.0,
     bite_glow: float = 0.0,
     teeth: int = 24,
+    extra_depth_bias: float = 0.0,
 ) -> None:
     """High-detail 3D circular carbide saw blade with arbor nut, expansion slots, teeth & rotational speed trails."""
     c = np.array(center, dtype=np.float32)
     R = rot_matrix(0.0, yaw, 0.0)
+    eb = float(extra_depth_bias)
 
     def _w(lx: float, ly: float, lz: float) -> tuple[float, float, float]:
         return tuple((c + R @ np.array([lx, ly, lz], dtype=np.float32)).tolist())
 
-    # Blade steel disk oriented in local XY plane + concentric lathe-turned anisotropic steel face!
+    # Blade steel rim (caps=False so front turned_steel disc never Z-fights!) + anchored studio reflection face
     blade_col = (
         int(_lerp(STEEL_BRIGHT[0], 110, glow_3v * 0.45)),
         int(_lerp(STEEL_BRIGHT[1], 235, glow_3v * 0.45)),
         int(_lerp(STEEL_BRIGHT[2], 255, glow_3v * 0.45)),
     )
     sc.add_cylinder(
-        _w(0.0, 0.0, -0.022),
-        _w(0.0, 0.0, 0.022),
+        _w(0.0, 0.0, -0.024),
+        _w(0.0, 0.0, 0.024),
         radius * 0.91,
         radius * 0.91,
         blade_col,
         segments=28,
         metallic=0.88,
         emissive=glow_3v * 0.45,
+        caps=False,
         rim_rgb=CYAN if glow_3v > 0.2 else (130, 224, 255),
         bloom=(glow_3v > 0.35),
+        depth_bias=0.14 + eb,
     )
     sc.add_disc_textured(
         _w(0.0, 0.0, 0.025),
-        radius * 0.905,
-        rot=(0.0, yaw, angle),
+        radius * 0.908,
+        rot=(0.0, yaw, 0.0),
         rgb=blade_col,
         metallic=0.90,
         emissive=glow_3v * 0.38,
         rim_rgb=CYAN if glow_3v > 0.2 else (130, 224, 255),
         texture="turned_steel",
         segments=28,
+        depth_bias=0.12 + eb,
     )
-    # Machined 2-stage arbor flange + hex nut
-    sc.add_cylinder(_w(0.0, 0.0, -0.068), _w(0.0, 0.0, 0.068), radius * 0.24, radius * 0.24, CAST_IRON, segments=18, metallic=0.82)
-    sc.add_cylinder(_w(0.0, 0.0, -0.082), _w(0.0, 0.0, 0.082), radius * 0.16, radius * 0.16, STEEL_MID, segments=16, metallic=0.86)
-    sc.add_cylinder(_w(0.0, 0.0, -0.100), _w(0.0, 0.0, 0.100), radius * 0.105, radius * 0.105, STEEL_BRIGHT, segments=6, metallic=0.92)
+    # Machined 2-stage arbor flange + hex nut (strictly ahead of disc +0.12, strictly behind tabletop/cabinet!)
+    sc.add_cylinder(_w(0.0, 0.0, 0.022), _w(0.0, 0.0, 0.070), radius * 0.24, radius * 0.24, CAST_IRON, segments=18, metallic=0.82, depth_bias=-0.01 + eb)
+    sc.add_cylinder(_w(0.0, 0.0, 0.068), _w(0.0, 0.0, 0.086), radius * 0.16, radius * 0.16, STEEL_MID, segments=16, metallic=0.86, depth_bias=-0.02 + eb)
+    sc.add_cylinder(_w(0.0, 0.0, 0.084), _w(0.0, 0.0, 0.106), radius * 0.105, radius * 0.105, STEEL_BRIGHT, segments=6, metallic=0.92, depth_bias=-0.03 + eb)
 
-    # 4 laser-cut thermal expansion slots + stress-relief keyholes rotating cleanly on blade face!
+    # 4 laser-cut thermal expansion slots + stress-relief keyholes (0.00 beats yawed disc +0.12 at all 360 deg!)
     for i in range(4):
         a = angle + i * (math.pi * 0.5)
         r0, r1 = radius * 0.36, radius * 0.68
         p0 = _w(math.cos(a) * r0, math.sin(a) * r0, 0.032)
         p1 = _w(math.cos(a) * r1, math.sin(a) * r1, 0.032)
-        sc.add_line_3d(p0, p1, (22, 32, 46), width=4)
-        sc.add_sphere(_w(math.cos(a) * r0, math.sin(a) * r0, 0.032), radius * 0.042, (20, 28, 40), metallic=0.4)
-        p0b = _w(math.cos(a) * r0, math.sin(a) * r0, -0.032)
-        p1b = _w(math.cos(a) * r1, math.sin(a) * r1, -0.032)
-        sc.add_line_3d(p0b, p1b, (22, 32, 46), width=4)
+        sc.add_line_3d(p0, p1, (22, 32, 46), width=4, depth_bias=0.0 + eb)
+        sc.add_sphere(_w(math.cos(a) * r0, math.sin(a) * r0, 0.032), radius * 0.042, (20, 28, 40), metallic=0.4, depth_bias=0.0 + eb)
 
     # Gleaming carbide saw teeth around perimeter
     tooth_col = (
@@ -169,6 +171,7 @@ def _add_saw_blade(
             rot=(0.0, yaw, a + 0.38),
             metallic=0.86,
             emissive=glow_3v * 0.35 + bite_glow * 0.45,
+            depth_bias=eb,
         )
 
     # Kinetic rotational speed-smear arcs when blade is spinning fast!
@@ -188,6 +191,7 @@ def _add_saw_blade(
                 opacity=0.68 * op,
                 segments=10,
                 bloom=True,
+                depth_bias=-0.02 + eb,
             )
 
 
@@ -222,9 +226,9 @@ def _add_table_saw_assembly(
     if show_cabinet_shell:
         sc.add_ground_shadow((origin[0], origin[1] - 1.32 * s, origin[2]), 1.65 * s, 1.30 * s, opacity=0.58)
 
-    # --- CABINET BASE (widened cleanly so dropped 40-tooth blade retracts 100% INSIDE steel housing!) ---
+    # --- CABINET BASE (widened cleanly so dropped 24-tooth blade retracts 100% INSIDE steel housing!) ---
+    cab_alpha = max(0.18, 1.0 - table_lift * 0.85) if show_cabinet_shell else 0.0
     if show_cabinet_shell:
-        cab_alpha = max(0.18, 1.0 - table_lift * 0.85)
         sc.add_box(_w(0.08, -0.72, -0.58), (2.12 * s, 1.16 * s, 0.10 * s), CABINET_SLATE, rot=(0.0, yaw, 0.0), metallic=0.55)
         sc.add_box(_w(1.08, -0.72, 0.0), (0.10 * s, 1.16 * s, 1.22 * s), CABINET_SLATE, rot=(0.0, yaw, 0.0), metallic=0.55)
         sc.add_box(_w(0.08, -1.34, 0.0), (2.18 * s, 0.14 * s, 1.28 * s), CAST_IRON_DARK, rot=(0.0, yaw, 0.0), metallic=0.60, texture="cast_iron")
@@ -237,18 +241,19 @@ def _add_table_saw_assembly(
             sc.add_cylinder(_w(0.10, -0.68, 0.58), _w(0.10, -0.68, 0.72), 0.055 * s, 0.055 * s, CAST_IRON, segments=10, metallic=0.75)
 
     # --- INTERNAL DROP-PIVOT ARM + BLADE + 5ms BRAKE CARTRIDGE ---
-    # Arbor drops cleanly inside the steel cabinet housing (zero teeth poking outside walls or floor!)
-    drop_ang = blade_drop * 0.54
-    pivot_l = (0.72, -0.44, 0.0)
-    arm_len = 0.76
+    # Arbor drops cleanly inside the steel cabinet housing (0 teeth above tabletop AND 0 teeth below cabinet base!)
+    drop_ang = blade_drop * 0.62
+    pivot_l = (0.72, -0.44, -0.14)
+    arm_len = 0.74
     arbor_lx = pivot_l[0] - math.cos(drop_ang) * arm_len
-    arbor_ly = pivot_l[1] + 0.28 - math.sin(drop_ang) * arm_len - blade_drop * 0.14
+    arbor_ly = pivot_l[1] + 0.31 - math.sin(drop_ang) * arm_len - blade_drop * 0.16
     arbor_world = _w(arbor_lx, arbor_ly, 0.0)
 
-    sc.add_cylinder(_w(*pivot_l), _w(arbor_lx, arbor_ly, -0.10), 0.075 * s, 0.075 * s, STEEL_MID, segments=10, metallic=0.78)
-    sc.add_sphere(_w(*pivot_l), 0.11 * s, STEEL_BRIGHT, metallic=0.88)
+    sc.add_cylinder(_w(*pivot_l), _w(arbor_lx, arbor_ly, -0.14), 0.075 * s, 0.075 * s, STEEL_MID, segments=10, metallic=0.78, depth_bias=0.42)
+    sc.add_sphere(_w(*pivot_l), 0.11 * s, STEEL_BRIGHT, metallic=0.88, depth_bias=0.42)
 
-    blade_r = 0.73 * s
+    blade_r = 0.67 * s
+    closed_cab_drop = (0.38 * clamp(blade_drop, 0.0, 1.0)) if (show_cabinet_shell and cab_alpha > 0.75) else 0.0
     _add_saw_blade(
         sc,
         arbor_world,
@@ -258,10 +263,11 @@ def _add_table_saw_assembly(
         spin_intensity=spin_intensity,
         glow_3v=glow_3v,
         bite_glow=clamp(pawl_engage * 1.2, 0.0, 1.0) if blade_drop < 0.7 else 0.0,
+        extra_depth_bias=closed_cab_drop,
     )
 
     pawl_rest = (0.72, -0.50, 0.0)
-    pawl_hit = (arbor_lx + 0.62, arbor_ly - 0.16, 0.0)
+    pawl_hit = (arbor_lx + 0.57, arbor_ly - 0.18, 0.0)
     pawl_lx = _lerp(pawl_rest[0], pawl_hit[0], pawl_engage)
     pawl_ly = _lerp(pawl_rest[1], pawl_hit[1], pawl_engage)
     pawl_world = _w(pawl_lx, pawl_ly, 0.0)
@@ -420,17 +426,17 @@ def _render_shot1(
 
     if not hit_started:
         push_p = smootherstep(0.05, t_hit, t)
-        probe_x = _lerp(-1.20, -1.02, push_p)
-        blade_angle = t * 24.0
+        probe_x = _lerp(-1.22, -1.00, push_p)
+        blade_angle = t * 10.6
         spin_intensity = 1.0
         blade_drop = 0.0
     else:
         dt = t - t_hit
         pull_back = spring_step(t, t_hit + 0.04, duration=0.45, stiffness=18.0, damping=0.48)
-        probe_x = _lerp(-1.02, -1.10, pull_back)
-        blade_angle = t_hit * 24.0 + impact_impulse(t, t_hit, duration=0.22, freq=48.0, decay=9.0) * 0.14
+        probe_x = _lerp(-1.00, -1.09, pull_back)
+        blade_angle = t_hit * 10.6 + impact_impulse(t, t_hit, duration=0.22, freq=48.0, decay=9.0) * 0.14
         spin_intensity = max(0.0, 1.0 - dt / 0.07)
-        blade_drop = spring_step(t, t_hit + 0.04, duration=0.38, stiffness=22.0, damping=0.52)
+        blade_drop = spring_step(t, t_hit + 0.04, duration=0.38, stiffness=22.0, damping=0.62)
 
     glow_3v = impact_envelope(t, t_hit, attack_s=0.02, decay_s=0.55)
     saw_origin = (0.56, -0.36, -0.10)
@@ -499,12 +505,12 @@ def _render_shot1(
     if not hit_started:
         push_p = smootherstep(0.05, t_hit, t)
         anticipation = smootherstep(1.25, t_hit, t)
-        bolt_pos = (_lerp(-1.28, -1.16, push_p), -0.58, 0.16)
+        bolt_pos = (_lerp(-1.32, -1.20, push_p), -0.58, 0.18)
         add_crash_test_dummy(
             sc,
             pos=bolt_pos,
             scale=0.92,
-            yaw=0.62,
+            yaw=0.60,
             pose="push_operate",
             emotion="curious",
             t=t,
@@ -517,37 +523,62 @@ def _render_shot1(
             r_hand_target=anchors["push_handle"],
             hand_ik_weight=1.0,
         )
-    else:
+    elif t < 2.45:
+        # Beat 2 (1.65-2.45s): explosive 5ms startle recoil hop with elastic landing settle!
         dt = t - t_hit
         hop_f = max(0.0, math.sin(min(1.0, dt / 0.46) * math.pi)) ** 1.25 if dt < 0.46 else 0.0
-        recoil_f = spring_step(t, t_hit, duration=0.55, stiffness=16.0, damping=0.45)
+        recoil_f = spring_step(t, t_hit, duration=0.55, stiffness=16.0, damping=0.48)
         if dt < 0.08:
-            sq = -0.16 * (dt / 0.08)
+            sq = -0.15 * (dt / 0.08)
         elif dt < 0.46:
-            sq = 0.18 * hop_f - 0.12 * (1.0 - hop_f)
+            sq = 0.16 * hop_f - 0.11 * (1.0 - hop_f)
         else:
-            sq = -0.10 * impact_envelope(t, t_hit + 0.46, attack_s=0.04, decay_s=0.30)
-        blend_p = clamp(dt / 0.30, 0.0, 1.0)
-        ik_release = max(0.0, 1.0 - dt / 0.11)
-        bolt_pos = (-1.16 - recoil_f * 0.26, -0.58, 0.16 + recoil_f * 0.34)
+            sq = -0.09 * impact_envelope(t, t_hit + 0.46, attack_s=0.04, decay_s=0.28)
+        blend_p = clamp(dt / 0.34, 0.0, 1.0)
+        ik_release = max(0.0, 1.0 - dt / 0.12)
+        bolt_pos = (-1.20 - recoil_f * 0.24, -0.58, 0.18 + recoil_f * 0.32)
         add_crash_test_dummy(
             sc,
             pos=bolt_pos,
             scale=_lerp(0.92, 0.90, blend_p),
-            yaw=_lerp(0.62, 0.42, blend_p),
+            yaw=_lerp(0.60, 0.42, blend_p),
             pose="push_operate",
             pose_to="double_take",
             pose_blend=blend_p,
-            emotion="shock" if dt < 1.65 else "curious",
+            emotion="shock",
             t=t,
-            look_yaw=0.28,
-            look_pitch=-0.04 if dt < 1.4 else -0.14,
+            look_yaw=0.26,
+            look_pitch=-0.03,
             squash=sq,
-            hop_y=hop_f * 0.24,
-            arm_energy=1.35,
-            visor_gaze=(0.78, -0.12 if dt < 1.3 else -0.24),
+            hop_y=hop_f * 0.22,
+            arm_energy=1.25,
+            visor_gaze=(0.76, -0.10),
             r_hand_target=anchors["push_handle"],
             hand_ik_weight=ik_release,
+        )
+    else:
+        # Beat 3 (2.45-4.60s): lively recovery — lowers hands, leans curiously & marvels at intact probe with clean clearance!
+        rec_p = smootherstep(2.45, 3.30, t)
+        t_insp = max(0.0, t - 3.20)
+        curious_nod = math.sin(t_insp * 3.4) * 0.07
+        curious_lean = 0.08 * rec_p + math.sin(t_insp * 2.4) * 0.045
+        bolt_pos = (_lerp(-1.44, -1.42, rec_p), -0.58, _lerp(0.50, 0.44, rec_p))
+        add_crash_test_dummy(
+            sc,
+            pos=bolt_pos,
+            scale=0.90,
+            yaw=_lerp(0.42, 0.48, rec_p),
+            pose="double_take",
+            pose_to="explain",
+            pose_blend=rec_p,
+            emotion="shock" if t < 2.85 else "curious",
+            t=t,
+            look_yaw=_lerp(0.26, 0.34, rec_p) + curious_nod,
+            look_pitch=_lerp(-0.03, -0.18, rec_p) + math.sin(t_insp * 2.8) * 0.04,
+            lean_forward=curious_lean,
+            lean_side=math.sin(t_insp * 2.1) * 0.04 * rec_p,
+            arm_energy=1.25,
+            visor_gaze=(0.78, _lerp(-0.10, -0.26, rec_p) + math.sin(t_insp * 3.2) * 0.06),
         )
 
     z_bolt = cam.depth_of((bolt_pos[0], -0.10, bolt_pos[2]))
@@ -603,20 +634,20 @@ def _render_shot2(
     # strictly above the r=130 SPRING LOAD gauge (H-11 / D-03), while keeping BOLT 100% uncropped!
     rack_f = smootherstep(1.85, 3.35, t_rel)
     eye = (
-        _lerp(-0.46, 0.08, rack_f),
+        _lerp(-0.48, -0.12, rack_f),
         _lerp(0.14, 0.08, rack_f),
-        _lerp(6.65, 6.08, rack_f),
+        _lerp(6.86, 6.36, rack_f),
     )
     tgt = (
-        _lerp(-0.10, 0.14, rack_f),
-        _lerp(-0.36, -0.46, rack_f),
+        _lerp(-0.14, 0.04, rack_f),
+        _lerp(-0.36, -0.44, rack_f),
         _lerp(0.08, 0.0, rack_f),
     )
     cam = make_cinema_camera(
         eye,
         tgt,
         t_rel + 4.6,
-        fov_deg=40.5,
+        fov_deg=41.0,
         width=W,
         height=H,
         cy_offset=-195.0,
@@ -626,15 +657,15 @@ def _render_shot2(
     sc = Scene3D(cam)
     sc.add_floor_grid(y_level=-1.68, span=10.0, step=1.0, rgb=(30, 66, 118), t=t_rel + 4.6, particles=True)
 
-    saw_origin = (0.42, -0.28, 0.0)
-    blade_angle = t_rel * 5.8
+    saw_origin = (0.48, -0.28, 0.0)
+    blade_angle = t_rel * 2.85
     fuse_heat = smootherstep(1.30, 3.20, t_rel) * 0.72
     anchors = _add_table_saw_assembly(
         sc,
         saw_origin,
         blade_angle=blade_angle,
         blade_drop=0.0,
-        spin_intensity=0.45,
+        spin_intensity=0.42,
         glow_3v=0.45 + 0.25 * math.sin(t_rel * 5.0),
         table_lift=table_lift,
         show_cabinet_shell=True,
@@ -656,11 +687,12 @@ def _render_shot2(
         bloom=True,
     )
 
-    # Interactive Cutaway Heave:
-    # 0.00-0.24s: crouch & grip crimson tabletop handle | 0.24-1.20s: stretch & heave lid upward |
-    # 1.20-1.65s: release IK as lid latches overhead, settle cleanly -> excited_point!
-    step_back = smootherstep(1.22, 1.85, t_rel)
-    ik_w = 1.0 if t_rel < 1.18 else max(0.0, 1.0 - (t_rel - 1.18) / 0.38)
+    # Interactive Cutaway Heave + Lively Multi-Beat Acting (ZERO blade clipping: >= 0.45u clearance left of carbide teeth!):
+    # 0.00-1.25s: crouch & heave tabletop lid open via 2-bone IK
+    # 1.25-2.30s: release lid cleanly, step clear & transition inspect_lean -> explain (gesturing to 3V sensor)
+    # 2.30-5.20s: transition explain -> excited_point with lively gaze/body sweep tracking sensor -> fuse -> brake pawl!
+    step_back = smootherstep(1.20, 1.85, t_rel)
+    ik_w = 1.0 if t_rel < 1.18 else max(0.0, 1.0 - (t_rel - 1.18) / 0.36)
     if t_rel < 0.26:
         sq_lift = -0.13 * smootherstep(0.0, 0.22, t_rel)
         hop_lift = 0.0
@@ -672,29 +704,51 @@ def _render_shot2(
         sq_lift = -0.06 * impact_envelope(t_rel, 1.24, attack_s=0.05, decay_s=0.28)
         hop_lift = 0.0
 
-    pose_b = clamp((t_rel - 1.55) / 0.75, 0.0, 1.0)
-    gaze_x = _lerp(0.62, 0.90, smootherstep(1.25, 2.25, t_rel))
-    gaze_y = _lerp(-0.08, 0.32, smootherstep(0.25, 0.95, t_rel)) * (1.0 - step_back) + (-0.20) * step_back
-    bolt_pos2 = (_lerp(-1.46, -1.24, step_back), -0.60, _lerp(0.26, 0.36, step_back))
-    add_crash_test_dummy(
-        sc,
-        pos=bolt_pos2,
-        scale=_lerp(0.84, 0.80, step_back),
-        yaw=_lerp(0.58, 0.60, step_back),
-        pose="inspect_lean",
-        pose_to="excited_point",
-        pose_blend=pose_b,
-        emotion="brace" if t_rel < 0.95 else ("curious" if t_rel < 2.2 else "excited"),
-        t=t_rel + 4.6,
-        look_yaw=_lerp(0.22, 0.40, smootherstep(1.55, 2.55, t_rel)),
-        look_pitch=_lerp(0.14 * smootherstep(0.35, 1.0, t_rel), -0.16, step_back),
-        squash=sq_lift,
-        hop_y=hop_lift,
-        arm_energy=1.42,
-        visor_gaze=(gaze_x, gaze_y),
-        r_hand_target=anchors["lid_lift_handle"],
-        hand_ik_weight=ik_w,
-    )
+    bolt_pos2 = (_lerp(-1.46, -1.50, step_back), -0.60, _lerp(0.26, 0.38, step_back))
+    if t_rel < 2.25:
+        pose_b = smootherstep(1.30, 2.20, t_rel)
+        gaze_x = _lerp(0.62, 0.84, smootherstep(1.25, 2.15, t_rel))
+        gaze_y = _lerp(-0.08, 0.30, smootherstep(0.25, 0.95, t_rel)) * (1.0 - step_back) + (-0.18) * step_back
+        add_crash_test_dummy(
+            sc,
+            pos=bolt_pos2,
+            scale=_lerp(0.84, 0.81, step_back),
+            yaw=_lerp(0.56, 0.44, step_back),
+            pose="inspect_lean",
+            pose_to="explain",
+            pose_blend=pose_b,
+            emotion="brace" if t_rel < 0.95 else "curious",
+            t=t_rel + 4.6,
+            look_yaw=_lerp(0.22, 0.32, pose_b),
+            look_pitch=_lerp(0.14 * smootherstep(0.35, 1.0, t_rel), -0.14, step_back),
+            squash=sq_lift,
+            hop_y=hop_lift,
+            arm_energy=1.25,
+            visor_gaze=(gaze_x, gaze_y),
+            r_hand_target=anchors["lid_lift_handle"],
+            hand_ik_weight=ik_w,
+        )
+    else:
+        pt_b = smootherstep(2.25, 3.10, t_rel)
+        t_pt = max(0.0, t_rel - 2.25)
+        track_p = smootherstep(2.65, 4.45, t_rel)
+        add_crash_test_dummy(
+            sc,
+            pos=(bolt_pos2[0] + math.sin(t_pt * 2.2) * 0.03, bolt_pos2[1], bolt_pos2[2]),
+            scale=0.81,
+            yaw=0.44 - 0.06 * track_p,
+            pose="explain",
+            pose_to="excited_point",
+            pose_blend=pt_b,
+            emotion="curious" if t_rel < 2.65 else "excited",
+            t=t_rel + 4.6,
+            look_yaw=0.32 + 0.14 * track_p + math.sin(t_pt * 3.2) * 0.05,
+            look_pitch=-0.14 - 0.06 * track_p + math.sin(t_pt * 4.4) * 0.04,
+            lean_forward=0.04 * math.sin(t_pt * 2.6),
+            lean_side=-0.04 * track_p + math.sin(t_pt * 2.1) * 0.04,
+            arm_energy=1.35,
+            visor_gaze=(_lerp(0.84, 0.92, track_p), _lerp(-0.18, -0.28, track_p) + math.sin(t_pt * 3.8) * 0.05),
+        )
 
     # Smooth 3-stage Cinema Rack Focus: sharp on BOLT lifting the tabletop -> glides to 3V sensor -> racks to brake pawl!
     z_lift = cam.depth_of((bolt_pos2[0] + 0.35, 0.15, bolt_pos2[2]))
@@ -828,13 +882,13 @@ def _render_shot3(
     pawl_u = clamp((t_rel - t_fuse) / (t_slam - t_fuse), 0.0, 1.0)
     pawl_engage = anticipate_overshoot(pawl_u, anticipate=0.08, overshoot=0.14) if t_rel >= t_fuse else 0.0
     if t_rel < t_slam:
-        blade_angle = t_rel * 9.5
-        spin_i = 0.72
+        blade_angle = t_rel * 3.30
+        spin_i = 0.62
         blade_drop = 0.0
     else:
-        blade_angle = t_slam * 9.5 + impact_impulse(t_rel, t_slam, duration=0.32, freq=44.0, decay=7.5) * 0.18
-        spin_i = max(0.0, 0.72 * (1.0 - (t_rel - t_slam) / 0.09))
-        blade_drop = spring_step(t_rel, t_slam + 0.08, duration=0.65, stiffness=16.0, damping=0.44)
+        blade_angle = t_slam * 3.30 + impact_impulse(t_rel, t_slam, duration=0.32, freq=44.0, decay=7.5) * 0.18
+        spin_i = max(0.0, 0.62 * (1.0 - (t_rel - t_slam) / 0.09))
+        blade_drop = spring_step(t_rel, t_slam + 0.08, duration=0.65, stiffness=16.0, damping=0.52)
 
     saw_origin = (0.58, -0.22, -0.05)
     anchors = _add_table_saw_assembly(
@@ -884,43 +938,28 @@ def _render_shot3(
             )
 
     held_probe_tip: tuple[float, float, float] | None = None
-    if t_rel < t_cel - 0.15:
-        br = clamp((t_rel - t_fuse) / 0.45, 0.0, 1.0)
-        sq = -0.12 * impact_envelope(t_rel, t_slam, attack_s=0.03, decay_s=0.35)
-        add_crash_test_dummy(
-            sc,
-            pos=(-1.55, -0.58, 0.52),
-            scale=0.88,
-            yaw=0.52,
-            pose="inspect_lean",
-            pose_to="brace_impact",
-            pose_blend=br,
-            emotion="brace" if t_rel >= t_fuse else "curious",
-            t=t_rel + 9.8,
-            look_yaw=0.35,
-            squash=sq,
-            visor_gaze=(0.82, -0.12),
-        )
-    else:
-        cb = clamp((t_rel - (t_cel - 0.15)) / 0.48, 0.0, 1.0)
+    # Keep tight X-ray macro 100% uncluttered (ZERO off-screen arm poking into left edge at 00:10!);
+    # bring BOLT smoothly into frame from left as the camera pulls back into the victory reveal!
+    if t_rel >= t_cel - 0.18:
+        cb = smootherstep(t_cel - 0.18, t_cel + 0.48, t_rel)
         phase = (t_rel + 9.8) * 5.8
         hop_s = math.sin(phase)
-        sq_hop = (0.14 * hop_s) if hop_s > 0 else (0.10 * hop_s)
-        bx = _lerp(-1.55, -1.10, smootherstep(t_cel - 0.15, t_cel + 0.55, t_rel))
+        sq_hop = (0.12 * hop_s) if hop_s > 0 else (0.09 * hop_s)
+        bx = _lerp(-1.95, -1.08, smootherstep(t_cel - 0.18, t_cel + 0.60, t_rel))
         bolt_pts = add_crash_test_dummy(
             sc,
             pos=(bx, -0.58, 0.62),
             scale=0.90,
-            yaw=_lerp(0.52, 0.22, cb),
-            pose="brace_impact",
+            yaw=_lerp(0.46, 0.22, cb),
+            pose="inspect_lean",
             pose_to="celebrate_hop",
             pose_blend=cb,
             emotion="excited",
             t=t_rel + 9.8,
-            look_yaw=_lerp(0.32, 0.02, cb),
+            look_yaw=_lerp(0.28, 0.02, cb),
             squash=sq_hop * cb,
-            arm_energy=1.35,
-            visor_gaze=(_lerp(0.70, 0.0, cb), 0.10),
+            arm_energy=1.30,
+            visor_gaze=(_lerp(0.55, 0.0, cb), 0.10),
         )
         # Attach the unscratched orange calibration probe directly to BOLT's raised right hand!
         rh = np.array(bolt_pts["r_hand"], dtype=np.float32)
@@ -947,7 +986,7 @@ def _render_shot3(
             )
 
     z_pawl = cam.depth_of(anchors["pawl"])
-    z_bolt = cam.depth_of((-1.10, -0.10, 0.62))
+    z_bolt = cam.depth_of((-1.08, -0.10, 0.62))
     focus_z = _lerp(z_pawl, z_bolt, cel_f)
     bgr = sc.render_to_bgr(
         bg_bgr,
@@ -1088,7 +1127,7 @@ def _synthesize_showcase_audio(wav_path: Path) -> None:
 def _save_contact_sheet(
     frames_with_labels: list[tuple[str, Image.Image]],
     out_path: Path,
-    title: str = "ENGINE v4.0 CINEMA PBR + 3D VISOR + ZERO-CLIP IK — SAWSTOP (ep22A)",
+    title: str = "ENGINE v4.1 WELDED RIG + FLUID MOTION + ZERO-CLIP — SAWSTOP (ep22A)",
 ) -> None:
     cols, rows = 3, 2
     tw, th = 360, 640
@@ -1131,7 +1170,7 @@ def _save_face_closeup_audit(palette: Palette, out_path: Path) -> None:
     draw = ImageDraw.Draw(sheet)
     fh = load_font(str(REPO_ROOT / "assets/fonts/Montserrat-Black.ttf"), 24)
     fs = load_font(str(REPO_ROOT / "assets/fonts/Montserrat-ExtraBold.ttf"), 16)
-    draw.text((pad, 18), "BOLT v5 — 3D CURVED SMOKED-GLASS VISOR & EAR-PODS CLOSE-UP AUDIT", fill=CYAN, font=fh)
+    draw.text((pad, 18), "BOLT v5.1 — 3D CURVED VISOR, WELDED NECK & EAR-PODS CLOSE-UP AUDIT", fill=CYAN, font=fh)
     cam = Camera3D(eye=(0.0, 0.85, 2.55), target=(0.0, 0.80, 0.0), fov_deg=34.0, width=pw, height=ph, cy_offset=0.0)
     for idx, (lbl, emo, hy, hp, vg) in enumerate(specs):
         sc = Scene3D(cam)
@@ -1163,7 +1202,7 @@ def _save_face_closeup_audit(palette: Palette, out_path: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Render Engine v4.0 Cinema PBR + 3D Visor + Zero-Clip IK Test Video.")
+    parser = argparse.ArgumentParser(description="Render Engine v4.1 Welded Rig + Fluid Motion + Zero-Clip Test Video.")
     parser.add_argument("--preview-only", action="store_true", help="Render 6-panel contact sheet + face & transition audits (~8s).")
     args = parser.parse_args()
 
@@ -1179,8 +1218,8 @@ def main() -> None:
         ("t=0.0s • FRAME 0: BOLT PUSHES", 0.0),
         ("t=1.82s • 5MS SLAM + HOP", 1.82),
         ("t=5.45s • BOLT LIFTS CUTAWAY", 5.45),
-        ("t=7.40s • CUTAWAY + GAUGE", 7.40),
-        ("t=11.15s • SLOW-MO BITE", 11.15),
+        ("t=8.60s • POINT CLEAR + GAUGE", 8.60),
+        ("t=10.40s • CLEAN MACRO SPIN", 10.40),
         ("t=13.0s • HOLDS SAVED PROBE", 13.0),
     ]
 
@@ -1197,21 +1236,21 @@ def main() -> None:
             panels.append((lbl, im))
         _save_contact_sheet(panels, sheet_path)
 
-        # Also render close-up face visor audit + arm-transition self-clip audit strip!
+        # Also render close-up face visor audit + rig/clearance/blade-drop audit strip!
         face_audit_path = REPO_ROOT / "docs/reviews/bolt_face_closeup_audit.png"
         _save_face_closeup_audit(palette, face_audit_path)
 
         trans_path = REPO_ROOT / "docs/reviews/bolt_arm_transitions_audit.png"
         trans_specs = [
-            ("t=0.80s • MID PUSH", 0.80),
-            ("t=1.69s • IK RELEASE 1", 1.69),
-            ("t=1.74s • IK RELEASE 2", 1.74),
-            ("t=4.85s • GRAB LID", 4.85),
+            ("t=1.74s • RECOIL + IK REL", 1.74),
+            ("t=3.00s • BEAT 3 + DROP", 3.00),
             ("t=5.45s • MID HEAVE", 5.45),
-            ("t=6.05s • LID RELEASE", 6.05),
+            ("t=8.85s • POINT CLEARANCE", 8.85),
+            ("t=10.30s • CLEAN MACRO", 10.30),
+            ("t=13.00s • WELDED HOP", 13.00),
         ]
         trans_panels = [(lbl, _render_frame_at(ts, bg_bgr, brand, palette, font_bold, font_black)) for lbl, ts in trans_specs]
-        _save_contact_sheet(trans_panels, trans_path, title="BOLT v5 — ARM TRANSITION & ZERO SELF-CLIPPING AUDIT")
+        _save_contact_sheet(trans_panels, trans_path, title="BOLT v5.1 — WELDED RIG, BLADE DROP & ZERO-CLIP AUDIT")
 
         print(f"Saved preview contact sheet + face/arm audits in {time.perf_counter() - t0:.2f}s")
         return

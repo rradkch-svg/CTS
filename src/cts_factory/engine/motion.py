@@ -406,7 +406,17 @@ def enforce_arm_body_clearance(
     if clean:
         return elbow, hand
 
-    eff_pole = np.array(pole_dir, dtype=np.float32)
+    # Preserve the arm's natural elbow bend plane and actual segment lengths so fluid poses NEVER snap!
+    act_l1 = float(np.linalg.norm(el - sh))
+    act_l2 = float(np.linalg.norm(ha - el))
+    eff_l1 = act_l1 if act_l1 > 0.12 else float(len_upper)
+    eff_l2 = act_l2 if act_l2 > 0.12 else float(len_lower)
+    cur_bend = el - 0.5 * (sh + ha)
+    cur_bend_n = float(np.linalg.norm(cur_bend))
+    if cur_bend_n > 0.04:
+        eff_pole = (cur_bend / cur_bend_n) * 0.75 + np.array(pole_dir, dtype=np.float32) * 0.25
+    else:
+        eff_pole = np.array(pole_dir, dtype=np.float32)
     cur_el = el.copy()
     cur_ha = ha.copy()
 
@@ -415,7 +425,6 @@ def enforce_arm_body_clearance(
         p_ha = _intrusion_vec(cur_ha, min_torso_hand, min_head_hand)
         if float(np.linalg.norm(p_ha)) > 1e-5:
             cur_ha = cur_ha + p_ha
-            # Re-verify second obstacle after first push
             p_ha2 = _intrusion_vec(cur_ha, min_torso_hand, min_head_hand)
             if float(np.linalg.norm(p_ha2)) > 1e-5:
                 cur_ha = cur_ha + p_ha2
@@ -432,21 +441,19 @@ def enforce_arm_body_clearance(
                 worst_push = pv
 
         if worst_mag > 1e-5:
-            # Bias elbow pole outward & gently lift hand out of chest chord
-            eff_pole = eff_pole + worst_push * 3.8 + escape_pref * 0.45
+            eff_pole = eff_pole + worst_push * 3.2 + escape_pref * 0.35
             cur_ha = cur_ha + worst_push * 0.55
 
         el_t, ha_t = solve_two_bone_ik(
             tuple(sh.tolist()),
             tuple(cur_ha.tolist()),
-            len_upper,
-            len_lower,
+            eff_l1,
+            eff_l2,
             pole_dir=tuple(eff_pole.tolist()),
         )
         cur_el = np.array(el_t, dtype=np.float32)
         cur_ha = np.array(ha_t, dtype=np.float32)
 
-        # Check convergence
         rem = float(np.linalg.norm(_intrusion_vec(cur_ha, min_torso_hand - 0.004, min_head_hand - 0.004)))
         if rem < 1e-5:
             seg_rem = max(
@@ -457,5 +464,6 @@ def enforce_arm_body_clearance(
                 break
 
     return tuple(cur_el.tolist()), tuple(cur_ha.tolist())
+
 
 

@@ -687,6 +687,7 @@ class Scene3D:
         texture: str | None = None,
         bevel_edge: bool = False,
         bloom: bool = False,
+        depth_bias: float = 0.0,
     ) -> None:
         cam_pts = self.cam.world_to_cam(pts_world)
         if np.any(cam_pts[:, 2] <= 0.12):
@@ -700,7 +701,7 @@ class Scene3D:
         if not double_sided and nz > 0.0:
             return
         uv, z = self.cam.project(cam_pts)
-        depth = float(np.mean(z))
+        depth = float(np.mean(z)) + float(depth_bias)
         bgr = _shade_color_bgr_xyz(nx, ny, nz, rgb, metallic=metallic, emissive=emissive, rim_rgb=rim_rgb)
         poly = np.round(uv).astype(np.int32)
         edge_col = None
@@ -721,6 +722,7 @@ class Scene3D:
         width: int = 2,
         bloom: bool = False,
         depth_bias: float = 0.0,
+        additive: bool = False,
     ) -> None:
         pts = np.array([p0, p1], dtype=np.float32)
         cam_pts = self.cam.world_to_cam(pts)
@@ -730,7 +732,8 @@ class Scene3D:
         bgr = (rgb[2], rgb[1], rgb[0])
         pt0 = (int(round(uv[0, 0])), int(round(uv[0, 1])))
         pt1 = (int(round(uv[1, 0])), int(round(uv[1, 1])))
-        self._items.append(_RenderItem(float(np.mean(z)) + depth_bias, "line", (pt0, pt1, bgr, width)))
+        kind = "add_line" if additive else "line"
+        self._items.append(_RenderItem(float(np.mean(z)) + depth_bias, kind, (pt0, pt1, bgr, width)))
         if bloom:
             self._bloom_items.append(("line", (pt0, pt1, bgr, width + 3)))
 
@@ -810,6 +813,7 @@ class Scene3D:
         alpha: float = 1.0,
         texture: str | None = "brushed_steel",
         bloom: bool = False,
+        depth_bias: float = 0.0,
     ) -> None:
         """Oriented 3D machined block with perspective-correct PBR texture & subtle specular bevel edges."""
         hx, hy, hz = size[0] * 0.5, size[1] * 0.5, size[2] * 0.5
@@ -858,6 +862,7 @@ class Scene3D:
                 texture=use_tex,
                 bevel_edge=(emissive < 0.45 and alpha >= 0.9),
                 bloom=bloom,
+                depth_bias=depth_bias,
             )
 
     def add_cylinder(
@@ -876,6 +881,7 @@ class Scene3D:
         alpha: float = 1.0,
         texture: str | None = None,
         bloom: bool = False,
+        depth_bias: float = 0.0,
     ) -> None:
         """Silky smooth multi-segment Phong-lit 3D cylinder / cone (batch-projected & backface-culled)."""
         rad1 = r0 if r1 is None else r1
@@ -925,6 +931,7 @@ class Scene3D:
         b_str = max(0.35, emissive)
         items = self._items
         bloom_items = self._bloom_items
+        db = float(depth_bias)
 
         for i in range(segments):
             j = (i + 1) % segments
@@ -946,16 +953,16 @@ class Scene3D:
             nz = e1x * e2y - e1y * e2x
             bgr = _shade_color_bgr_xyz(nx, ny, nz, rgb, metallic=metallic, emissive=emissive, rim_rgb=rim_rgb)
             poly = np.array([uv0[i], uv0[j], uv1[j], uv1[i]], dtype=np.int32)
-            depth = 0.25 * (float(z0[i]) + float(z0[j]) + float(z1[j]) + float(z1[i]))
+            depth = 0.25 * (float(z0[i]) + float(z0[j]) + float(z1[j]) + float(z1[i])) + db
             items.append(_RenderItem(depth, "poly", (poly, bgr, None, outline_w, alpha, texture)))
             if do_bloom:
                 bloom_items.append(("poly", (poly, b_col, b_str)))
 
         if caps and segments >= 6:
             if r0 > 1e-4:
-                self.add_quad(ring0[::-1], rgb=rgb, metallic=metallic, emissive=emissive, rim_rgb=rim_rgb, alpha=alpha, bevel_edge=(emissive < 0.4))
+                self.add_quad(ring0[::-1], rgb=rgb, metallic=metallic, emissive=emissive, rim_rgb=rim_rgb, alpha=alpha, bevel_edge=(emissive < 0.4), depth_bias=db)
             if rad1 > 1e-4:
-                self.add_quad(ring1, rgb=rgb, metallic=metallic, emissive=emissive, rim_rgb=rim_rgb, alpha=alpha, bevel_edge=(emissive < 0.4))
+                self.add_quad(ring1, rgb=rgb, metallic=metallic, emissive=emissive, rim_rgb=rim_rgb, alpha=alpha, bevel_edge=(emissive < 0.4), depth_bias=db)
 
     def add_gear_3d(
         self,
@@ -1089,7 +1096,8 @@ class Scene3D:
         e2 = cam_c[3] - cam_c[0]
         n_cam = np.cross(e1, e2)
         base_bgr = _shade_color_bgr(n_cam, rgb, metallic=metallic, emissive=emissive, rim_rgb=rim_rgb)
-        depth = float(np.mean(z_ring)) + float(depth_bias)
+        z_true = float(np.mean(z_ring))
+        depth = z_true + float(depth_bias)
         dst_quad = uv_q.astype(np.float32)
 
         def _draw_disc(canvas: np.ndarray, _dst: np.ndarray = dst_quad, _ring: np.ndarray = poly_ring, _bgr: tuple[int, int, int] = base_bgr, _tex: str = texture) -> None:
@@ -1114,7 +1122,7 @@ class Scene3D:
             cv2.fillConvexPoly(mask, _ring - np.array([[x0, y0]], dtype=np.int32), 255, lineType=cv2.LINE_AA)
             cv2.copyTo(warped, mask, canvas[y0:y1, x0:x1])
 
-        self._items.append(_RenderItem(depth, "custom", (_draw_disc,)))
+        self._items.append(_RenderItem(depth, "disc", (_draw_disc, poly_ring, z_true)))
 
     def add_floor_grid(
         self,
@@ -1422,7 +1430,7 @@ class Scene3D:
             pts.append(tuple((c + R @ local).tolist()))
         w = max(1, int(round(width * max(0.45, op))))
         for i in range(segments):
-            self.add_line_3d(pts[i], pts[(i + 1) % segments], col, width=w, bloom=bloom)
+            self.add_line_3d(pts[i], pts[(i + 1) % segments], col, width=w, bloom=bloom, additive=True)
 
     def add_motion_arc_3d(
         self,
@@ -1436,6 +1444,7 @@ class Scene3D:
         opacity: float = 0.65,
         segments: int = 12,
         bloom: bool = True,
+        depth_bias: float = 0.0,
     ) -> None:
         """Tapered 3D rotational speed-trail / smear arc for fast-spinning blades, gears & levers."""
         if radius <= 1e-4 or opacity <= 1e-3 or abs(angle_end - angle_start) < 1e-4:
@@ -1454,7 +1463,7 @@ class Scene3D:
                 f = (frac ** 1.4) * op
                 col = (int(rgb[0] * f), int(rgb[1] * f), int(rgb[2] * f))
                 seg_w = max(1, int(round(width * (0.35 + 0.65 * frac))))
-                self.add_line_3d(prev_pt, pt, col, width=seg_w, bloom=(bloom and frac > 0.35))
+                self.add_line_3d(prev_pt, pt, col, width=seg_w, bloom=(bloom and frac > 0.35), depth_bias=depth_bias, additive=True)
             prev_pt = pt
 
     def add_energy_pulse_3d(
@@ -1494,8 +1503,8 @@ class Scene3D:
             p_tail = _sample(tail_f)
             p_mid = _sample((tail_f + head_f) * 0.5)
             p_head = _sample(head_f)
-            self.add_line_3d(p_tail, p_head, rgb, width=width, bloom=bloom)
-            self.add_line_3d(p_mid, p_head, (235, 252, 255), width=max(2, width // 2), bloom=bloom)
+            self.add_line_3d(p_tail, p_head, rgb, width=width, bloom=bloom, additive=True)
+            self.add_line_3d(p_mid, p_head, (235, 252, 255), width=max(2, width // 2), bloom=bloom, additive=True)
 
     def add_custom_2d(self, depth_z: float, fn: Callable[[np.ndarray], None], bloom_fn: Callable[[np.ndarray], None] | None = None) -> None:
         self._items.append(_RenderItem(depth_z, "custom", (fn,)))
@@ -1570,6 +1579,18 @@ class Scene3D:
                 if z_buf_q is not None and item.depth < 45.0 and w >= 2:
                     cv2.line(z_buf_q, (p0[0] // 4, p0[1] // 4), (p1[0] // 4, p1[1] // 4), float(item.depth), max(1, (w + 2) // 4))
 
+            elif item.kind == "add_line":
+                p0, p1, bgr, w = item.payload
+                pad = max(3, w + 2)
+                x0 = max(0, min(p0[0], p1[0]) - pad)
+                y0 = max(0, min(p0[1], p1[1]) - pad)
+                x1 = min(W, max(p0[0], p1[0]) + pad + 1)
+                y1 = min(H, max(p0[1], p1[1]) + pad + 1)
+                if x1 > x0 and y1 > y0:
+                    tmp = np.zeros((y1 - y0, x1 - x0, 3), dtype=np.uint8)
+                    cv2.line(tmp, (p0[0] - x0, p0[1] - y0), (p1[0] - x0, p1[1] - y0), bgr, w, lineType=cv2.LINE_AA)
+                    cv2.add(canvas[y0:y1, x0:x1], tmp, dst=canvas[y0:y1, x0:x1])
+
             elif item.kind == "sphere":
                 u, v, pr_x, pr_y, rgb, metallic, rim_rgb, emissive = item.payload
                 tw = int(round(pr_x * 2.0))
@@ -1610,6 +1631,14 @@ class Scene3D:
                     rim_rgb=rim_rgb,
                     emissive=emissive,
                 )
+
+            elif item.kind == "disc":
+                draw_fn, poly_ring, z_true = item.payload
+                draw_fn(canvas)
+                if z_true < 45.0:
+                    cv2.fillConvexPoly(fg_mask, poly_ring, 255)
+                    if z_buf_q is not None:
+                        cv2.fillConvexPoly(z_buf_q, np.round(poly_ring * 0.25).astype(np.int32), float(z_true))
 
             elif item.kind == "custom":
                 item.payload[0](canvas)
