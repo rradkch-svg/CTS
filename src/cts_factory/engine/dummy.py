@@ -915,18 +915,16 @@ def add_crash_test_dummy(
         metallic_shell=0.45,
         show_emblem=True,
     )
+    torso_center_w = tuple((np.array(pelvis_w, dtype=np.float32) + m_torso @ np.array([0.0, 0.34, 0.0], dtype=np.float32)).tolist())
+    torso_z = scene.cam.depth_of(torso_center_w)
 
-    # Recessed solid titanium clavicle & pelvic internal yokes (guarantee zero micro-seams at extreme angles!)
-    if show_legs:
-        l_hip_w_pre, r_hip_w_pre = _pt(*l_hip), _pt(*r_hip)
-        scene.add_capsule(l_hip_w_pre, r_hip_w_pre, 0.118 * scale * sxz, 0.118 * scale * sxz, DUMMY_JOINT, metallic=0.74, segments=12, depth_bias=0.05)
-    scene.add_capsule(l_sh_w, r_sh_w, 0.112 * scale, 0.112 * scale, DUMMY_JOINT, metallic=0.74, segments=12, depth_bias=0.06)
-
-    # Continuous solid hydraulic neck column + recessed brushed chrome collar tucked cleanly in neck groove!
-    scene.add_capsule(chest_spine_w, head_w, 0.145 * scale, 0.130 * scale, DUMMY_JOINT, metallic=0.74, segments=12, depth_bias=0.14)
-    collar_b = _v_lerp(chest, head, 0.44)
-    collar_t = _v_lerp(chest, head, 0.56)
-    scene.add_cylinder(_pt(*collar_b), _pt(*collar_t), 0.140 * scale, 0.130 * scale, DUMMY_TRIM, segments=20, metallic=0.84, caps=True, depth_bias=0.18)
+    # Hydraulic neck starts strictly at collarbone (0.34..0.78) with recessed depth_bias so it NEVER pops onto chest!
+    neck_b = _v_lerp(chest, head, 0.34)
+    neck_t = _v_lerp(chest, head, 0.78)
+    scene.add_capsule(_pt(*neck_b), _pt(*neck_t), 0.125 * scale, 0.116 * scale, DUMMY_JOINT, metallic=0.74, segments=12, depth_bias=0.36)
+    collar_b = _v_lerp(chest, head, 0.38)
+    collar_t = _v_lerp(chest, head, 0.50)
+    scene.add_cylinder(_pt(*collar_b), _pt(*collar_t), 0.132 * scale, 0.124 * scale, DUMMY_TRIM, segments=20, metallic=0.84, caps=True, depth_bias=0.38)
 
     chest_front = (chest[0], chest[1] + 0.02, chest[2] + 0.04)
     chest_w = _pt(*chest_front)
@@ -1020,23 +1018,61 @@ def add_crash_test_dummy(
         arm_r=arm_clear_r,
     )
 
-    for sh_w, el_w, ha_w in ((l_sh_w, l_el_w, l_ha_w), (r_sh_w, r_el_w, r_ha_w)):
-        # Sleek agile Pixar/Astro-Bot arms: crisp dark titanium ball joints with inset yellow armor sleeves!
-        scene.add_sphere(sh_w, 0.128 * scale, DUMMY_JOINT, metallic=0.76, depth_bias=-0.006)
-        scene.add_capsule(_v_lerp(sh_w, el_w, 0.16), _v_lerp(sh_w, el_w, 0.86), 0.098 * scale, 0.086 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
-        scene.add_sphere(el_w, 0.098 * scale, DUMMY_JOINT, metallic=0.76, depth_bias=-0.006)
-        scene.add_capsule(_v_lerp(el_w, ha_w, 0.14), _v_lerp(el_w, ha_w, 0.86), 0.086 * scale, 0.076 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
-        scene.add_sphere(ha_w, 0.108 * scale, DUMMY_JOINT, metallic=0.72, depth_bias=-0.006)
+    upper_chest_w = tuple((np.array(pelvis_w, dtype=np.float32) + m_torso @ np.array([0.0, 0.68, 0.0], dtype=np.float32)).tolist())
+    upper_chest_z = scene.cam.depth_of(upper_chest_w)
 
-    # Articulated 3D Legs, Sculpted Knee Caps & Industrial Boots with Dark Rubber Soles
+    for sh_w, el_w, ha_w in ((l_sh_w, l_el_w, l_ha_w), (r_sh_w, r_el_w, r_ha_w)):
+        # Deterministic, zero-popping ball-joint layering: yellow sleeves stop cleanly at ball rims,
+        # far-side shoulder stays stably behind the sculpted chest (pitch-invariant via upper_chest_z),
+        # and near shoulder / elbow / hand stay stably locked in front of their own sleeve seams!
+        u0, u1 = _v_lerp(sh_w, el_w, 0.25), _v_lerp(sh_w, el_w, 0.80)
+        f0, f1 = _v_lerp(el_w, ha_w, 0.20), _v_lerp(el_w, ha_w, 0.80)
+        z_sh = scene.cam.depth_of(sh_w)
+        z_el = scene.cam.depth_of(el_w)
+        z_ha = scene.cam.depth_of(ha_w)
+        z_up = 0.5 * (scene.cam.depth_of(u0) + scene.cam.depth_of(u1))
+        z_fo = 0.5 * (scene.cam.depth_of(f0) + scene.cam.depth_of(f1))
+        is_far_shoulder = (z_sh - upper_chest_z) > 0.025
+        if is_far_shoulder:
+            # Far shoulder stays stably recessed behind BOTH yellow chest AND its upper-arm rim (0 flips!)
+            sh_target = max(z_sh, torso_z + 0.025, z_up + 0.015)
+        else:
+            # Near or front-facing shoulder stays cleanly visible in its lateral socket in front of its own sleeve
+            sh_target = min(z_sh, z_up - 0.020) if z_up >= z_sh - 0.28 else z_sh
+            if abs(z_sh - upper_chest_z) <= 0.025:
+                # Front-facing symmetric view: tuck both shoulders gently behind front chest & upper-arm contour
+                sh_target = max(torso_z + 0.020, z_up + 0.015)
+        sh_bias = sh_target - z_sh
+        el_bias = (min(z_el, z_up, z_fo) - 0.022) - z_el
+        ha_bias = (min(z_ha, z_fo) - 0.022) - z_ha
+        scene.add_sphere(sh_w, 0.126 * scale, DUMMY_JOINT, metallic=0.76, depth_bias=sh_bias)
+        scene.add_capsule(u0, u1, 0.096 * scale, 0.084 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
+        scene.add_sphere(el_w, 0.096 * scale, DUMMY_JOINT, metallic=0.76, depth_bias=el_bias)
+        scene.add_capsule(f0, f1, 0.084 * scale, 0.074 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
+        scene.add_sphere(ha_w, 0.106 * scale, DUMMY_JOINT, metallic=0.72, depth_bias=ha_bias)
+
+    # Articulated 3D Legs, Rock-Solid Non-Popping Knee/Hip/Ankle Ball Joints & Industrial Boots
     if show_legs:
         for hip, kn, ft in ((l_hip, l_kn, l_ft), (r_hip, r_kn, r_ft)):
             hip_w, kn_w, ft_w = _pt(*hip), _pt(*kn), _pt(*ft)
-            scene.add_sphere(hip_w, 0.130 * scale, DUMMY_JOINT, metallic=0.74, depth_bias=-0.015)
-            scene.add_capsule(_v_lerp(hip_w, kn_w, 0.19), _v_lerp(hip_w, kn_w, 0.86), 0.120 * scale, 0.100 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
-            scene.add_sphere(kn_w, 0.110 * scale, DUMMY_JOINT, metallic=0.74, depth_bias=-0.006)
-            scene.add_capsule(_v_lerp(kn_w, ft_w, 0.14), _v_lerp(kn_w, ft_w, 0.88), 0.096 * scale, 0.082 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
-            scene.add_sphere(_pt(ft[0], ft[1] - 0.025, ft[2] + 0.075), 0.124 * scale, DUMMY_JOINT, metallic=0.68, squash_y=0.74, depth_bias=-0.006)
+            boot_w = _pt(ft[0], ft[1] - 0.025, ft[2] + 0.075)
+            th0, th1 = _v_lerp(hip_w, kn_w, 0.27), _v_lerp(hip_w, kn_w, 0.80)
+            sn0, sn1 = _v_lerp(kn_w, ft_w, 0.20), _v_lerp(kn_w, ft_w, 0.82)
+            z_hip = scene.cam.depth_of(hip_w)
+            z_kn = scene.cam.depth_of(kn_w)
+            z_boot = scene.cam.depth_of(boot_w)
+            z_th = 0.5 * (scene.cam.depth_of(th0) + scene.cam.depth_of(th1))
+            z_sn = 0.5 * (scene.cam.depth_of(sn0) + scene.cam.depth_of(sn1))
+            # Hip ball stays recessed cleanly behind pelvis & thigh rim (zero sudden pop across torso_z!);
+            # Knee ball & ankle boot stay 100% locked in front of their own thigh/shin seams at every frame!
+            hip_bias = max(z_hip, torso_z + 0.025, z_th + 0.015) - z_hip
+            kn_bias = (min(z_kn, z_th, z_sn) - 0.025) - z_kn
+            boot_bias = (min(z_boot, z_sn) - 0.020) - z_boot
+            scene.add_sphere(hip_w, 0.128 * scale, DUMMY_JOINT, metallic=0.74, depth_bias=hip_bias)
+            scene.add_capsule(th0, th1, 0.118 * scale, 0.098 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
+            scene.add_sphere(kn_w, 0.110 * scale, DUMMY_JOINT, metallic=0.74, depth_bias=kn_bias)
+            scene.add_capsule(sn0, sn1, 0.094 * scale, 0.080 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
+            scene.add_sphere(boot_w, 0.124 * scale, DUMMY_JOINT, metallic=0.68, squash_y=0.74, depth_bias=boot_bias)
             scene.add_box(
                 _pt(ft[0], ft[1] - 0.09, ft[2] + 0.09),
                 (0.20 * scale, 0.055 * scale, 0.29 * scale),
