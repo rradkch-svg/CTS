@@ -277,6 +277,332 @@ def _render_capsule_pixel(
                 z_roi[q_hit] = qz[q_hit]
 
 
+def _smin_poly(a: np.ndarray, b: np.ndarray, k: float) -> np.ndarray:
+    """C1-smooth polynomial minimum for seamless organic/robotic SDF blending."""
+    h = np.maximum(k - np.abs(a - b), 0.0) / k
+    return np.minimum(a, b) - h * h * (k * 0.25)
+
+
+def _smax_smooth(a: np.ndarray, b: np.ndarray, eps: float = 0.06) -> np.ndarray:
+    """C-infinity smooth maximum (zero derivative kinks for liquid-smooth HDRI clearcoat reflections)."""
+    diff = a - b
+    return 0.5 * (a + b + np.sqrt(diff * diff + eps))
+
+
+def _sdf_sculpted_torso_parts(
+    x: np.ndarray,
+    y: np.ndarray,
+    z: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Fast C-infinity algebraic 3D SDF for BOLT's unified lean-sturdy chest, sleek titanium waist & compact pelvis."""
+    # Smooth abs eliminates any derivative kink across x=0 or z=0 symmetry planes!
+    ax = np.sqrt(x * x + 2.5e-4)
+    az = np.sqrt(z * z + 2.5e-4)
+
+    # 1. Unified lean-sturdy rounded-rectangular / soft-ellipsoidal upper chest (y in [0.20, 0.77])
+    # Slightly fuller smooth rounded upper chest mass, gently tapering to a slim agile waist (ZERO muscle lines, ZERO V-wings!)
+    t_c = np.clip((y - 0.20) / 0.57, 0.0, 1.0)
+    t_curve = np.sqrt(t_c + 1e-4) * (0.55 + 0.45 * t_c)
+    rx_c = 0.200 + 0.118 * t_curve  # 0.200 at waist -> 0.318 sleek sturdy upper chest
+    rz_c = 0.172 + 0.064 * t_curve  # 0.172 at waist -> 0.236 sleek front-to-back depth
+    ux_c = ax / rx_c
+    uz_c = az / rz_c
+    # C-infinity smooth super-ellipse (zero diagonal normal kinks -> liquid-smooth softbox reflection!)
+    q_xz_c = 0.78 * np.sqrt(ux_c * ux_c + uz_c * uz_c + 1e-6) + 0.22 * _smax_smooth(ux_c, uz_c, 0.08)
+    q_y_c = np.sqrt(((y - 0.485) / 0.285) ** 2 + 2.5e-4)
+    q_c = 0.70 * np.sqrt(q_xz_c * q_xz_c + q_y_c * q_y_c + 1e-6) + 0.30 * _smax_smooth(q_xz_c, q_y_c, 0.10)
+    d_chest = (q_c - 1.0) * np.minimum(rz_c, 0.26) * 0.78
+
+    # 2. Sleek recessed dark anodized titanium articulated waist band (y in [0.065, 0.235])
+    ux_w = ax / 0.176
+    uz_w = az / 0.154
+    q_xz_w = 0.85 * np.sqrt(ux_w * ux_w + uz_w * uz_w + 1e-6) + 0.15 * _smax_smooth(ux_w, uz_w, 0.08)
+    q_y_w = np.sqrt(((y - 0.150) / 0.088) ** 2 + 2.5e-4)
+    q_w = 0.66 * np.sqrt(q_xz_w * q_xz_w + q_y_w * q_y_w + 1e-6) + 0.34 * _smax_smooth(q_xz_w, q_y_w, 0.08)
+    d_waist = (q_w - 1.0) * 0.115
+
+    # 3. Compact rounded yellow pelvic / hip cradle (y in [-0.175, +0.095])
+    t_p = np.clip((y + 0.175) / 0.27, 0.0, 1.0)
+    tp_curve = np.sqrt(t_p + 1e-4) * (0.65 + 0.35 * t_p)
+    rx_p = 0.116 + 0.106 * tp_curve  # 0.222 compact hip rim -> smooth rounded U-cradle bottom
+    rz_p = 0.118 + 0.072 * tp_curve
+    ux_p = ax / rx_p
+    uz_p = az / rz_p
+    q_xz_p = 0.84 * np.sqrt(ux_p * ux_p + uz_p * uz_p + 1e-6) + 0.16 * _smax_smooth(ux_p, uz_p, 0.08)
+    q_y_p = np.sqrt(((y + 0.040) / 0.135) ** 2 + 2.5e-4)
+    q_p = 0.82 * np.sqrt(q_xz_p * q_xz_p + q_y_p * q_y_p + 1e-6) + 0.18 * _smax_smooth(q_xz_p, q_y_p, 0.08)
+    d_pelvis = (q_p - 1.0) * np.minimum(rx_p, 0.13) * 0.80
+
+    d_cw = _smin_poly(d_chest, d_waist, 0.013)
+    d_all = _smin_poly(d_cw, d_pelvis, 0.013)
+    return d_all, d_chest, d_waist, d_pelvis
+
+
+def _render_sculpted_torso_3d(
+    canvas_bgr: np.ndarray,
+    fg_mask: np.ndarray,
+    z_buf_q: np.ndarray | None,
+    cam: Camera3D,
+    pelvis_w: tuple[float, float, float],
+    m_local_to_world: np.ndarray,
+    shell_rgb: tuple[int, int, int],
+    waist_rgb: tuple[int, int, int],
+    trim_rgb: tuple[int, int, int],
+    rim_rgb: tuple[int, int, int],
+    metallic_shell: float = 0.44,
+    show_emblem: bool = True,
+) -> None:
+    """True per-pixel 3D ray-marched sculpted torso with unbroken HDRI clearcoat & flush under-clearcoat emblem."""
+    H, W = canvas_bgr.shape[:2]
+    cam._sync_camera()
+    p0 = np.array(pelvis_w, dtype=np.float32)
+    M = np.asarray(m_local_to_world, dtype=np.float32)
+    try:
+        M_inv = np.linalg.inv(M).astype(np.float32)
+    except np.linalg.LinAlgError:
+        return
+
+    # Local AABB enclosing chest + waist + pelvis tightly
+    bmin = np.array([-0.34, -0.20, -0.26], dtype=np.float32)
+    bmax = np.array([0.34, 0.80, 0.26], dtype=np.float32)
+    corners_l = np.array(
+        [
+            [bmin[0], bmin[1], bmin[2]], [bmax[0], bmin[1], bmin[2]],
+            [bmin[0], bmax[1], bmin[2]], [bmax[0], bmax[1], bmin[2]],
+            [bmin[0], bmin[1], bmax[2]], [bmax[0], bmin[1], bmax[2]],
+            [bmin[0], bmax[1], bmax[2]], [bmax[0], bmax[1], bmax[2]],
+        ],
+        dtype=np.float32,
+    )
+    corners_w = corners_l @ M.T + p0[None, :]
+    corners_cam = cam.world_to_cam(corners_w)
+    if np.all(corners_cam[:, 2] <= 0.14):
+        return
+    uv_c, z_c = cam.project(corners_cam)
+    x0 = max(0, int(math.floor(float(np.min(uv_c[:, 0])))) - 2)
+    y0 = max(0, int(math.floor(float(np.min(uv_c[:, 1])))) - 2)
+    x1 = min(W, int(math.ceil(float(np.max(uv_c[:, 0])))) + 3)
+    y1 = min(H, int(math.ceil(float(np.max(uv_c[:, 1])))) + 3)
+    rw, rh = x1 - x0, y1 - y0
+    if rw < 4 or rh < 4:
+        return
+
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    inv_f = 1.0 / float(cam._focal)
+    dx_c = (xx - float(cam.width) * 0.5) * inv_f
+    dy_c = -((yy - (float(cam.height) * 0.5 + float(cam.cy_offset))) * inv_f)
+    # Camera-space ray dirs -> world-space -> local torso space (unit local directions)
+    R_cam = cam._R  # rows: right, up, forward
+    d_wx = dx_c * R_cam[0, 0] + dy_c * R_cam[1, 0] + R_cam[2, 0]
+    d_wy = dx_c * R_cam[0, 1] + dy_c * R_cam[1, 1] + R_cam[2, 1]
+    d_wz = dx_c * R_cam[0, 2] + dy_c * R_cam[1, 2] + R_cam[2, 2]
+
+    o_rel = cam._eye - p0
+    o_l = M_inv @ o_rel
+    d_lx = d_wx * M_inv[0, 0] + d_wy * M_inv[0, 1] + d_wz * M_inv[0, 2]
+    d_ly = d_wx * M_inv[1, 0] + d_wy * M_inv[1, 1] + d_wz * M_inv[1, 2]
+    d_lz = d_wx * M_inv[2, 0] + d_wy * M_inv[2, 1] + d_wz * M_inv[2, 2]
+    dl_norm = np.sqrt(d_lx * d_lx + d_ly * d_ly + d_lz * d_lz) + 1e-8
+    d_lx /= dl_norm
+    d_ly /= dl_norm
+    d_lz /= dl_norm
+
+    # Fast ray-AABB slab intersection to cull empty ROI corners immediately
+    inv_dx = 1.0 / np.where(np.abs(d_lx) > 1e-6, d_lx, np.where(d_lx >= 0, 1e-6, -1e-6))
+    inv_dy = 1.0 / np.where(np.abs(d_ly) > 1e-6, d_ly, np.where(d_ly >= 0, 1e-6, -1e-6))
+    inv_dz = 1.0 / np.where(np.abs(d_lz) > 1e-6, d_lz, np.where(d_lz >= 0, 1e-6, -1e-6))
+    tx1, tx2 = (bmin[0] - o_l[0]) * inv_dx, (bmax[0] - o_l[0]) * inv_dx
+    ty1, ty2 = (bmin[1] - o_l[1]) * inv_dy, (bmax[1] - o_l[1]) * inv_dy
+    tz1, tz2 = (bmin[2] - o_l[2]) * inv_dz, (bmax[2] - o_l[2]) * inv_dz
+    t_near = np.maximum(np.maximum(np.minimum(tx1, tx2), np.minimum(ty1, ty2)), np.minimum(tz1, tz2))
+    t_far = np.minimum(np.minimum(np.maximum(tx1, tx2), np.maximum(ty1, ty2)), np.maximum(tz1, tz2))
+    aabb_hit = (t_far > np.maximum(t_near, 0.0))
+    if not bool(np.any(aabb_hit)):
+        return
+
+    iy, ix = np.nonzero(aabb_hit)
+    rdx = d_lx[iy, ix]
+    rdy = d_ly[iy, ix]
+    rdz = d_lz[iy, ix]
+    t_cur = np.maximum(t_near[iy, ix], 0.0)
+    t_max = t_far[iy, ix]
+    min_d = np.full_like(t_cur, 1e3)
+    best_t = t_cur.copy()
+
+    # Compact active-only sphere-tracing (16 steps + exact 2-step Newton polish = zero step-ring banding!)
+    ox, oy, oz = float(o_l[0]), float(o_l[1]), float(o_l[2])
+    act_idx = np.arange(len(t_cur), dtype=np.int32)
+    for _ in range(16):
+        ta = t_cur[act_idx]
+        px = ox + rdx[act_idx] * ta
+        py = oy + rdy[act_idx] * ta
+        pz = oz + rdz[act_idx] * ta
+        d_val, _, _, _ = _sdf_sculpted_torso_parts(px, py, pz)
+        better = d_val < min_d[act_idx]
+        if bool(np.any(better)):
+            b_idx = act_idx[better]
+            min_d[b_idx] = d_val[better]
+            best_t[b_idx] = ta[better]
+        t_next = ta + np.maximum(d_val, 0.0)
+        t_cur[act_idx] = t_next
+        still = (d_val > 0.0004) & (t_next < t_max[act_idx])
+        if not bool(np.any(still)):
+            break
+        act_idx = act_idx[still]
+
+    # Approximate pixel width in local torso units for silky 1.3px anti-aliased edge feathering
+    z_mid = max(0.5, float(np.mean(z_c)))
+    local_scale = max(0.15, float(np.linalg.norm(M[:, 0])))
+    px_local = (z_mid * inv_f) / local_scale
+    aa_band = max(0.004, px_local * 1.45)
+
+    vis = min_d < aa_band
+    if not bool(np.any(vis)):
+        return
+
+    iy_v = iy[vis]
+    ix_v = ix[vis]
+    rdx_v = rdx[vis]
+    rdy_v = rdy[vis]
+    rdz_v = rdz[vis]
+    t_v = best_t[vis]
+    md_v = min_d[vis]
+    # Exact 2-step root polish on interior hit pixels eliminates 100% of concentric sphere-trace banding!
+    interior = md_v < 0.003
+    for _ in range(2):
+        xh = ox + rdx_v * t_v
+        yh = oy + rdy_v * t_v
+        zh = oz + rdz_v * t_v
+        d_pol, _, _, _ = _sdf_sculpted_torso_parts(xh, yh, zh)
+        t_v = np.where(interior, t_v + np.clip(d_pol, -0.01, 0.01), t_v)
+    xh = ox + rdx_v * t_v
+    yh = oy + rdy_v * t_v
+    zh = oz + rdz_v * t_v
+
+    # Compute exact smooth 3D surface normals via 4-tap tetrahedron finite difference in local space
+    eps = 0.006
+    d_000, d_ch, d_wa, d_pe = _sdf_sculpted_torso_parts(xh, yh, zh)
+    d1, _, _, _ = _sdf_sculpted_torso_parts(xh + eps, yh - eps, zh - eps)
+    d2, _, _, _ = _sdf_sculpted_torso_parts(xh - eps, yh - eps, zh + eps)
+    d3, _, _, _ = _sdf_sculpted_torso_parts(xh - eps, yh + eps, zh - eps)
+    d4, _, _, _ = _sdf_sculpted_torso_parts(xh + eps, yh + eps, zh + eps)
+    nlx = d1 - d2 - d3 + d4
+    nly = -d1 - d2 + d3 + d4
+    nlz = -d1 + d2 - d3 + d4
+    # Inverse-transpose transform of normal to world space, then to camera shading space (+X right, +Y up, +Z toward viewer)
+    N_invT = M_inv.T
+    nwx = nlx * N_invT[0, 0] + nly * N_invT[0, 1] + nlz * N_invT[0, 2]
+    nwy = nlx * N_invT[1, 0] + nly * N_invT[1, 1] + nlz * N_invT[1, 2]
+    nwz = nlx * N_invT[2, 0] + nly * N_invT[2, 1] + nlz * N_invT[2, 2]
+    nx = nwx * R_cam[0, 0] + nwy * R_cam[0, 1] + nwz * R_cam[0, 2]
+    ny = nwx * R_cam[1, 0] + nwy * R_cam[1, 1] + nwz * R_cam[1, 2]
+    nz = -(nwx * R_cam[2, 0] + nwy * R_cam[2, 1] + nwz * R_cam[2, 2])
+    n_len = np.sqrt(nx * nx + ny * ny + nz * nz) + 1e-8
+    nx /= n_len
+    ny /= n_len
+    nz = np.maximum(0.02, nz / n_len)
+
+    # Per-pixel material assignment: yellow clearcoat shell + dark titanium waist + subtle brushed trim lips + flush emblem
+    # Waist band cleanly occupies the recessed segment where d_waist wins
+    d_shell = np.minimum(d_ch, d_pe)
+    waist_w = np.clip((d_shell - d_wa) / 0.010 + 0.5, 0.0, 1.0)
+    # Fine metallic bevel glint right on the waist lip transitions
+    seam_dist = np.abs(d_shell - d_wa)
+    trim_w = np.clip(1.0 - seam_dist / 0.0085, 0.0, 1.0) * 0.55
+    # Subtle crevice AO inside the recessed waist joint
+    crease_ao = 1.0 - 0.24 * np.exp(-((seam_dist / 0.016) ** 2))
+
+    shell_bgr = np.array([shell_rgb[2], shell_rgb[1], shell_rgb[0]], dtype=np.float32)
+    waist_bgr = np.array([waist_rgb[2], waist_rgb[1], waist_rgb[0]], dtype=np.float32)
+    trim_bgr = np.array([trim_rgb[2], trim_rgb[1], trim_rgb[0]], dtype=np.float32)
+    base = shell_bgr[None, :] * (1.0 - waist_w[:, None]) + waist_bgr[None, :] * waist_w[:, None]
+    base = base * (1.0 - trim_w[:, None]) + trim_bgr[None, :] * trim_w[:, None]
+    mt = float(metallic_shell) * (1.0 - waist_w) + 0.78 * waist_w + 0.12 * trim_w
+
+    # Flush under-clearcoat circular crash-test calibration target right on sculpted upper chest!
+    if show_emblem:
+        emb_dx = xh
+        emb_dy = yh - 0.525
+        emb_r = np.sqrt(emb_dx * emb_dx + emb_dy * emb_dy)
+        emb_rad = 0.118
+        on_front = zh > 0.06
+        emb_mask = np.clip((emb_rad - emb_r) / 0.007 + 0.5, 0.0, 1.0) * on_front.astype(np.float32)
+        if bool(np.any(emb_mask > 0.01)):
+            ring_mask = np.clip((emb_r - emb_rad * 0.83) / 0.006 + 0.5, 0.0, 1.0)
+            q_black = (((emb_dx >= 0.0) & (emb_dy >= 0.0)) | ((emb_dx < 0.0) & (emb_dy < 0.0))).astype(np.float32)
+            # Soft anti-aliased quadrant cross border
+            ax_e = np.clip(np.abs(emb_dx) / 0.004, 0.0, 1.0)
+            ay_e = np.clip(np.abs(emb_dy) / 0.004, 0.0, 1.0)
+            cross_aa = np.minimum(ax_e, ay_e)
+            dark_quad = np.maximum(ring_mask, q_black * cross_aa + (1.0 - cross_aa) * 0.55)
+            blk_bgr = np.array([28.0, 22.0, 18.0], dtype=np.float32)
+            gld_bgr = np.array([28.0, 208.0, 255.0], dtype=np.float32)
+            emb_bgr = gld_bgr[None, :] * (1.0 - dark_quad[:, None]) + blk_bgr[None, :] * dark_quad[:, None]
+            base = base * (1.0 - emb_mask[:, None]) + emb_bgr * emb_mask[:, None]
+            # Glossy clearcoat stays smooth over the emblem!
+            mt = mt * (1.0 - emb_mask * 0.35)
+
+    # Identical Studio Dual-Softbox HDRI + Clearcoat Phong + Fresnel shader as spheres & capsules!
+    ndotl1 = np.clip((nx * _SPHERE_L1[0] + ny * _SPHERE_L1[1] + nz * _SPHERE_L1[2]) * 0.60 + 0.40, 0.0, 1.0) ** 1.38
+    ndotl2 = np.clip(nx * _SPHERE_L2[0] + ny * _SPHERE_L2[1] + nz * _SPHERE_L2[2], 0.0, 1.0)
+    ndotl3 = np.clip(nx * _SPHERE_L3[0] + ny * _SPHERE_L3[1] + nz * _SPHERE_L3[2], 0.0, 1.0)
+    ref_x = 2.0 * nz * nx
+    ref_y = 2.0 * nz * ny
+    softbox_key = np.exp(-(((ref_x + 0.36) ** 2) / 0.17 + ((ref_y - 0.64) ** 2) / 0.085))
+    softbox_rim = np.exp(-(((ref_x - 0.70) ** 2) / 0.16 + ((ref_y - 0.22) ** 2) / 0.26))
+    horizon_dark = np.exp(-((ref_y + 0.06) ** 2) / 0.055) * (0.28 * mt)
+    ndoth = np.clip(nx * _SPHERE_H1[0] + ny * _SPHERE_H1[1] + nz * _SPHERE_H1[2], 0.0, 1.0)
+    spec_broad = np.power(ndoth + 1e-6, 9.0 + 14.0 * mt) * (0.18 + 0.34 * mt)
+    spec_coat = np.power(ndoth + 1e-6, 68.0) * (0.42 + 0.38 * mt) + softbox_key * (0.22 + 0.24 * mt)
+    fresnel = np.power(np.clip(1.0 - nz, 0.0, 1.0), 2.55) * (0.42 + 0.28 * mt)
+
+    rim = np.array([rim_rgb[2], rim_rgb[1], rim_rgb[0]], dtype=np.float32)
+    cool_fill = np.array([178.0, 132.0, 66.0], dtype=np.float32)
+    floor_bounce = np.array([98.0, 74.0, 48.0], dtype=np.float32)
+    soft_cyan = np.array([235.0, 212.0, 165.0], dtype=np.float32)
+
+    lit = (0.15 + 0.96 * ndotl1) * crease_ao
+    spec_tint = base * mt[:, None] + 190.0 * (1.0 - mt[:, None])
+    col = (
+        base * (lit * (1.0 - horizon_dark))[:, None]
+        + cool_fill[None, :] * (0.20 * ndotl2[:, None])
+        + floor_bounce[None, :] * (0.15 * ndotl3[:, None])
+        + spec_tint * spec_broad[:, None]
+        + 255.0 * spec_coat[:, None]
+        + soft_cyan[None, :] * (softbox_rim * (0.16 + 0.20 * mt))[:, None]
+        + rim[None, :] * fresnel[:, None]
+    )
+    edge_ao = np.clip((1.0 - nz - 0.72) / 0.28, 0.0, 1.0)
+    col *= (1.0 - 0.24 * edge_ao[:, None])
+    col = np.clip(col, 0.0, 255.0)
+
+    # Silky sub-pixel anti-aliased edge composite
+    alpha = np.clip((aa_band - np.maximum(md_v, 0.0)) / aa_band, 0.0, 1.0)
+    roi = canvas_bgr[y0:y1, x0:x1]
+    bg_pix = roi[iy_v, ix_v].astype(np.float32)
+    roi[iy_v, ix_v] = (col * alpha[:, None] + bg_pix * (1.0 - alpha[:, None])).astype(np.uint8)
+
+    fg_roi = fg_mask[y0:y1, x0:x1]
+    fg_roi[iy_v[alpha > 0.45], ix_v[alpha > 0.45]] = 255
+
+    if z_buf_q is not None and z_mid < 45.0:
+        # Write exact true per-pixel hit camera Z into quarter-res depth buffer for crisp Cinema Rack Focus!
+        hit_m = alpha > 0.45
+        if bool(np.any(hit_m)):
+            pwx = p0[0] + xh[hit_m] * M[0, 0] + yh[hit_m] * M[0, 1] + zh[hit_m] * M[0, 2]
+            pwy = p0[1] + xh[hit_m] * M[1, 0] + yh[hit_m] * M[1, 1] + zh[hit_m] * M[1, 2]
+            pwz = p0[2] + xh[hit_m] * M[2, 0] + yh[hit_m] * M[2, 1] + zh[hit_m] * M[2, 2]
+            z_hit = (
+                (pwx - float(cam._eye[0])) * R_cam[2, 0]
+                + (pwy - float(cam._eye[1])) * R_cam[2, 1]
+                + (pwz - float(cam._eye[2])) * R_cam[2, 2]
+            ).astype(np.float32)
+            qh, qw = z_buf_q.shape[:2]
+            qy = np.clip((y0 + iy_v[hit_m]) // 4, 0, qh - 1)
+            qx = np.clip((x0 + ix_v[hit_m]) // 4, 0, qw - 1)
+            z_buf_q[qy, qx] = z_hit
+
+
 def _blend_sprite(
     canvas_bgr: np.ndarray,
     sprite_bgr: np.ndarray,
@@ -798,6 +1124,40 @@ class Scene3D:
         depth = 0.5 * (z0 + z1) + float(depth_bias)
         self._items.append(
             _RenderItem(depth, "capsule", (u0, v0, pr0, z0, u1, v1, pr1, z1, rgb, metallic, rim_rgb, emissive))
+        )
+
+    def add_sculpted_torso(
+        self,
+        pelvis_w: tuple[float, float, float],
+        m_local_to_world: np.ndarray,
+        shell_rgb: tuple[int, int, int],
+        waist_rgb: tuple[int, int, int],
+        trim_rgb: tuple[int, int, int],
+        rim_rgb: tuple[int, int, int] = (80, 220, 255),
+        metallic_shell: float = 0.44,
+        show_emblem: bool = True,
+        depth_bias: float = 0.0,
+    ) -> None:
+        """Add unified per-pixel ray-marched sculpted 3D robotic torso (chest + recessed waist + pelvis + flush emblem)."""
+        center_w = tuple((np.array(pelvis_w, dtype=np.float32) + np.asarray(m_local_to_world, dtype=np.float32) @ np.array([0.0, 0.34, 0.0], dtype=np.float32)).tolist())
+        _, _, z_mid, _ = self.cam.project_point(center_w)
+        if z_mid <= 0.14:
+            return
+        self._items.append(
+            _RenderItem(
+                z_mid + float(depth_bias),
+                "torso",
+                (
+                    pelvis_w,
+                    np.asarray(m_local_to_world, dtype=np.float32).copy(),
+                    shell_rgb,
+                    waist_rgb,
+                    trim_rgb,
+                    rim_rgb,
+                    metallic_shell,
+                    show_emblem,
+                ),
+            )
         )
 
     def add_box(
@@ -1630,6 +1990,23 @@ class Scene3D:
                     metallic=metallic,
                     rim_rgb=rim_rgb,
                     emissive=emissive,
+                )
+
+            elif item.kind == "torso":
+                pel_w, m_l2w, sh_rgb, wa_rgb, tr_rgb, rm_rgb, mt_sh, sh_emb = item.payload
+                _render_sculpted_torso_3d(
+                    canvas,
+                    fg_mask,
+                    z_buf_q,
+                    self.cam,
+                    pel_w,
+                    m_l2w,
+                    sh_rgb,
+                    wa_rgb,
+                    tr_rgb,
+                    rm_rgb,
+                    metallic_shell=mt_sh,
+                    show_emblem=sh_emb,
                 )
 
             elif item.kind == "disc":

@@ -710,18 +710,18 @@ def _compute_pose_joints(pose: str, t: float) -> dict[str, tuple[float, float, f
         r_el = (0.60 + chest[0], 0.58 + bob + g_el, 0.20)
         r_ha = (0.84 + chest[0] + g_z, 0.82 + bob + g_ha, 0.34 + g_z)
 
-    # Guarantee solid anatomical socket attachment across ALL poses (zero detached hips, shoulders, or floating head!):
-    l_hip = (pelvis[0] - 0.165, pelvis[1] - 0.055, pelvis[2])
-    r_hip = (pelvis[0] + 0.165, pelvis[1] - 0.055, pelvis[2])
+    # Guarantee solid anatomical socket attachment matching BOLT's sleek lean-sturdy sculpted torso:
+    l_hip = (pelvis[0] - 0.162, pelvis[1] - 0.072, pelvis[2])
+    r_hip = (pelvis[0] + 0.162, pelvis[1] - 0.072, pelvis[2])
     l_sh = (
-        chest[0] - 0.355,
-        max(chest[1] + 0.135, min(chest[1] + 0.195, l_sh[1] - 0.045)),
-        max(chest[2] - 0.045, min(chest[2] + 0.045, l_sh[2])),
+        chest[0] - 0.325,
+        max(chest[1] + 0.110, min(chest[1] + 0.170, l_sh[1] - 0.065)),
+        max(chest[2] - 0.040, min(chest[2] + 0.040, l_sh[2])),
     )
     r_sh = (
-        chest[0] + 0.355,
-        max(chest[1] + 0.135, min(chest[1] + 0.195, r_sh[1] - 0.045)),
-        max(chest[2] - 0.045, min(chest[2] + 0.045, r_sh[2])),
+        chest[0] + 0.325,
+        max(chest[1] + 0.110, min(chest[1] + 0.170, r_sh[1] - 0.065)),
+        max(chest[2] - 0.040, min(chest[2] + 0.040, r_sh[2])),
     )
     head = (
         max(chest[0] - 0.08, min(chest[0] + 0.08, head[0])),
@@ -777,7 +777,7 @@ def add_crash_test_dummy(
     r_hand_target: tuple[float, float, float] | None = None,
     hand_ik_weight: float = 1.0,
 ) -> dict[str, tuple[float, float, float]]:
-    """Add sculpted studio 3D Crash-Test Dummy ('UNIT-01' v4.1) with 2-bone Hand IK, squash-stretch & gaze tracking.
+    """Add sculpted studio 3D Crash-Test Dummy ('BOLT' v5.2) with unified sculpted torso, 3D curved visor & 2-bone IK.
 
     Returns exact world-space anchor positions (``l_hand``, ``r_hand``, ``head``, ``chest``)
     so scenes can attach held props directly to BOLT's hands or drive props via world-space IK.
@@ -812,8 +812,8 @@ def add_crash_test_dummy(
         rha_b = _vadd(rel_b, _v_lerp(_vsub(j["r_ha"], j["r_el"]), _vsub(j2["r_ha"], j2["r_el"]), b_hand))  # type: ignore[arg-type]
 
         j["pelvis"] = pel_b
-        j["l_hip"] = (pel_b[0] - 0.165, pel_b[1] - 0.055, pel_b[2])
-        j["r_hip"] = (pel_b[0] + 0.165, pel_b[1] - 0.055, pel_b[2])
+        j["l_hip"] = (pel_b[0] - 0.162, pel_b[1] - 0.072, pel_b[2])
+        j["r_hip"] = (pel_b[0] + 0.162, pel_b[1] - 0.072, pel_b[2])
         j["chest"] = ch_b
         j["head"] = hd_b
         j["l_sh"] = lsh_b
@@ -884,49 +884,56 @@ def add_crash_test_dummy(
         sh_scale = max(0.55, 1.0 - air_h * 0.45)
         sh_op = max(0.22, 0.52 * (1.0 - air_h * 0.55))
         shadow_v = np.array([pelvis[0] * 0.5 * scale, -1.24 * scale, 0.0], dtype=np.float32)
-        scene.add_ground_shadow(tuple((origin + R @ shadow_v).tolist()), 0.64 * scale * sh_scale, 0.56 * scale * sh_scale, opacity=sh_op)
+        scene.add_ground_shadow(tuple((origin + R @ shadow_v).tolist()), 0.62 * scale * sh_scale, 0.54 * scale * sh_scale, opacity=sh_op)
 
-    # Sculpted 3D Torso, Solid Pelvic Hip Yoke, Chrome 2-Stage Belt Ring & Pelvis (follows articulated spine!)
-    belt_b = _v_lerp(pelvis, chest, 0.22)
-    belt_m = _v_lerp(pelvis, chest, 0.30)
-    belt_t = _v_lerp(pelvis, chest, 0.40)
+    # Unified Sculpted 3D Robotic Torso (lean-sturdy rounded-rectangular chest + recessed titanium waist + compact pelvis + flush emblem!)
     pelvis_w = _pt(*pelvis)
     chest_spine_w = _pt(*chest)
     head_w = _pt(*head)
     l_sh_w, l_el_w, l_ha_w = _pt(*l_sh), _pt(*l_el), _pt(*l_ha)
     r_sh_w, r_el_w, r_ha_w = _pt(*r_sh), _pt(*r_el), _pt(*r_ha)
 
-    scene.add_capsule(pelvis_w, chest_spine_w, 0.248 * scale * sxz, 0.320 * scale * sxz, DUMMY_SHELL_ALT, metallic=0.44, rim_rgb=DUMMY_RIM, segments=14)
-    scene.add_sphere(pelvis_w, 0.258 * scale * sxz, DUMMY_JOINT, metallic=0.70)
+    # Exact orthonormal spine transform locking the sculpted torso 100% to pelvis_w -> chest_spine_w in every pose!
+    v_sp = np.array(chest_spine_w, dtype=np.float32) - np.array(pelvis_w, dtype=np.float32)
+    sp_len = float(np.linalg.norm(v_sp))
+    y_ax = v_sp / max(1e-5, sp_len)
+    right_ref = (R @ R_waist @ np.array([1.0, 0.0, 0.0], dtype=np.float32)).astype(np.float32)
+    z_ax = np.cross(right_ref, y_ax)
+    zn = float(np.linalg.norm(z_ax))
+    z_ax = (z_ax / zn) if zn > 1e-5 else (R @ np.array([0.0, 0.0, 1.0], dtype=np.float32))
+    x_ax = np.cross(y_ax, z_ax)
+    x_ax = x_ax / max(1e-5, float(np.linalg.norm(x_ax)))
+    m_torso = np.stack([x_ax * (scale * sxz), y_ax * (sp_len / 0.56), z_ax * (scale * sxz)], axis=1).astype(np.float32)
+
+    scene.add_sculpted_torso(
+        pelvis_w,
+        m_torso,
+        shell_rgb=DUMMY_SHELL,
+        waist_rgb=DUMMY_JOINT,
+        trim_rgb=DUMMY_TRIM,
+        rim_rgb=DUMMY_RIM,
+        metallic_shell=0.45,
+        show_emblem=True,
+    )
+
+    # Recessed solid titanium clavicle & pelvic internal yokes (guarantee zero micro-seams at extreme angles!)
     if show_legs:
         l_hip_w_pre, r_hip_w_pre = _pt(*l_hip), _pt(*r_hip)
-        scene.add_capsule(l_hip_w_pre, r_hip_w_pre, 0.155 * scale * sxz, 0.155 * scale * sxz, DUMMY_JOINT, metallic=0.72, segments=12)
-    scene.add_cylinder(_pt(*belt_b), _pt(*belt_m), 0.270 * scale * sxz, 0.270 * scale * sxz, DUMMY_JOINT, segments=18, metallic=0.72, caps=False)
-    scene.add_cylinder(_pt(*belt_m), _pt(*belt_t), 0.278 * scale * sxz, 0.274 * scale * sxz, DUMMY_TRIM, segments=18, metallic=0.86, caps=False)
-
-    # Solid titanium clavicle yoke (welds left & right shoulder sockets cleanly behind front chest shell!)
-    scene.add_capsule(l_sh_w, r_sh_w, 0.138 * scale, 0.138 * scale, DUMMY_JOINT, metallic=0.74, segments=12, depth_bias=0.03)
+        scene.add_capsule(l_hip_w_pre, r_hip_w_pre, 0.118 * scale * sxz, 0.118 * scale * sxz, DUMMY_JOINT, metallic=0.74, segments=12, depth_bias=0.05)
+    scene.add_capsule(l_sh_w, r_sh_w, 0.112 * scale, 0.112 * scale, DUMMY_JOINT, metallic=0.74, segments=12, depth_bias=0.06)
 
     # Continuous solid hydraulic neck column + recessed brushed chrome collar tucked cleanly in neck groove!
-    scene.add_capsule(chest_spine_w, head_w, 0.155 * scale, 0.138 * scale, DUMMY_JOINT, metallic=0.74, segments=12, depth_bias=0.12)
-    collar_b = _v_lerp(chest, head, 0.46)
-    collar_t = _v_lerp(chest, head, 0.58)
-    scene.add_cylinder(_pt(*collar_b), _pt(*collar_t), 0.148 * scale, 0.138 * scale, DUMMY_TRIM, segments=16, metallic=0.84, caps=True, depth_bias=0.16)
+    scene.add_capsule(chest_spine_w, head_w, 0.145 * scale, 0.130 * scale, DUMMY_JOINT, metallic=0.74, segments=12, depth_bias=0.14)
+    collar_b = _v_lerp(chest, head, 0.44)
+    collar_t = _v_lerp(chest, head, 0.56)
+    scene.add_cylinder(_pt(*collar_b), _pt(*collar_t), 0.140 * scale, 0.130 * scale, DUMMY_TRIM, segments=20, metallic=0.84, caps=True, depth_bias=0.18)
 
-    # Sculpted clearcoat chest shell + sphere-wrapped under-clearcoat calibration emblem
     chest_front = (chest[0], chest[1] + 0.02, chest[2] + 0.04)
     chest_w = _pt(*chest_front)
-    chest_sq_y = 1.06 * (sy / max(0.7, sxz))
-    cu, cv, cr = scene.add_sphere(chest_w, 0.345 * scale * sxz, DUMMY_SHELL, metallic=0.46, squash_y=chest_sq_y)
-    chest_z = scene.cam.depth_of(chest_w)
-    scene.add_custom_2d(
-        chest_z - 0.04,
-        lambda c, _u=cu, _v=cv, _rx=cr, _ry=cr * chest_sq_y, _y=yaw, _p=-waist_rx * 0.6: _render_curved_chest_emblem_3d(c, _u, _v, _rx, _ry, _y, _p),
-    )
 
     # Glossy 3D Sculpted Helmet + Machined Titanium Ear-Pods (with Cyan LED Rings) + True Curved Glass OLED Visor!
     head_sq_y = 1.10 * min(1.12, max(0.90, sy))
-    hu, hv, hr = scene.add_sphere(head_w, 0.385 * scale, DUMMY_SHELL, metallic=0.45, squash_y=head_sq_y, rim_rgb=DUMMY_RIM)
+    hu, hv, hr = scene.add_sphere(head_w, 0.382 * scale, DUMMY_SHELL, metallic=0.45, squash_y=head_sq_y, rim_rgb=DUMMY_RIM)
     eff_head_yaw = float(yaw) + float(j["head_yaw"]) + float(look_yaw)  # type: ignore[arg-type]
     pitch_bias = float(j["head_pitch"]) + float(look_pitch) - waist_rx * 0.55  # type: ignore[arg-type]
     vg = (float(visor_gaze[0]), float(visor_gaze[1]))
@@ -976,10 +983,10 @@ def add_crash_test_dummy(
             r_tgt_arc = blend_hand_arc(r_sh_w, r_ha_w, r_hand_target, w_ik, outward_hint=r_arc_hint)
             r_el_w, r_ha_w = solve_two_bone_ik(r_sh_w, r_tgt_arc, upper_len, lower_len, pole_dir=r_pole)
 
-    # Guarantee ZERO self-penetration of elbow, forearm, or hand into BOLT's own torso capsule or head sphere!
-    torso_clear_r = 0.32 * scale * sxz
+    # Guarantee ZERO self-penetration of elbow, forearm, or hand into BOLT's own torso or head!
+    torso_clear_r = 0.305 * scale * sxz
     head_clear_r = 0.39 * scale
-    arm_clear_r = 0.108 * scale
+    arm_clear_r = 0.098 * scale
     l_el_w, l_ha_w = enforce_arm_body_clearance(
         l_sh_w,
         l_el_w,
@@ -1014,25 +1021,25 @@ def add_crash_test_dummy(
     )
 
     for sh_w, el_w, ha_w in ((l_sh_w, l_el_w, l_ha_w), (r_sh_w, r_el_w, r_ha_w)):
-        # Seamless sculpted Pixar/Astro-Bot arms: machined titanium ball joints socketed cleanly into per-pixel capsules!
-        scene.add_sphere(sh_w, 0.150 * scale, DUMMY_JOINT, metallic=0.74, depth_bias=-0.008)
-        scene.add_capsule(sh_w, el_w, 0.114 * scale, 0.098 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
-        scene.add_sphere(el_w, 0.112 * scale, DUMMY_JOINT, metallic=0.74, depth_bias=-0.008)
-        scene.add_capsule(el_w, ha_w, 0.098 * scale, 0.086 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
-        scene.add_sphere(ha_w, 0.118 * scale, DUMMY_JOINT, metallic=0.70, depth_bias=-0.008)
+        # Sleek agile Pixar/Astro-Bot arms: crisp dark titanium ball joints with inset yellow armor sleeves!
+        scene.add_sphere(sh_w, 0.128 * scale, DUMMY_JOINT, metallic=0.76, depth_bias=-0.006)
+        scene.add_capsule(_v_lerp(sh_w, el_w, 0.16), _v_lerp(sh_w, el_w, 0.86), 0.098 * scale, 0.086 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
+        scene.add_sphere(el_w, 0.098 * scale, DUMMY_JOINT, metallic=0.76, depth_bias=-0.006)
+        scene.add_capsule(_v_lerp(el_w, ha_w, 0.14), _v_lerp(el_w, ha_w, 0.86), 0.086 * scale, 0.076 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
+        scene.add_sphere(ha_w, 0.108 * scale, DUMMY_JOINT, metallic=0.72, depth_bias=-0.006)
 
     # Articulated 3D Legs, Sculpted Knee Caps & Industrial Boots with Dark Rubber Soles
     if show_legs:
         for hip, kn, ft in ((l_hip, l_kn, l_ft), (r_hip, r_kn, r_ft)):
             hip_w, kn_w, ft_w = _pt(*hip), _pt(*kn), _pt(*ft)
-            scene.add_sphere(hip_w, 0.146 * scale, DUMMY_JOINT, metallic=0.72, depth_bias=-0.008)
-            scene.add_capsule(hip_w, kn_w, 0.140 * scale, 0.116 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
-            scene.add_sphere(kn_w, 0.124 * scale, DUMMY_JOINT, metallic=0.72, depth_bias=-0.008)
-            scene.add_capsule(kn_w, ft_w, 0.112 * scale, 0.096 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
-            scene.add_sphere(_pt(ft[0], ft[1] - 0.025, ft[2] + 0.075), 0.134 * scale, DUMMY_JOINT, metallic=0.68, squash_y=0.74, depth_bias=-0.008)
+            scene.add_sphere(hip_w, 0.130 * scale, DUMMY_JOINT, metallic=0.74, depth_bias=-0.015)
+            scene.add_capsule(_v_lerp(hip_w, kn_w, 0.19), _v_lerp(hip_w, kn_w, 0.86), 0.120 * scale, 0.100 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
+            scene.add_sphere(kn_w, 0.110 * scale, DUMMY_JOINT, metallic=0.74, depth_bias=-0.006)
+            scene.add_capsule(_v_lerp(kn_w, ft_w, 0.14), _v_lerp(kn_w, ft_w, 0.88), 0.096 * scale, 0.082 * scale, DUMMY_SHELL, metallic=0.44, segments=12)
+            scene.add_sphere(_pt(ft[0], ft[1] - 0.025, ft[2] + 0.075), 0.124 * scale, DUMMY_JOINT, metallic=0.68, squash_y=0.74, depth_bias=-0.006)
             scene.add_box(
                 _pt(ft[0], ft[1] - 0.09, ft[2] + 0.09),
-                (0.21 * scale, 0.055 * scale, 0.30 * scale),
+                (0.20 * scale, 0.055 * scale, 0.29 * scale),
                 DUMMY_SOLE,
                 rot=(0.0, yaw, tilt_z),
                 metallic=0.18,

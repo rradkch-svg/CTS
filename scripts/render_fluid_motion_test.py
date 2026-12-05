@@ -1127,7 +1127,7 @@ def _synthesize_showcase_audio(wav_path: Path) -> None:
 def _save_contact_sheet(
     frames_with_labels: list[tuple[str, Image.Image]],
     out_path: Path,
-    title: str = "ENGINE v4.1 WELDED RIG + FLUID MOTION + ZERO-CLIP — SAWSTOP (ep22A)",
+    title: str = "ENGINE v4.2 SCULPTED TORSO BOLT v5.2 + FLUID MOTION — SAWSTOP (ep22A)",
 ) -> None:
     cols, rows = 3, 2
     tw, th = 360, 640
@@ -1151,7 +1151,7 @@ def _save_contact_sheet(
 
 
 def _save_face_closeup_audit(palette: Palette, out_path: Path) -> None:
-    """Render 2x4 studio close-up audit of BOLT's 3D curved smoked-glass visor across emotions & 3D head turns."""
+    """Render 2x4 studio close-up audit of BOLT's 3D curved smoked-glass visor & sculpted torso across emotions & 3D turns."""
     pw, ph = 340, 340
     bg_small = cv2.cvtColor(np.asarray(build_stage_background(pw, ph, palette, spot_cy=0.50)), cv2.COLOR_RGB2BGR)
     specs = [
@@ -1170,7 +1170,7 @@ def _save_face_closeup_audit(palette: Palette, out_path: Path) -> None:
     draw = ImageDraw.Draw(sheet)
     fh = load_font(str(REPO_ROOT / "assets/fonts/Montserrat-Black.ttf"), 24)
     fs = load_font(str(REPO_ROOT / "assets/fonts/Montserrat-ExtraBold.ttf"), 16)
-    draw.text((pad, 18), "BOLT v5.1 — 3D CURVED VISOR, WELDED NECK & EAR-PODS CLOSE-UP AUDIT", fill=CYAN, font=fh)
+    draw.text((pad, 18), "BOLT v5.2 — SCULPTED 3D TORSO, CURVED VISOR & EAR-PODS AUDIT", fill=CYAN, font=fh)
     cam = Camera3D(eye=(0.0, 0.85, 2.55), target=(0.0, 0.80, 0.0), fov_deg=34.0, width=pw, height=ph, cy_offset=0.0)
     for idx, (lbl, emo, hy, hp, vg) in enumerate(specs):
         sc = Scene3D(cam)
@@ -1202,7 +1202,7 @@ def _save_face_closeup_audit(palette: Palette, out_path: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Render Engine v4.1 Welded Rig + Fluid Motion + Zero-Clip Test Video.")
+    parser = argparse.ArgumentParser(description="Render Engine v4.2 Sculpted Torso BOLT v5.2 + Fluid Motion Test Video.")
     parser.add_argument("--preview-only", action="store_true", help="Render 6-panel contact sheet + face & transition audits (~8s).")
     args = parser.parse_args()
 
@@ -1250,7 +1250,7 @@ def main() -> None:
             ("t=13.00s • WELDED HOP", 13.00),
         ]
         trans_panels = [(lbl, _render_frame_at(ts, bg_bgr, brand, palette, font_bold, font_black)) for lbl, ts in trans_specs]
-        _save_contact_sheet(trans_panels, trans_path, title="BOLT v5.1 — WELDED RIG, BLADE DROP & ZERO-CLIP AUDIT")
+        _save_contact_sheet(trans_panels, trans_path, title="BOLT v5.2 — SCULPTED TORSO, BLADE DROP & ZERO-CLIP AUDIT")
 
         print(f"Saved preview contact sheet + face/arm audits in {time.perf_counter() - t0:.2f}s")
         return
