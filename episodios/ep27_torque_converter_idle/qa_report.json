@@ -1,0 +1,64 @@
+{
+  "mp4_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep27_torque_converter_idle/ep27_torque_converter_idle.mp4",
+  "passed": true,
+  "violations": [],
+  "advisories": [],
+  "ffprobe": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "video_codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "duration_s": 77.5,
+    "size_bytes": 24248160,
+    "faststart_moov_before_mdat": true
+  },
+  "ebur128": {
+    "integrated_lufs": -14.5,
+    "lra_lu": 2.6,
+    "true_peak_dbtp": -1.4
+  },
+  "rms_scan": {
+    "min_rms_db": -31.51,
+    "median_rms_db": -17.59,
+    "silence_gap_timestamps_s": [],
+    "silence_gap_count": 0
+  },
+  "visual_standards": {
+    "cover_size": [
+      1080,
+      1920
+    ],
+    "cover_1x1_std": 66.41,
+    "cover_jpg_bytes": 222162,
+    "frame0_qa": {
+      "available": true,
+      "frame0_luma_mean": 50.37,
+      "frame0_std": 47.16,
+      "frame0_hero_lap_var": 688.33,
+      "frame0_shelf_180x320_std": 45.0,
+      "best_thumbnail_frame_sec": 0.5,
+      "best_thumbnail_hero_lap_var": 679.9
+    },
+    "script_format_clean": true
+  },
+  "seo_metadata": {
+    "youtube_title_length": 38,
+    "title_front_load": {
+      "front_loaded": true,
+      "shelf_preview_35": "Why Automatic Cars NEVER Stall in G",
+      "emphasis_word": "NEVER",
+      "emphasis_word_index": 4,
+      "emphasis_end_char": 24,
+      "warnings": []
+    },
+    "youtube_description_chars": 249,
+    "youtube_tags_count": 9,
+    "youtube_tags_budget_chars": 289,
+    "youtube_category_id": "28"
+  },
+  "reel_watch_stdout": null
+}

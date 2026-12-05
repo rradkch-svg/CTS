@@ -1,0 +1,277 @@
+{
+  "episode_id": "ep24",
+  "slug": "ep24_tank_car_vacuum_implosion",
+  "title": "Why Steam CRUSHED This Steel Tank Car",
+  "hook_text": "RAIN CRUSHED A 30-TON TANK!",
+  "cta_text": "Comment YES or NO",
+  "bpm": 112,
+  "cover_headline": [
+    "30-TON STEEL TANK.",
+    "CRUSHED BY RAIN!"
+  ],
+  "publish_meta": {
+    "youtube_title": "Why Steam CRUSHED This Steel Tank Car",
+    "youtube_description": "How can cool rain collapse a 30-ton railroad steel tank car like an empty soda can? This 3D physics cutaway explains steam condensation, internal vacuum drop, 14.7 PSI atmospheric crushing force, and vacuum breaker valves on FailSafe Lab.",
+    "ig_tiktok_caption": "Steam-clean a massive 30-ton railroad steel tank car, seal the top hatch, and let cool rain fall — and the entire half-inch steel shell implodes flat like a soda can! Inside, condensing steam drops pressure near zero while 14.7 PSI of outside air crushes the tank with 700 tons of force. Did you expect air to crush solid steel? Comment YES or NO.",
+    "hashtags": [
+      "#engineering",
+      "#howitworks",
+      "#physics",
+      "#trains",
+      "#vacuumimplosion",
+      "#failsafelab"
+    ],
+    "pinned_comment": "Be honest — did you expect everyday outside air to crush a half-inch steel railcar? Comment YES or NO",
+    "related_video_slot": "ep23_seatbelt_inertia_lock",
+    "schedule_hour": "12:00",
+    "ai_disclosure": false,
+    "youtube_tags": [
+      "railroad tank car vacuum implosion",
+      "why steam crushed steel tank car",
+      "atmospheric pressure crushes steel",
+      "steam condensation vacuum physics",
+      "14.7 psi air pressure explained",
+      "tanker railcar implosion 3d",
+      "vacuum breaker relief valve",
+      "engineering disaster physics",
+      "FailSafe Lab"
+    ],
+    "youtube_category_id": "28"
+  },
+  "beats": [
+    {
+      "id": "b01_hook_railcar_implosion",
+      "act": "hook",
+      "narration_text": "How did one cool rainstorm crush a thirty-ton steel railroad tank car flat like an empty aluminum soda can?",
+      "voice_direction": "Fast crisp urgent hook at 1.06x pace; sharp punch on crush a thirty-ton steel railroad tank car.",
+      "camera_preset": "FRAME0_HERO",
+      "scene_key": "railcar_implosion_hero",
+      "sfx_cues": [
+        {
+          "name": "hull_creak",
+          "offset_s": 0.6,
+          "gain_db": -5.0,
+          "pan": 0.0
+        },
+        {
+          "name": "implosion_thud",
+          "offset_s": 2.1,
+          "gain_db": -2.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b02_bolt_seals_hot_steam_valve",
+      "act": "hook",
+      "narration_text": "Hold on, Bolt — crews steam-cleaned the inside at two hundred twelve degrees, then sealed that top hatch shut!",
+      "voice_direction": "Curious dramatic 1.06x pace as Bolt turns the top steam valve wheel closed.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "bolt_closes_top_steam_valve",
+      "sfx_cues": [
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 0.2,
+          "gain_db": -6.0,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.0,
+          "gain_db": -5.5,
+          "pan": 0.1
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b03_inside_tank_car_exploded",
+      "act": "mechanism",
+      "narration_text": "Slice the tank open. You have thick half-inch steel walls, a sealed top dome, and hot pressurized steam filling every inch.",
+      "voice_direction": "Crisp 1.06x visual reveal tracking across the three tank assemblies.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "tank_car_layers_exploded_3plane",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -7.5,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.0,
+          "gain_db": -7.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b04_hot_steam_balances_outside_air",
+      "act": "mechanism",
+      "narration_text": "While the steam stays scorching hot, billions of vapor molecules push outward at fifteen PSI — perfectly balancing outside air.",
+      "voice_direction": "Clear 'aha!' 1.06x explanation of inside vs outside pressure equilibrium.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "hot_steam_pressure_balance",
+      "sfx_cues": [
+        {
+          "name": "pressure_rumble",
+          "offset_s": 0.3,
+          "gain_db": -7.5,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.2,
+          "gain_db": -8.0,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b05_cool_rain_condenses_steam",
+      "act": "mechanism",
+      "narration_text": "Then cold rain chills the steel roof. Instantly, that hot steam condenses back into liquid water — shrinking sixteen hundred times!",
+      "voice_direction": "Rising dramatic 1.06x pace on shrinking sixteen hundred times.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "rain_condenses_steam_to_water",
+      "sfx_cues": [
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 0.6,
+          "gain_db": -6.0,
+          "pan": 0.0
+        },
+        {
+          "name": "alarm_ping",
+          "offset_s": 2.3,
+          "gain_db": -5.5,
+          "pan": 0.1
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b06_internal_vacuum_drops_near_zero",
+      "act": "escalation",
+      "narration_text": "With the hatch bolted tight, no fresh air can enter — internal pressure plunges from fifteen PSI down toward zero!",
+      "voice_direction": "Tense urgent 1.08x pressure drop countdown.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "vacuum_pressure_gauge_drop",
+      "sfx_cues": [
+        {
+          "name": "pressure_rumble",
+          "offset_s": 0.2,
+          "gain_db": -4.5,
+          "pan": 0.0
+        },
+        {
+          "name": "hull_creak",
+          "offset_s": 1.9,
+          "gain_db": -4.0,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b07_atmosphere_crushes_steel_shell",
+      "act": "escalation",
+      "narration_text": "Vacuum does not suck! Everyday outside air slams every square inch of that cylinder with over seven hundred tons of force!",
+      "voice_direction": "Punchy emphatic 1.08x myth-bust on seven hundred tons of force.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "atmospheric_crush_buckling_macro",
+      "sfx_cues": [
+        {
+          "name": "hull_creak",
+          "offset_s": 0.5,
+          "gain_db": -3.5,
+          "pan": 0.0
+        },
+        {
+          "name": "implosion_thud",
+          "offset_s": 2.1,
+          "gain_db": -2.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b08_vacuum_breaker_valve_fix",
+      "act": "climax",
+      "narration_text": "One spring-loaded vacuum breaker valve stops the collapse — popping inward automatically to let air equalize pressure safely!",
+      "voice_direction": "Triumphant crisp 1.06x engineering solution reveal.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "vacuum_breaker_valve_climax",
+      "sfx_cues": [
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 1.1,
+          "gain_db": -5.0,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.0,
+          "gain_db": -5.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b09_implosion_comparison_bars",
+      "act": "climax",
+      "narration_text": "Just fifteen PSI of invisible air across a giant shell equals seven hundred tons — unless one tiny valve stays unblocked!",
+      "voice_direction": "Authoritative crisp 1.06x physics payoff.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "tank_implosion_comparison_bars",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -8.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.0,
+          "gain_db": -8.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b10_cta_loop",
+      "act": "cta",
+      "narration_text": "Did you expect everyday air to crush solid steel? Follow FailSafe Lab before the next machine breaks — and comment YES or NO.",
+      "voice_direction": "Warm snappy 1.06x cross-platform close with crisp punch on YES or NO.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "verdict_cta_card",
+      "sfx_cues": [
+        {
+          "name": "ui_tick",
+          "offset_s": 0.1,
+          "gain_db": -9.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.08
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "total_duration_s": 66.5,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook_seatbelt_pendulum_lock",
+      "start_s": 0.05,
+      "end_s": 6.81,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep23_seatbelt_inertia_lock/cache/tts/b01_hook_seatbelt_pendulum_lock_cce089ea4b9b.wav",
+      "narration_text": "Slam the brakes at sixty miles per hour and your seatbelt holds five thousand pounds — without a single sensor or wire!"
+    },
+    {
+      "id": "b02_bolt_pulls_belt_slowly",
+      "start_s": 6.9573,
+      "end_s": 13.1373,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep23_seatbelt_inertia_lock/cache/tts/b02_bolt_pulls_belt_slowly_f7b5247a3336.wav",
+      "narration_text": "Give it a slow pull, Bolt. Notice how smoothly the strap glides out? Now watch what happens when momentum changes."
+    },
+    {
+      "id": "b03_inside_retractor_exploded",
+      "start_s": 13.2846,
+      "end_s": 22.2946,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep23_seatbelt_inertia_lock/cache/tts/b03_inside_retractor_exploded_7394051da6b0.wav",
+      "narration_text": "Split the housing open. Inside sit three pure mechanical parts: a coiled webbing spool, a steel ratchet gear, and a weighted pendulum."
+    },
+    {
+      "id": "b04_normal_driving_pendulum_plumb",
+      "start_s": 22.4419,
+      "end_s": 28.4819,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep23_seatbelt_inertia_lock/cache/tts/b04_normal_driving_pendulum_plumb_869c4c8c1f0b.wav",
+      "narration_text": "During normal driving, gravity keeps that tiny brass weight hanging straight down — leaving the steel ratchet free to spin."
+    },
+    {
+      "id": "b05_hard_braking_inertia_tilt",
+      "start_s": 28.6292,
+      "end_s": 35.9492,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep23_seatbelt_inertia_lock/cache/tts/b05_hard_braking_inertia_tilt_dd11e3076b82.wav",
+      "narration_text": "Now slam the brakes! The car stops abruptly, but inertia keeps that weighted pendulum swinging forward past zero point seven G!"
+    },
+    {
+      "id": "b06_pawl_engages_ratchet_teeth",
+      "start_s": 36.0966,
+      "end_s": 41.4166,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep23_seatbelt_inertia_lock/cache/tts/b06_pawl_engages_ratchet_teeth_0728fcdc37cc.wav",
+      "narration_text": "As the weight tips, its top lever pushes a hardened steel pawl straight into the spinning ratchet teeth!"
+    },
+    {
+      "id": "b07_centrifugal_backup_yank_lock",
+      "start_s": 41.5639,
+      "end_s": 47.6739,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep23_seatbelt_inertia_lock/cache/tts/b07_centrifugal_backup_yank_lock_42160e1f49c2.wav",
+      "narration_text": "What if you yank the strap while parked? A second spring-loaded clutch inside the spool flings outward and locks the ring!"
+    },
+    {
+      "id": "b08_solid_steel_wedge_climax",
+      "start_s": 47.8212,
+      "end_s": 53.1112,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep23_seatbelt_inertia_lock/cache/tts/b08_solid_steel_wedge_climax_4456d7338ac2.wav",
+      "narration_text": "Once those steel teeth jam home in twenty milliseconds, the harder the crash pulls, the tighter the lock bites!"
+    },
+    {
+      "id": "b09_seatbelt_comparison_bars",
+      "start_s": 53.2585,
+      "end_s": 59.5785,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep23_seatbelt_inertia_lock/cache/tts/b09_seatbelt_comparison_bars_43dc45b8f11f.wav",
+      "narration_text": "Pure gravity and inertia holding five thousand pounds — with zero watts of electricity that could ever fail in a crash!"
+    },
+    {
+      "id": "b10_cta_loop",
+      "start_s": 59.7258,
+      "end_s": 65.6658,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep23_seatbelt_inertia_lock/cache/tts/b10_cta_loop_d083f1d79a64.wav",
+      "narration_text": "Would you trust one tiny weight to stop you in a crash? Follow FailSafe Lab before the next machine breaks — and comment YES or NO."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep23_seatbelt_inertia_lock/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep23_seatbelt_inertia_lock/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep23_seatbelt_inertia_lock/narration_envelope.npy"
+}

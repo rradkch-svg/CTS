@@ -1,0 +1,64 @@
+{
+  "mp4_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep22_table_saw_5ms_brake/ep22_table_saw_5ms_brake.mp4",
+  "passed": true,
+  "violations": [],
+  "advisories": [],
+  "ffprobe": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "video_codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "duration_s": 69.133,
+    "size_bytes": 21280513,
+    "faststart_moov_before_mdat": true
+  },
+  "ebur128": {
+    "integrated_lufs": -14.7,
+    "lra_lu": 2.1,
+    "true_peak_dbtp": -1.5
+  },
+  "rms_scan": {
+    "min_rms_db": -29.71,
+    "median_rms_db": -17.15,
+    "silence_gap_timestamps_s": [],
+    "silence_gap_count": 0
+  },
+  "visual_standards": {
+    "cover_size": [
+      1080,
+      1920
+    ],
+    "cover_1x1_std": 56.8,
+    "cover_jpg_bytes": 220077,
+    "frame0_qa": {
+      "available": true,
+      "frame0_luma_mean": 47.74,
+      "frame0_std": 46.32,
+      "frame0_hero_lap_var": 800.38,
+      "frame0_shelf_180x320_std": 44.27,
+      "best_thumbnail_frame_sec": 0.5,
+      "best_thumbnail_hero_lap_var": 784.67
+    },
+    "script_format_clean": true
+  },
+  "seo_metadata": {
+    "youtube_title_length": 39,
+    "title_front_load": {
+      "front_loaded": true,
+      "shelf_preview_35": "How Table Saws STOP Before Cutting ",
+      "emphasis_word": "STOP",
+      "emphasis_word_index": 4,
+      "emphasis_end_char": 19,
+      "warnings": []
+    },
+    "youtube_description_chars": 256,
+    "youtube_tags_count": 10,
+    "youtube_tags_budget_chars": 307,
+    "youtube_category_id": "28"
+  },
+  "reel_watch_stdout": null
+}

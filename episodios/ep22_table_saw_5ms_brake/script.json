@@ -1,0 +1,278 @@
+{
+  "episode_id": "ep22",
+  "slug": "ep22_table_saw_5ms_brake",
+  "title": "How Table Saws STOP Before Cutting Skin",
+  "hook_text": "4,000 RPM SAW STOPS IN 5 MS!",
+  "cta_text": "Comment YES or NO",
+  "bpm": 116,
+  "cover_headline": [
+    "4,000 RPM SAW.",
+    "STOPS IN 5 MS!"
+  ],
+  "publish_meta": {
+    "youtube_title": "How Table Saws STOP Before Cutting Skin",
+    "youtube_description": "How does a SawStop table saw detect human skin and stop a 4,000 RPM carbide blade in 5 milliseconds without cutting it? This 3D mechanical cutaway explains the 3-volt capacitive sensor, fuse wire, 198-pound spring, and aluminum brake block on FailSafe Lab.",
+    "ig_tiktok_caption": "Push a conductive test probe into a spinning 4,000 RPM carbide table saw — and it vanishes beneath the table in just 5 milliseconds with ZERO cut! Inside sits a tiny 3-volt capacitive signal, a hair-thin fuse wire, a 198-pound spring, and an aluminum brake block that uses the blade's own spin to yank it downward. Would you trust your finger to this? Comment YES or NO.",
+    "hashtags": [
+      "#engineering",
+      "#howitworks",
+      "#sawstop",
+      "#woodworking",
+      "#mechanicalengineering",
+      "#failsafelab"
+    ],
+    "pinned_comment": "Be honest — would you trust your own finger to test this 5-millisecond saw brake? Comment YES or NO",
+    "related_video_slot": "ep21_manual_gearbox_synchro",
+    "schedule_hour": "12:00",
+    "ai_disclosure": false,
+    "youtube_tags": [
+      "how sawstop table saw works",
+      "table saw brake 5 milliseconds",
+      "sawstop capacitive sensor explained",
+      "aluminum brake pawl table saw",
+      "how table saw detects skin",
+      "sawstop hot dog test physics",
+      "woodworking safety engineering",
+      "3d mechanical cutaway animation",
+      "carbide blade angular momentum",
+      "FailSafe Lab"
+    ],
+    "youtube_category_id": "28"
+  },
+  "beats": [
+    {
+      "id": "b01_hook_saw_5ms_stop",
+      "act": "hook",
+      "narration_text": "Push skin into a four thousand RPM table saw and it vanishes in five milliseconds — without leaving a scratch!",
+      "voice_direction": "Fast crisp urgent hook at 1.06x pace; sharp punch on vanishes in five milliseconds.",
+      "camera_preset": "FRAME0_HERO",
+      "scene_key": "saw_5ms_hero_stop",
+      "sfx_cues": [
+        {
+          "name": "servo_hum",
+          "offset_s": 0.1,
+          "gain_db": -6.5,
+          "pan": 0.1
+        },
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 2.3,
+          "gain_db": -3.0,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b02_bolt_opens_cutaway",
+      "act": "hook",
+      "narration_text": "Lift the table, Bolt — no camera or laser is watching. Everything underneath runs on one tiny electric trick!",
+      "voice_direction": "Curious energetic 1.06x pace as Bolt heaves open the tabletop.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "bolt_heaves_tabletop_open",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.15,
+          "gain_db": -6.5,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 1.6,
+          "gain_db": -7.0,
+          "pan": 0.15
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b03_inside_sawstop_exploded",
+      "act": "mechanism",
+      "narration_text": "Look inside. A three-volt sensor monitors the blade, a thin fuse holds a spring, and an aluminum brake waits below.",
+      "voice_direction": "Crisp 1.06x visual reveal tracking left-to-right across the three assemblies.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "sawstop_parts_exploded_3plane",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -7.5,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.1,
+          "gain_db": -7.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b04_wood_vs_skin_capacitance",
+      "act": "mechanism",
+      "narration_text": "Dry wood barely conducts, so the three-volt signal stays steady. Touch wet skin — your body drains the charge instantly!",
+      "voice_direction": "Clear 'aha!' 1.06x contrast between steady dry wood and instant skin drain.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "wood_dry_vs_skin_signal",
+      "sfx_cues": [
+        {
+          "name": "ui_tick",
+          "offset_s": 1.0,
+          "gain_db": -8.0,
+          "pan": -0.15
+        },
+        {
+          "name": "alarm_ping",
+          "offset_s": 3.1,
+          "gain_db": -5.5,
+          "pan": 0.15
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b05_3v_drop_melts_fuse_wire",
+      "act": "mechanism",
+      "narration_text": "In two tenths of a millisecond, the sensor jolts that thin wire — vaporizing the only lock holding the spring.",
+      "voice_direction": "Tight focused 1.06x tension on vaporizing the only lock.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "fuse_wire_burn_macro",
+      "sfx_cues": [
+        {
+          "name": "cable_snap",
+          "offset_s": 1.8,
+          "gain_db": -4.5,
+          "pan": 0.0
+        },
+        {
+          "name": "alarm_ping",
+          "offset_s": 0.5,
+          "gain_db": -7.0,
+          "pan": -0.1
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b06_198lb_spring_fires_pawl",
+      "act": "escalation",
+      "narration_text": "Freed instantly, two hundred pounds of spring tension blasts a solid aluminum block straight into the spinning teeth!",
+      "voice_direction": "Punchy rising 1.08x force on two hundred pounds of spring tension.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "spring_fires_aluminum_pawl",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.9,
+          "gain_db": -5.5,
+          "pan": 0.1
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.2,
+          "gain_db": -4.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b07_carbide_teeth_bite_aluminum",
+      "act": "escalation",
+      "narration_text": "Hard carbide teeth bite deep into soft aluminum, arresting four thousand RPM to a dead stop in three milliseconds.",
+      "voice_direction": "Intense crisp 1.06x slow-motion impact commentary.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "teeth_bite_aluminum_macro",
+      "sfx_cues": [
+        {
+          "name": "friction_screech",
+          "offset_s": 0.8,
+          "gain_db": -4.0,
+          "pan": 0.0
+        },
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 2.0,
+          "gain_db": -3.0,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b08_angular_momentum_pulls_blade_down",
+      "act": "climax",
+      "narration_text": "Here is the twist: the blade's OWN momentum violently yanks the entire hinged pivot down beneath the table!",
+      "voice_direction": "Triumphant crisp 1.08x climax on blade's OWN momentum.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "momentum_drops_blade_climax",
+      "sfx_cues": [
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 1.6,
+          "gain_db": -3.5,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.3,
+          "gain_db": -6.5,
+          "pan": 0.1
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b09_5ms_comparison_bars",
+      "act": "climax",
+      "narration_text": "Sixty times faster than a blink — sacrificing one cheap brake cartridge to leave your skin with zero millimeters cut!",
+      "voice_direction": "Authoritative crisp 1.06x engineering payoff.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "sawstop_comparison_bars",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -8.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.0,
+          "gain_db": -8.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b10_cta_loop",
+      "act": "cta",
+      "narration_text": "Would you trust your own finger to test this saw brake? Follow FailSafe Lab before the next machine breaks — and comment YES or NO.",
+      "voice_direction": "Warm snappy 1.06x cross-platform close with crisp punch on YES or NO.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "verdict_cta_card",
+      "sfx_cues": [
+        {
+          "name": "ui_tick",
+          "offset_s": 0.1,
+          "gain_db": -9.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.08
+    }
+  ]
+}

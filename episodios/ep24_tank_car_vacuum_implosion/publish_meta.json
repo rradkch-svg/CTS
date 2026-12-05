@@ -1,0 +1,51 @@
+{
+  "episode_id": "ep24",
+  "slug": "ep24_tank_car_vacuum_implosion",
+  "channel_name": "FailSafe Lab",
+  "handle": "@FailSafeLab",
+  "language": "en-US",
+  "youtube_title": "Why Steam CRUSHED This Steel Tank Car",
+  "youtube_title_length": 37,
+  "youtube_title_front_load": {
+    "front_loaded": true,
+    "shelf_preview_35": "Why Steam CRUSHED This Steel Tank C",
+    "emphasis_word": "CRUSHED",
+    "emphasis_word_index": 3,
+    "emphasis_end_char": 17,
+    "warnings": []
+  },
+  "youtube_description": "How can cool rain collapse a 30-ton railroad steel tank car like an empty soda can? This 3D physics cutaway explains steam condensation, internal vacuum drop, 14.7 PSI atmospheric crushing force, and vacuum breaker valves on FailSafe Lab.",
+  "youtube_tags": [
+    "railroad tank car vacuum implosion",
+    "why steam crushed steel tank car",
+    "atmospheric pressure crushes steel",
+    "steam condensation vacuum physics",
+    "14.7 psi air pressure explained",
+    "tanker railcar implosion 3d",
+    "vacuum breaker relief valve",
+    "engineering disaster physics",
+    "FailSafe Lab"
+  ],
+  "youtube_tags_budget_chars": 284,
+  "youtube_category_id": "28",
+  "thumbnail_frame_sec": null,
+  "ig_tiktok_caption": "Steam-clean a massive 30-ton railroad steel tank car, seal the top hatch, and let cool rain fall — and the entire half-inch steel shell implodes flat like a soda can! Inside, condensing steam drops pressure near zero while 14.7 PSI of outside air crushes the tank with 700 tons of force. Did you expect air to crush solid steel? Comment YES or NO.",
+  "hashtags": [
+    "#engineering",
+    "#howitworks",
+    "#physics",
+    "#trains",
+    "#vacuumimplosion",
+    "#failsafelab"
+  ],
+  "pinned_comment": "Be honest — did you expect everyday outside air to crush a half-inch steel railcar? Comment YES or NO",
+  "related_video_slot": "ep23_seatbelt_inertia_lock",
+  "schedule_hour": "12:00",
+  "ai_disclosure": false,
+  "youtube_hd_warmup_minutes": 30,
+  "youtube_hide_likes_early_channel": true,
+  "youtube_allow_remix_default": true,
+  "never_delete_stalled_shorts": true,
+  "review_metrics_after_hours": 48,
+  "stayed_to_watch_target_pct": 75.0
+}

@@ -1,0 +1,64 @@
+{
+  "mp4_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep25_carrier_arresting_cable/ep25_carrier_arresting_cable.mp4",
+  "passed": true,
+  "violations": [],
+  "advisories": [],
+  "ffprobe": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "video_codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "duration_s": 72.933,
+    "size_bytes": 17491553,
+    "faststart_moov_before_mdat": true
+  },
+  "ebur128": {
+    "integrated_lufs": -14.6,
+    "lra_lu": 1.9,
+    "true_peak_dbtp": -1.2
+  },
+  "rms_scan": {
+    "min_rms_db": -33.47,
+    "median_rms_db": -17.41,
+    "silence_gap_timestamps_s": [],
+    "silence_gap_count": 0
+  },
+  "visual_standards": {
+    "cover_size": [
+      1080,
+      1920
+    ],
+    "cover_1x1_std": 59.69,
+    "cover_jpg_bytes": 203706,
+    "frame0_qa": {
+      "available": true,
+      "frame0_luma_mean": 50.11,
+      "frame0_std": 45.78,
+      "frame0_hero_lap_var": 586.77,
+      "frame0_shelf_180x320_std": 43.88,
+      "best_thumbnail_frame_sec": 0.5,
+      "best_thumbnail_hero_lap_var": 587.7
+    },
+    "script_format_clean": true
+  },
+  "seo_metadata": {
+    "youtube_title_length": 32,
+    "title_front_load": {
+      "front_loaded": true,
+      "shelf_preview_35": "How One Cable STOPS a 30-Ton Jet",
+      "emphasis_word": "STOPS",
+      "emphasis_word_index": 4,
+      "emphasis_end_char": 19,
+      "warnings": []
+    },
+    "youtube_description_chars": 247,
+    "youtube_tags_count": 9,
+    "youtube_tags_budget_chars": 305,
+    "youtube_category_id": "28"
+  },
+  "reel_watch_stdout": null
+}

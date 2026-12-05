@@ -1,0 +1,79 @@
+{
+  "total_duration_s": 73.31,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook_railcar_implosion",
+      "start_s": 0.05,
+      "end_s": 6.96,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep24_tank_car_vacuum_implosion/cache/tts/b01_hook_railcar_implosion_45239279be57.wav",
+      "narration_text": "How did one cool rainstorm crush a thirty-ton steel railroad tank car flat like an empty aluminum soda can?"
+    },
+    {
+      "id": "b02_bolt_seals_hot_steam_valve",
+      "start_s": 7.1,
+      "end_s": 13.9,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep24_tank_car_vacuum_implosion/cache/tts/b02_bolt_seals_hot_steam_valve_854e38cc8db1.wav",
+      "narration_text": "Hold on, Bolt — crews steam-cleaned the inside at two hundred twelve degrees, then sealed that top hatch shut!"
+    },
+    {
+      "id": "b03_inside_tank_car_exploded",
+      "start_s": 14.04,
+      "end_s": 21.69,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep24_tank_car_vacuum_implosion/cache/tts/b03_inside_tank_car_exploded_c05a94f8ee77.wav",
+      "narration_text": "Slice the tank open. You have thick half-inch steel walls, a sealed top dome, and hot pressurized steam filling every inch."
+    },
+    {
+      "id": "b04_hot_steam_balances_outside_air",
+      "start_s": 21.83,
+      "end_s": 29.04,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep24_tank_car_vacuum_implosion/cache/tts/b04_hot_steam_balances_outside_air_3d547ebbd9d5.wav",
+      "narration_text": "While the steam stays scorching hot, billions of vapor molecules push outward at fifteen PSI — perfectly balancing outside air."
+    },
+    {
+      "id": "b05_cool_rain_condenses_steam",
+      "start_s": 29.18,
+      "end_s": 37.46,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep24_tank_car_vacuum_implosion/cache/tts/b05_cool_rain_condenses_steam_e7dc54c1bc58.wav",
+      "narration_text": "Then cold rain chills the steel roof. Instantly, that hot steam condenses back into liquid water — shrinking sixteen hundred times!"
+    },
+    {
+      "id": "b06_internal_vacuum_drops_near_zero",
+      "start_s": 37.6,
+      "end_s": 44.23,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep24_tank_car_vacuum_implosion/cache/tts/b06_internal_vacuum_drops_near_zero_a50d4ab6f0ab.wav",
+      "narration_text": "With the hatch bolted tight, no fresh air can enter — internal pressure plunges from fifteen PSI down toward zero!"
+    },
+    {
+      "id": "b07_atmosphere_crushes_steel_shell",
+      "start_s": 44.37,
+      "end_s": 51.65,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep24_tank_car_vacuum_implosion/cache/tts/b07_atmosphere_crushes_steel_shell_7869b632e1e9.wav",
+      "narration_text": "Vacuum does not suck! Everyday outside air slams every square inch of that cylinder with over seven hundred tons of force!"
+    },
+    {
+      "id": "b08_vacuum_breaker_valve_fix",
+      "start_s": 51.79,
+      "end_s": 58.16,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep24_tank_car_vacuum_implosion/cache/tts/b08_vacuum_breaker_valve_fix_1733ee760993.wav",
+      "narration_text": "One spring-loaded vacuum breaker valve stops the collapse — popping inward automatically to let air equalize pressure safely!"
+    },
+    {
+      "id": "b09_implosion_comparison_bars",
+      "start_s": 58.3,
+      "end_s": 65.92,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep24_tank_car_vacuum_implosion/cache/tts/b09_implosion_comparison_bars_5a128087606e.wav",
+      "narration_text": "Just fifteen PSI of invisible air across a giant shell equals seven hundred tons — unless one tiny valve stays unblocked!"
+    },
+    {
+      "id": "b10_cta_loop",
+      "start_s": 66.06,
+      "end_s": 72.48,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep24_tank_car_vacuum_implosion/cache/tts/b10_cta_loop_4be04d7e781b.wav",
+      "narration_text": "Did you expect everyday air to crush solid steel? Follow FailSafe Lab before the next machine breaks — and comment YES or NO."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep24_tank_car_vacuum_implosion/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep24_tank_car_vacuum_implosion/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep24_tank_car_vacuum_implosion/narration_envelope.npy"
+}

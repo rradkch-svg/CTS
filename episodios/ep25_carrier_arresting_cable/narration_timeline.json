@@ -1,0 +1,79 @@
+{
+  "total_duration_s": 72.95,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook_carrier_cable_catch",
+      "start_s": 0.05,
+      "end_s": 8.27,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep25_carrier_arresting_cable/cache/tts/b01_hook_carrier_cable_catch_0c3d04be430f.wav",
+      "narration_text": "A thirty-ton fighter jet slams onto a ship at one hundred fifty miles per hour — and ONE steel cable stops it in two seconds!"
+    },
+    {
+      "id": "b02_bolt_full_throttle_mystery",
+      "start_s": 8.41,
+      "end_s": 15.34,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep25_carrier_arresting_cable/cache/tts/b02_bolt_full_throttle_mystery_a1b7dbd4e28a.wav",
+      "narration_text": "Signal the landing, Bolt — the pilot actually slams FULL throttle on touchdown! Why speed up when trying to stop?"
+    },
+    {
+      "id": "b03_below_deck_arresting_exploded",
+      "start_s": 15.48,
+      "end_s": 22.78,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep25_carrier_arresting_cable/cache/tts/b03_below_deck_arresting_exploded_91cd5755e5a0.wav",
+      "narration_text": "Look under the flight deck. That wire is only the surface tip of giant steel pulleys and a massive hydraulic brake cylinder."
+    },
+    {
+      "id": "b04_tailhook_snags_three_wire",
+      "start_s": 22.92,
+      "end_s": 30.73,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep25_carrier_arresting_cable/cache/tts/b04_tailhook_snags_three_wire_5ed56d42c635.wav",
+      "narration_text": "If the tailhook misses all four wires, full power lets the jet fly away. Catch wire three, and steel sheaves spin to life!"
+    },
+    {
+      "id": "b05_pulleys_drive_hydraulic_ram",
+      "start_s": 30.87,
+      "end_s": 37.35,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep25_carrier_arresting_cable/cache/tts/b05_pulleys_drive_hydraulic_ram_7ee983b62c7d.wav",
+      "narration_text": "As the jet yanks three hundred feet of cable, twelve stacked pulleys compress a forty-foot hydraulic ram below deck!"
+    },
+    {
+      "id": "b06_tapered_valve_meters_fluid",
+      "start_s": 37.49,
+      "end_s": 44.78,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep25_carrier_arresting_cable/cache/tts/b06_tapered_valve_meters_fluid_8571a5ab277c.wav",
+      "narration_text": "Inside, high-pressure fluid blasts through a computer-set valve calibrated to the jet's exact weight — soaking up energy smoothly!"
+    },
+    {
+      "id": "b07_smooth_4g_stop_no_snap",
+      "start_s": 44.92,
+      "end_s": 51.76,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep25_carrier_arresting_cable/cache/tts/b07_smooth_4g_stop_no_snap_58027f815c2f.wav",
+      "narration_text": "A rigid cable would rip the jet in half. Hydraulic resistance holds a steady four-G deceleration without snapping steel!"
+    },
+    {
+      "id": "b08_jet_stops_300ft_climax",
+      "start_s": 51.9,
+      "end_s": 58.44,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep25_carrier_arresting_cable/cache/tts/b08_jet_stops_300ft_climax_2366203f416a.wav",
+      "narration_text": "In just two seconds and three hundred feet, the thirty-ton jet halts dead — and the cable rewinds for the next landing!"
+    },
+    {
+      "id": "b09_carrier_comparison_bars",
+      "start_s": 58.58,
+      "end_s": 65.38,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep25_carrier_arresting_cable/cache/tts/b09_carrier_comparison_bars_964c4d12a744.wav",
+      "narration_text": "Normal jets need six thousand feet of concrete. Below-deck hydraulics shrink that entire runway down to three hundred feet!"
+    },
+    {
+      "id": "b10_cta_loop",
+      "start_s": 65.52,
+      "end_s": 72.12,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep25_carrier_arresting_cable/cache/tts/b10_cta_loop_a8fc1e2bd4f4.wav",
+      "narration_text": "Would you have the nerve to land a fighter jet on that deck? Follow FailSafe Lab before the next machine breaks — and comment YES or NO."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep25_carrier_arresting_cable/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep25_carrier_arresting_cable/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep25_carrier_arresting_cable/narration_envelope.npy"
+}

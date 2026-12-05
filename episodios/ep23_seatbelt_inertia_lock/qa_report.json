@@ -1,0 +1,64 @@
+{
+  "mp4_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep23_seatbelt_inertia_lock/ep23_seatbelt_inertia_lock.mp4",
+  "passed": true,
+  "violations": [],
+  "advisories": [],
+  "ffprobe": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "video_codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "duration_s": 66.5,
+    "size_bytes": 16201393,
+    "faststart_moov_before_mdat": true
+  },
+  "ebur128": {
+    "integrated_lufs": -14.6,
+    "lra_lu": 2.1,
+    "true_peak_dbtp": -1.3
+  },
+  "rms_scan": {
+    "min_rms_db": -34.89,
+    "median_rms_db": -17.84,
+    "silence_gap_timestamps_s": [],
+    "silence_gap_count": 0
+  },
+  "visual_standards": {
+    "cover_size": [
+      1080,
+      1920
+    ],
+    "cover_1x1_std": 56.33,
+    "cover_jpg_bytes": 211955,
+    "frame0_qa": {
+      "available": true,
+      "frame0_luma_mean": 47.14,
+      "frame0_std": 43.94,
+      "frame0_hero_lap_var": 712.56,
+      "frame0_shelf_180x320_std": 41.78,
+      "best_thumbnail_frame_sec": 0.5,
+      "best_thumbnail_hero_lap_var": 711.39
+    },
+    "script_format_clean": true
+  },
+  "seo_metadata": {
+    "youtube_title_length": 40,
+    "title_front_load": {
+      "front_loaded": true,
+      "shelf_preview_35": "How a Seatbelt LOCKS Without Any Se",
+      "emphasis_word": "LOCKS",
+      "emphasis_word_index": 4,
+      "emphasis_end_char": 20,
+      "warnings": []
+    },
+    "youtube_description_chars": 233,
+    "youtube_tags_count": 9,
+    "youtube_tags_budget_chars": 283,
+    "youtube_category_id": "28"
+  },
+  "reel_watch_stdout": null
+}

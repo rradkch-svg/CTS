@@ -1,0 +1,277 @@
+{
+  "episode_id": "ep26",
+  "slug": "ep26_chainsaw_kickback_brake",
+  "title": "How a Chainsaw STOPS in 0.06 Seconds",
+  "hook_text": "CHAIN KICKS BACK — STOPS DEAD!",
+  "cta_text": "Comment YES or NO",
+  "bpm": 116,
+  "cover_headline": [
+    "50 MPH CHAIN KICKBACK.",
+    "STOPS IN 0.06 SEC!"
+  ],
+  "publish_meta": {
+    "youtube_title": "How a Chainsaw STOPS in 0.06 Seconds",
+    "youtube_description": "How does a chainsaw inertia chain brake stop a 50-mph cutting chain in 0.06 seconds during violent kickback? This 3D mechanical cutaway explains the front handguard lever, knee-joint spring, and steel brake band clamping the clutch drum on FailSafe Lab.",
+    "ig_tiktok_caption": "Touch the top nose of a spinning chainsaw to a log and the bar rockets upward at your face faster than you can react! Yet inside the housing sits a spring-loaded steel brake band that clamps the spinning clutch drum dead in just 0.06 seconds — triggered purely by kickback inertia! Have you ever felt saw kickback? Comment YES or NO.",
+    "hashtags": [
+      "#engineering",
+      "#howitworks",
+      "#chainsaw",
+      "#woodworking",
+      "#mechanicalengineering",
+      "#failsafelab"
+    ],
+    "pinned_comment": "Have you ever experienced chainsaw kickback in real life? Comment YES or NO",
+    "related_video_slot": "ep22_table_saw_5ms_brake",
+    "schedule_hour": "12:00",
+    "ai_disclosure": false,
+    "youtube_tags": [
+      "how chainsaw chain brake works",
+      "chainsaw kickback inertia brake",
+      "chainsaw clutch drum steel band",
+      "why chainsaw stops in 0.06 seconds",
+      "chainsaw safety engineering cutaway",
+      "centrifugal clutch chainsaw explained",
+      "kickback zone chainsaw bar nose",
+      "3d mechanical animation shorts",
+      "FailSafe Lab"
+    ],
+    "youtube_category_id": "28"
+  },
+  "beats": [
+    {
+      "id": "b01_hook_chainsaw_kickback_stop",
+      "act": "hook",
+      "narration_text": "Touch the upper nose of a spinning chainsaw to wood and it rockets back at your face — unless one steel band stops it in sixty milliseconds!",
+      "voice_direction": "Fast crisp urgent hook at 1.06x pace; sharp punch on stops it in sixty milliseconds.",
+      "camera_preset": "FRAME0_HERO",
+      "scene_key": "chainsaw_kickback_hero",
+      "sfx_cues": [
+        {
+          "name": "servo_hum",
+          "offset_s": 0.1,
+          "gain_db": -6.0,
+          "pan": 0.0
+        },
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 2.4,
+          "gain_db": -3.0,
+          "pan": 0.1
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b02_bolt_kickback_zone_demo",
+      "act": "hook",
+      "narration_text": "Watch the upper tip, Bolt! When those top teeth dig in instead of slicing, rotational torque flings the whole bar upward!",
+      "voice_direction": "Curious alert 1.06x pace showing Bolt gripping the chainsaw handles.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "bolt_holds_chainsaw_kickback_zone",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.2,
+          "gain_db": -7.0,
+          "pan": 0.0
+        },
+        {
+          "name": "friction_screech",
+          "offset_s": 1.9,
+          "gain_db": -5.5,
+          "pan": 0.1
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b03_inside_chain_brake_exploded",
+      "act": "mechanism",
+      "narration_text": "Pop the side cover off. Inside sit three key parts: a weighted front handguard, a cocked coil spring, and a steel brake band.",
+      "voice_direction": "Crisp 1.06x visual reveal tracking across the three chain-brake parts.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "chain_brake_parts_exploded_3plane",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -7.5,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.0,
+          "gain_db": -7.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b04_normal_cut_band_clears_drum",
+      "act": "mechanism",
+      "narration_text": "During normal cutting, the steel band sits open around the spinning clutch drum — letting the chain scream at fifty miles per hour.",
+      "voice_direction": "Clear 'aha!' 1.06x explanation of normal free-spinning clearance.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "brake_band_open_free_spin",
+      "sfx_cues": [
+        {
+          "name": "servo_hum",
+          "offset_s": 0.3,
+          "gain_db": -7.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.1,
+          "gain_db": -8.0,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b05_kickback_snaps_inertia_guard",
+      "act": "mechanism",
+      "narration_text": "The instant kickback jerks the saw upward, inertia snaps the weighted front handguard forward — even if your wrist never touches it!",
+      "voice_direction": "Urgent dramatic 1.06x pace on inertia snaps the weighted front handguard forward.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "inertia_guard_snaps_forward",
+      "sfx_cues": [
+        {
+          "name": "metal_clank",
+          "offset_s": 1.3,
+          "gain_db": -4.5,
+          "pan": -0.1
+        },
+        {
+          "name": "alarm_ping",
+          "offset_s": 2.1,
+          "gain_db": -6.0,
+          "pan": 0.1
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b06_overcenter_spring_snaps_toggle",
+      "act": "escalation",
+      "narration_text": "That tiny tilt flips an over-center knee toggle past dead center — unleashing a coiled brake spring with explosive speed!",
+      "voice_direction": "Punchy rising 1.08x force on unleashing a coiled brake spring.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "toggle_spring_unleashes_band",
+      "sfx_cues": [
+        {
+          "name": "cable_snap",
+          "offset_s": 1.2,
+          "gain_db": -4.5,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.1,
+          "gain_db": -4.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b07_steel_band_strangles_clutch_drum",
+      "act": "escalation",
+      "narration_text": "Instantly, the steel band strangles the outer clutch drum tight — locking the chain sprocket dead while the engine safely slips!",
+      "voice_direction": "Intense crisp 1.06x slow-motion clamping commentary.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "steel_band_clamps_clutch_macro",
+      "sfx_cues": [
+        {
+          "name": "friction_screech",
+          "offset_s": 0.8,
+          "gain_db": -4.0,
+          "pan": 0.0
+        },
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 2.0,
+          "gain_db": -3.0,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b08_chain_dead_in_60ms_climax",
+      "act": "climax",
+      "narration_text": "In six hundredths of a second — five times faster than human reaction — the deadly chain halts completely before reaching you!",
+      "voice_direction": "Triumphant crisp 1.08x climax on halts completely.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "chainsaw_stopped_60ms_climax",
+      "sfx_cues": [
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 1.2,
+          "gain_db": -3.5,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.2,
+          "gain_db": -7.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b09_chainsaw_comparison_bars",
+      "act": "climax",
+      "narration_text": "No battery, no sensor — just a weighted lever and one spring-loaded steel strap turning violent kickback into an instant stop!",
+      "voice_direction": "Authoritative crisp 1.06x mechanical safety payoff.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "chainsaw_comparison_bars",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -8.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.0,
+          "gain_db": -8.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b10_cta_loop",
+      "act": "cta",
+      "narration_text": "Have you ever felt a chainsaw kick back in real life? Follow FailSafe Lab before the next machine breaks — and comment YES or NO.",
+      "voice_direction": "Warm snappy 1.06x cross-platform close with crisp punch on YES or NO.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "verdict_cta_card",
+      "sfx_cues": [
+        {
+          "name": "ui_tick",
+          "offset_s": 0.1,
+          "gain_db": -9.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.08
+    }
+  ]
+}
