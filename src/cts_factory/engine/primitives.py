@@ -884,8 +884,12 @@ def draw_anchored_label(
     anchor_pt: tuple[int, int] | None = None,
     min_x: int = 48,
     max_x: int = 852,
+    anim_p: float = 1.0,
 ) -> tuple[int, int, int, int]:
-    """High-contrast 2D callout plate strictly clamped inside safe zone x=48..852, with optional leader line to 3D point."""
+    """High-contrast 2D callout plate strictly clamped inside safe zone x=48..852, with optional leader line & spring entry."""
+    p = max(0.0, min(1.25, float(anim_p)))
+    if p <= 0.02:
+        return (min_x, max(240, cy), min_x, max(240, cy))
     f = load_font(font_path, size)
     txt = text.strip().upper()
     bb = draw.textbbox((0, 0), txt, font=f)
@@ -893,18 +897,23 @@ def draw_anchored_label(
     pad_x, pad_y = 14, 9
     w_box = tw + 2 * pad_x
     h_box = th + 2 * pad_y
+    slide_dy = int(round((1.0 - p) * 26.0)) if abs(p - 1.0) > 1e-3 else 0
     x0 = int(max(min_x, min(cx - w_box // 2, max_x - w_box)))
-    y0 = int(max(240, min(cy - h_box // 2, 1340 - h_box)))
+    y0 = int(max(240, min(cy - h_box // 2 + slide_dy, 1340 - h_box)))
     x1, y1 = x0 + w_box, y0 + h_box
     bcx, bcy = (x0 + x1) // 2, (y0 + y1) // 2
 
     if anchor_pt is not None:
         ax, ay = int(anchor_pt[0]), int(anchor_pt[1])
-        # Connect leader line from nearest box edge to 3D anchor dot
+        # Connect leader line from nearest box edge to 3D anchor dot (progressively traces in during entry!)
         ex = x0 if ax < x0 else (x1 if ax > x1 else bcx)
         ey = y0 if ay < y0 else (y1 if ay > y1 else bcy)
-        draw.line([(ax, ay), (ex, ey)], fill=color, width=3)
-        draw.ellipse([ax - 7, ay - 7, ax + 7, ay + 7], fill=color, outline=(10, 14, 24), width=2)
+        line_f = max(0.0, min(1.0, p))
+        lx = int(round(ax + (ex - ax) * line_f))
+        ly = int(round(ay + (ey - ay) * line_f))
+        draw.line([(ax, ay), (lx, ly)], fill=color, width=3)
+        dot_r = max(4, int(round(7 * min(1.15, p))))
+        draw.ellipse([ax - dot_r, ay - dot_r, ax + dot_r, ay + dot_r], fill=color, outline=(10, 14, 24), width=2)
 
     draw.rounded_rectangle([x0 + 3, y0 + 4, x1 + 3, y1 + 4], radius=10, fill=(4, 7, 14))
     draw.rounded_rectangle([x0, y0, x1, y1], radius=10, fill=(14, 20, 34), outline=color, width=3)

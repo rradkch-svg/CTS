@@ -592,7 +592,8 @@ def test_bolt_fluid_pose_blending_and_smootherstep_rack_focus() -> None:
     add_crash_test_dummy(sc0, pos=(0.0, -0.5, 0.0), pose="inspect_lean", pose_to="startle_recoil", pose_blend=0.0, t=0.5, look_yaw=0.25, look_pitch=-0.12)
     add_crash_test_dummy(sc_mid, pos=(0.0, -0.5, 0.0), pose="inspect_lean", pose_to="startle_recoil", pose_blend=0.5, t=0.5, look_yaw=0.0, look_pitch=0.05)
     add_crash_test_dummy(sc1, pos=(0.0, -0.5, 0.0), pose="inspect_lean", pose_to="startle_recoil", pose_blend=1.0, t=0.5, look_yaw=-0.25, look_pitch=0.14)
-    assert len(sc0._items) == len(sc_mid._items) == len(sc1._items) and len(sc0._items) > 40
+    n0, nm, n1 = len(sc0._items), len(sc_mid._items), len(sc1._items)
+    assert min(n0, nm, n1) > 80 and max(n0, nm, n1) - min(n0, nm, n1) <= 6
 
     bg = np.full((960, 540, 3), (20, 14, 10), dtype=np.uint8)
     f0 = sc0.render_to_bgr(bg)

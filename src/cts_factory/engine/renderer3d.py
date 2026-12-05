@@ -96,6 +96,69 @@ class Camera3D:
         return max(float(c[2]), 0.08)
 
 
+_SPHERE_L1 = _normalize(np.array([-0.44, 0.64, 0.63], dtype=np.float32))
+_SPHERE_L2 = _normalize(np.array([0.74, -0.22, 0.42], dtype=np.float32))
+_SPHERE_L3 = _normalize(np.array([0.10, -0.85, 0.35], dtype=np.float32))
+_SPHERE_H1 = _normalize(_SPHERE_L1 + np.array([0.0, 0.0, 1.0], dtype=np.float32))
+
+
+def _shade_normals_hdri_bgr(
+    nx: np.ndarray,
+    ny: np.ndarray,
+    nz: np.ndarray,
+    r2: np.ndarray,
+    rgb: tuple[int, int, int],
+    metallic: float = 0.35,
+    rim_rgb: tuple[int, int, int] = (80, 220, 255),
+    emissive: float = 0.0,
+) -> np.ndarray:
+    """Vectorized per-pixel Studio Dual-Softbox HDRI + Clearcoat Phong + Fresnel shader (returns float32 BGR)."""
+    mt = float(np.clip(metallic, 0.0, 1.0))
+    em = float(np.clip(emissive, 0.0, 1.0))
+
+    # Half-Lambert studio wrap shading for silky Pixar-grade tonal rolloff
+    ndotl1 = np.clip((nx * _SPHERE_L1[0] + ny * _SPHERE_L1[1] + nz * _SPHERE_L1[2]) * 0.60 + 0.40, 0.0, 1.0) ** 1.38
+    ndotl2 = np.clip(nx * _SPHERE_L2[0] + ny * _SPHERE_L2[1] + nz * _SPHERE_L2[2], 0.0, 1.0)
+    ndotl3 = np.clip(nx * _SPHERE_L3[0] + ny * _SPHERE_L3[1] + nz * _SPHERE_L3[2], 0.0, 1.0)
+
+    # True studio reflection vector R = 2*(N.V)*N - V (V = (0, 0, 1) in sprite space)
+    rx = 2.0 * nz * nx
+    ry = 2.0 * nz * ny
+
+    # Dual studio HDRI softboxes + metallic horizon contrast band
+    softbox_key = np.exp(-(((rx + 0.36) ** 2) / 0.17 + ((ry - 0.64) ** 2) / 0.085))
+    softbox_rim = np.exp(-(((rx - 0.70) ** 2) / 0.16 + ((ry - 0.22) ** 2) / 0.26))
+    horizon_dark = np.exp(-((ry + 0.06) ** 2) / 0.055) * (0.28 * mt)
+
+    ndoth = np.clip(nx * _SPHERE_H1[0] + ny * _SPHERE_H1[1] + nz * _SPHERE_H1[2], 0.0, 1.0)
+    spec_broad = (ndoth ** (9.0 + 14.0 * mt)) * (0.18 + 0.34 * mt)
+    spec_coat = (ndoth ** 68.0) * (0.42 + 0.38 * mt) + softbox_key * (0.22 + 0.24 * mt)
+    fresnel = (np.clip(1.0 - nz, 0.0, 1.0) ** 2.55) * (0.42 + 0.28 * mt)
+
+    base = np.array([rgb[2], rgb[1], rgb[0]], dtype=np.float32)  # BGR
+    rim = np.array([rim_rgb[2], rim_rgb[1], rim_rgb[0]], dtype=np.float32)
+    cool_fill = np.array([178.0, 132.0, 66.0], dtype=np.float32)
+    floor_bounce = np.array([98.0, 74.0, 48.0], dtype=np.float32)
+    soft_cyan = np.array([235.0, 212.0, 165.0], dtype=np.float32)
+
+    amb = 0.15 + 0.72 * em
+    lit = amb + (0.96 - 0.30 * em) * ndotl1
+    # Metallic albedo tint on broad specular; crisp neutral white on clearcoat softbox
+    spec_tint = base * mt + 190.0 * (1.0 - mt)
+    col = (
+        base[None, None, :] * (lit * (1.0 - horizon_dark))[:, :, None]
+        + cool_fill[None, None, :] * (0.20 * ndotl2[:, :, None])
+        + floor_bounce[None, None, :] * (0.15 * ndotl3[:, :, None])
+        + spec_tint[None, None, :] * spec_broad[:, :, None]
+        + 255.0 * spec_coat[:, :, None]
+        + soft_cyan[None, None, :] * (softbox_rim * (0.16 + 0.20 * mt))[:, :, None]
+        + rim[None, None, :] * fresnel[:, :, None]
+    )
+    edge_ao = np.clip((r2 - 0.87) / 0.13, 0.0, 1.0)
+    col *= (1.0 - 0.26 * edge_ao[:, :, None])
+    return np.clip(col, 0.0, 255.0)
+
+
 @lru_cache(maxsize=128)
 def _shaded_sphere_sprite(
     rgb: tuple[int, int, int],
@@ -104,7 +167,7 @@ def _shaded_sphere_sprite(
     rim_rgb: tuple[int, int, int] = (80, 220, 255),
     emissive: float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Per-pixel studio clearcoat Phong + dual rim-lit 3D sphere sprite (BGR + float alpha)."""
+    """Per-pixel studio HDRI Dual-Softbox clearcoat Phong + Fresnel rim 3D sphere sprite (BGR + float alpha)."""
     r = max(8, radius_bin)
     size = r * 2 + 2
     yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
@@ -114,44 +177,430 @@ def _shaded_sphere_sprite(
     inside = r2 <= 1.0
     nz = np.sqrt(np.maximum(0.0, 1.0 - r2))
 
-    # 3-point cinema studio rig: soft top-left key, warm floor bounce, sharp cyan Fresnel rim
-    L1 = _normalize(np.array([-0.44, 0.64, 0.63], dtype=np.float32))
-    L2 = _normalize(np.array([0.74, -0.22, 0.42], dtype=np.float32))
-    L3 = _normalize(np.array([0.10, -0.85, 0.35], dtype=np.float32))  # subtle studio floor bounce
-    H1 = _normalize(L1 + np.array([0.0, 0.0, 1.0], dtype=np.float32))
-
-    # Half-Lambert wrap shading for ultra-smooth Pixar-like rolloff (never harsh chalky terminator!)
-    ndotl1 = np.clip((nx * L1[0] + ny * L1[1] + nz * L1[2]) * 0.62 + 0.38, 0.0, 1.0) ** 1.35
-    ndotl2 = np.clip(nx * L2[0] + ny * L2[1] + nz * L2[2], 0.0, 1.0)
-    ndotl3 = np.clip(nx * L3[0] + ny * L3[1] + nz * L3[2], 0.0, 1.0)
-
-    # Dual specular lobe: broad metallic sheen + tight glossy clearcoat hotspot!
-    ndoth = np.clip(nx * H1[0] + ny * H1[1] + nz * H1[2], 0.0, 1.0)
-    spec_broad = (ndoth ** (10.0 + 14.0 * metallic)) * (0.20 + 0.35 * metallic)
-    spec_coat = (ndoth ** 64.0) * (0.45 + 0.40 * metallic)
-    fresnel = (np.clip(1.0 - nz, 0.0, 1.0) ** 2.4) * (0.45 + 0.25 * metallic)
-
-    base = np.array([rgb[2], rgb[1], rgb[0]], dtype=np.float32)  # BGR
-    rim = np.array([rim_rgb[2], rim_rgb[1], rim_rgb[0]], dtype=np.float32)
-    cool_fill = np.array([170.0, 125.0, 62.0], dtype=np.float32)
-    floor_bounce = np.array([95.0, 70.0, 42.0], dtype=np.float32)
-
-    amb = 0.16 + 0.72 * emissive
-    col = (
-        base[None, None, :] * (amb + (0.95 - 0.30 * emissive) * ndotl1[:, :, None])
-        + cool_fill[None, None, :] * (0.22 * ndotl2[:, :, None])
-        + floor_bounce[None, None, :] * (0.14 * ndotl3[:, :, None])
-        + (base[None, None, :] * 0.4 + 153.0) * spec_broad[:, :, None]
-        + 255.0 * spec_coat[:, :, None]
-        + rim[None, None, :] * fresnel[:, :, None]
-    )
-    # Soft dark ambient-occlusion rim darkening (subtle, zero cartoon black border)
-    edge_ao = np.clip((r2 - 0.88) / 0.12, 0.0, 1.0)
-    col *= (1.0 - 0.28 * edge_ao[:, :, None])
-
+    col = _shade_normals_hdri_bgr(nx, ny, nz, r2, rgb, metallic=metallic, rim_rgb=rim_rgb, emissive=emissive)
     dist = np.sqrt(r2)
     alpha = np.clip((1.0 - dist) * r * 1.15 + 0.5, 0.0, 1.0) * inside.astype(np.float32)
-    return np.clip(col, 0, 255).astype(np.uint8), alpha.astype(np.float32)
+    return col.astype(np.uint8), alpha.astype(np.float32)
+
+
+def _render_capsule_pixel(
+    canvas_bgr: np.ndarray,
+    fg_mask: np.ndarray,
+    z_buf_q: np.ndarray | None,
+    u0: float,
+    v0: float,
+    pr0: float,
+    z0: float,
+    u1: float,
+    v1: float,
+    pr1: float,
+    z1: float,
+    rgb: tuple[int, int, int],
+    metallic: float = 0.38,
+    rim_rgb: tuple[int, int, int] = (80, 220, 255),
+    emissive: float = 0.0,
+) -> None:
+    """True per-pixel analytical 3D tapered capsule shader (seamless clearcoat shading matching spheres!)."""
+    H, W = canvas_bgr.shape[:2]
+    max_r = max(pr0, pr1)
+    if max_r < 1.5:
+        return
+    pad = int(math.ceil(max_r)) + 3
+    x0 = max(0, int(math.floor(min(u0, u1))) - pad)
+    y0 = max(0, int(math.floor(min(v0, v1))) - pad)
+    x1 = min(W, int(math.ceil(max(u0, u1))) + pad + 1)
+    y1 = min(H, int(math.ceil(max(v0, v1))) + pad + 1)
+    if x1 <= x0 + 1 or y1 <= y0 + 1:
+        return
+
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    dx = float(u1 - u0)
+    dy = float(v1 - v0)
+    seg_len2 = dx * dx + dy * dy
+    if seg_len2 < 1e-3:
+        t_param = np.zeros_like(xx)
+    else:
+        t_param = np.clip(((xx - u0) * dx + (yy - v0) * dy) / seg_len2, 0.0, 1.0)
+
+    cx = u0 + t_param * dx
+    cy = v0 + t_param * dy
+    rad = np.maximum(1.2, pr0 + t_param * (pr1 - pr0))
+    nx = (xx - cx) / rad
+    ny = -((yy - cy) / rad)
+    r2 = nx * nx + ny * ny
+    inside = r2 <= 1.0
+    if not bool(np.any(inside)):
+        return
+    nz = np.sqrt(np.maximum(0.0, 1.0 - r2))
+
+    # Subtle 3D axial tilt shading so capsules receding into depth show natural longitudinal light falloff
+    dz_cam = float(z1 - z0)
+    seg_len = math.sqrt(seg_len2)
+    if seg_len > 2.0 and abs(dz_cam) > 0.02:
+        # Blend slight axial depth cue along the capsule spine without flattening cylindrical curvature
+        tilt_z = float(np.clip(-dz_cam / max(0.35, abs(dz_cam) + 0.85), -0.35, 0.35))
+        ax_u = dx / seg_len
+        ax_v = -dy / seg_len
+        body_mask = ((t_param > 0.02) & (t_param < 0.98)).astype(np.float32)
+        nx_s = nx + ax_u * tilt_z * 0.28 * body_mask
+        ny_s = ny + ax_v * tilt_z * 0.28 * body_mask
+        inv_m = 1.0 / np.maximum(1e-5, np.sqrt(nx_s * nx_s + ny_s * ny_s + nz * nz))
+        nx_s *= inv_m
+        ny_s *= inv_m
+        nz_s = nz * inv_m
+    else:
+        nx_s, ny_s, nz_s = nx, ny, nz
+
+    col = _shade_normals_hdri_bgr(nx_s, ny_s, nz_s, r2, rgb, metallic=metallic, rim_rgb=rim_rgb, emissive=emissive)
+    dist = np.sqrt(r2)
+    alpha = np.clip((1.0 - dist) * rad * 1.15 + 0.5, 0.0, 1.0) * inside.astype(np.float32)
+    a3 = alpha[:, :, None]
+    roi = canvas_bgr[y0:y1, x0:x1].astype(np.float32)
+    canvas_bgr[y0:y1, x0:x1] = (col * a3 + roi * (1.0 - a3)).astype(np.uint8)
+
+    fg_roi = fg_mask[y0:y1, x0:x1]
+    fg_roi[alpha > 0.45] = 255
+
+    if z_buf_q is not None and min(z0, z1) < 45.0:
+        qh, qw = z_buf_q.shape[:2]
+        qx0, qy0 = max(0, x0 // 4), max(0, y0 // 4)
+        qx1, qy1 = min(qw, (x1 + 3) // 4), min(qh, (y1 + 3) // 4)
+        if qx1 > qx0 and qy1 > qy0:
+            qyy, qxx = np.mgrid[qy0:qy1, qx0:qx1].astype(np.float32) * 4.0 + 1.5
+            qt = np.clip(((qxx - u0) * dx + (qyy - v0) * dy) / max(seg_len2, 1e-3), 0.0, 1.0)
+            qrad = np.maximum(2.0, pr0 + qt * (pr1 - pr0))
+            qd2 = ((qxx - (u0 + qt * dx)) ** 2 + (qyy - (v0 + qt * dy)) ** 2) / (qrad * qrad)
+            q_hit = qd2 <= 1.05
+            if bool(np.any(q_hit)):
+                qz = (z0 + qt * (z1 - z0)).astype(np.float32)
+                z_roi = z_buf_q[qy0:qy1, qx0:qx1]
+                z_roi[q_hit] = qz[q_hit]
+
+
+def _smin_poly(a: np.ndarray, b: np.ndarray, k: float) -> np.ndarray:
+    """C1-smooth polynomial minimum for seamless organic/robotic SDF blending."""
+    h = np.maximum(k - np.abs(a - b), 0.0) / k
+    return np.minimum(a, b) - h * h * (k * 0.25)
+
+
+def _smax_smooth(a: np.ndarray, b: np.ndarray, eps: float = 0.06) -> np.ndarray:
+    """C-infinity smooth maximum (zero derivative kinks for liquid-smooth HDRI clearcoat reflections)."""
+    diff = a - b
+    return 0.5 * (a + b + np.sqrt(diff * diff + eps))
+
+
+def _sdf_sculpted_torso_parts(
+    x: np.ndarray,
+    y: np.ndarray,
+    z: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Fast C-infinity algebraic 3D SDF for BOLT's unified lean-sturdy chest, sleek titanium waist & compact pelvis."""
+    # Smooth abs eliminates any derivative kink across x=0 or z=0 symmetry planes!
+    ax = np.sqrt(x * x + 2.5e-4)
+    az = np.sqrt(z * z + 2.5e-4)
+
+    # 1. Unified lean-sturdy rounded-rectangular / soft-ellipsoidal upper chest (y in [0.20, 0.77])
+    # Slightly fuller smooth rounded upper chest mass, gently tapering to a slim agile waist (ZERO muscle lines, ZERO V-wings!)
+    t_c = np.clip((y - 0.20) / 0.57, 0.0, 1.0)
+    t_curve = np.sqrt(t_c + 1e-4) * (0.55 + 0.45 * t_c)
+    rx_c = 0.200 + 0.118 * t_curve  # 0.200 at waist -> 0.318 sleek sturdy upper chest
+    rz_c = 0.172 + 0.064 * t_curve  # 0.172 at waist -> 0.236 sleek front-to-back depth
+    ux_c = ax / rx_c
+    uz_c = az / rz_c
+    # C-infinity smooth super-ellipse (zero diagonal normal kinks -> liquid-smooth softbox reflection!)
+    q_xz_c = 0.78 * np.sqrt(ux_c * ux_c + uz_c * uz_c + 1e-6) + 0.22 * _smax_smooth(ux_c, uz_c, 0.08)
+    q_y_c = np.sqrt(((y - 0.485) / 0.285) ** 2 + 2.5e-4)
+    q_c = 0.70 * np.sqrt(q_xz_c * q_xz_c + q_y_c * q_y_c + 1e-6) + 0.30 * _smax_smooth(q_xz_c, q_y_c, 0.10)
+    d_chest = (q_c - 1.0) * np.minimum(rz_c, 0.26) * 0.78
+
+    # 2. Sleek recessed dark anodized titanium articulated waist band (y in [0.065, 0.235])
+    ux_w = ax / 0.176
+    uz_w = az / 0.154
+    q_xz_w = 0.85 * np.sqrt(ux_w * ux_w + uz_w * uz_w + 1e-6) + 0.15 * _smax_smooth(ux_w, uz_w, 0.08)
+    q_y_w = np.sqrt(((y - 0.150) / 0.088) ** 2 + 2.5e-4)
+    q_w = 0.66 * np.sqrt(q_xz_w * q_xz_w + q_y_w * q_y_w + 1e-6) + 0.34 * _smax_smooth(q_xz_w, q_y_w, 0.08)
+    d_waist = (q_w - 1.0) * 0.115
+
+    # 3. Compact rounded yellow pelvic / hip cradle (y in [-0.175, +0.095])
+    t_p = np.clip((y + 0.175) / 0.27, 0.0, 1.0)
+    tp_curve = np.sqrt(t_p + 1e-4) * (0.65 + 0.35 * t_p)
+    rx_p = 0.116 + 0.106 * tp_curve  # 0.222 compact hip rim -> smooth rounded U-cradle bottom
+    rz_p = 0.118 + 0.072 * tp_curve
+    ux_p = ax / rx_p
+    uz_p = az / rz_p
+    q_xz_p = 0.84 * np.sqrt(ux_p * ux_p + uz_p * uz_p + 1e-6) + 0.16 * _smax_smooth(ux_p, uz_p, 0.08)
+    q_y_p = np.sqrt(((y + 0.040) / 0.135) ** 2 + 2.5e-4)
+    q_p = 0.82 * np.sqrt(q_xz_p * q_xz_p + q_y_p * q_y_p + 1e-6) + 0.18 * _smax_smooth(q_xz_p, q_y_p, 0.08)
+    d_pelvis = (q_p - 1.0) * np.minimum(rx_p, 0.13) * 0.80
+
+    d_cw = _smin_poly(d_chest, d_waist, 0.013)
+    d_all = _smin_poly(d_cw, d_pelvis, 0.013)
+    return d_all, d_chest, d_waist, d_pelvis
+
+
+def _render_sculpted_torso_3d(
+    canvas_bgr: np.ndarray,
+    fg_mask: np.ndarray,
+    z_buf_q: np.ndarray | None,
+    cam: Camera3D,
+    pelvis_w: tuple[float, float, float],
+    m_local_to_world: np.ndarray,
+    shell_rgb: tuple[int, int, int],
+    waist_rgb: tuple[int, int, int],
+    trim_rgb: tuple[int, int, int],
+    rim_rgb: tuple[int, int, int],
+    metallic_shell: float = 0.44,
+    show_emblem: bool = True,
+) -> None:
+    """True per-pixel 3D ray-marched sculpted torso with unbroken HDRI clearcoat & flush under-clearcoat emblem."""
+    H, W = canvas_bgr.shape[:2]
+    cam._sync_camera()
+    p0 = np.array(pelvis_w, dtype=np.float32)
+    M = np.asarray(m_local_to_world, dtype=np.float32)
+    try:
+        M_inv = np.linalg.inv(M).astype(np.float32)
+    except np.linalg.LinAlgError:
+        return
+
+    # Local AABB enclosing chest + waist + pelvis tightly
+    bmin = np.array([-0.34, -0.20, -0.26], dtype=np.float32)
+    bmax = np.array([0.34, 0.80, 0.26], dtype=np.float32)
+    corners_l = np.array(
+        [
+            [bmin[0], bmin[1], bmin[2]], [bmax[0], bmin[1], bmin[2]],
+            [bmin[0], bmax[1], bmin[2]], [bmax[0], bmax[1], bmin[2]],
+            [bmin[0], bmin[1], bmax[2]], [bmax[0], bmin[1], bmax[2]],
+            [bmin[0], bmax[1], bmax[2]], [bmax[0], bmax[1], bmax[2]],
+        ],
+        dtype=np.float32,
+    )
+    corners_w = corners_l @ M.T + p0[None, :]
+    corners_cam = cam.world_to_cam(corners_w)
+    if np.all(corners_cam[:, 2] <= 0.14):
+        return
+    uv_c, z_c = cam.project(corners_cam)
+    x0 = max(0, int(math.floor(float(np.min(uv_c[:, 0])))) - 2)
+    y0 = max(0, int(math.floor(float(np.min(uv_c[:, 1])))) - 2)
+    x1 = min(W, int(math.ceil(float(np.max(uv_c[:, 0])))) + 3)
+    y1 = min(H, int(math.ceil(float(np.max(uv_c[:, 1])))) + 3)
+    rw, rh = x1 - x0, y1 - y0
+    if rw < 4 or rh < 4:
+        return
+
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    inv_f = 1.0 / float(cam._focal)
+    dx_c = (xx - float(cam.width) * 0.5) * inv_f
+    dy_c = -((yy - (float(cam.height) * 0.5 + float(cam.cy_offset))) * inv_f)
+    # Camera-space ray dirs -> world-space -> local torso space (unit local directions)
+    R_cam = cam._R  # rows: right, up, forward
+    d_wx = dx_c * R_cam[0, 0] + dy_c * R_cam[1, 0] + R_cam[2, 0]
+    d_wy = dx_c * R_cam[0, 1] + dy_c * R_cam[1, 1] + R_cam[2, 1]
+    d_wz = dx_c * R_cam[0, 2] + dy_c * R_cam[1, 2] + R_cam[2, 2]
+
+    o_rel = cam._eye - p0
+    o_l = M_inv @ o_rel
+    d_lx = d_wx * M_inv[0, 0] + d_wy * M_inv[0, 1] + d_wz * M_inv[0, 2]
+    d_ly = d_wx * M_inv[1, 0] + d_wy * M_inv[1, 1] + d_wz * M_inv[1, 2]
+    d_lz = d_wx * M_inv[2, 0] + d_wy * M_inv[2, 1] + d_wz * M_inv[2, 2]
+    dl_norm = np.sqrt(d_lx * d_lx + d_ly * d_ly + d_lz * d_lz) + 1e-8
+    d_lx /= dl_norm
+    d_ly /= dl_norm
+    d_lz /= dl_norm
+
+    # Fast ray-AABB slab intersection to cull empty ROI corners immediately
+    inv_dx = 1.0 / np.where(np.abs(d_lx) > 1e-6, d_lx, np.where(d_lx >= 0, 1e-6, -1e-6))
+    inv_dy = 1.0 / np.where(np.abs(d_ly) > 1e-6, d_ly, np.where(d_ly >= 0, 1e-6, -1e-6))
+    inv_dz = 1.0 / np.where(np.abs(d_lz) > 1e-6, d_lz, np.where(d_lz >= 0, 1e-6, -1e-6))
+    tx1, tx2 = (bmin[0] - o_l[0]) * inv_dx, (bmax[0] - o_l[0]) * inv_dx
+    ty1, ty2 = (bmin[1] - o_l[1]) * inv_dy, (bmax[1] - o_l[1]) * inv_dy
+    tz1, tz2 = (bmin[2] - o_l[2]) * inv_dz, (bmax[2] - o_l[2]) * inv_dz
+    t_near = np.maximum(np.maximum(np.minimum(tx1, tx2), np.minimum(ty1, ty2)), np.minimum(tz1, tz2))
+    t_far = np.minimum(np.minimum(np.maximum(tx1, tx2), np.maximum(ty1, ty2)), np.maximum(tz1, tz2))
+    aabb_hit = (t_far > np.maximum(t_near, 0.0))
+    if not bool(np.any(aabb_hit)):
+        return
+
+    iy, ix = np.nonzero(aabb_hit)
+    rdx = d_lx[iy, ix]
+    rdy = d_ly[iy, ix]
+    rdz = d_lz[iy, ix]
+    t_cur = np.maximum(t_near[iy, ix], 0.0)
+    t_max = t_far[iy, ix]
+    min_d = np.full_like(t_cur, 1e3)
+    best_t = t_cur.copy()
+
+    # Compact active-only sphere-tracing (16 steps + exact 2-step Newton polish = zero step-ring banding!)
+    ox, oy, oz = float(o_l[0]), float(o_l[1]), float(o_l[2])
+    act_idx = np.arange(len(t_cur), dtype=np.int32)
+    for _ in range(16):
+        ta = t_cur[act_idx]
+        px = ox + rdx[act_idx] * ta
+        py = oy + rdy[act_idx] * ta
+        pz = oz + rdz[act_idx] * ta
+        d_val, _, _, _ = _sdf_sculpted_torso_parts(px, py, pz)
+        better = d_val < min_d[act_idx]
+        if bool(np.any(better)):
+            b_idx = act_idx[better]
+            min_d[b_idx] = d_val[better]
+            best_t[b_idx] = ta[better]
+        t_next = ta + np.maximum(d_val, 0.0)
+        t_cur[act_idx] = t_next
+        still = (d_val > 0.0004) & (t_next < t_max[act_idx])
+        if not bool(np.any(still)):
+            break
+        act_idx = act_idx[still]
+
+    # Approximate pixel width in local torso units for silky 1.3px anti-aliased edge feathering
+    z_mid = max(0.5, float(np.mean(z_c)))
+    local_scale = max(0.15, float(np.linalg.norm(M[:, 0])))
+    px_local = (z_mid * inv_f) / local_scale
+    aa_band = max(0.004, px_local * 1.45)
+
+    vis = min_d < aa_band
+    if not bool(np.any(vis)):
+        return
+
+    iy_v = iy[vis]
+    ix_v = ix[vis]
+    rdx_v = rdx[vis]
+    rdy_v = rdy[vis]
+    rdz_v = rdz[vis]
+    t_v = best_t[vis]
+    md_v = min_d[vis]
+    # Exact 2-step root polish on interior hit pixels eliminates 100% of concentric sphere-trace banding!
+    interior = md_v < 0.003
+    for _ in range(2):
+        xh = ox + rdx_v * t_v
+        yh = oy + rdy_v * t_v
+        zh = oz + rdz_v * t_v
+        d_pol, _, _, _ = _sdf_sculpted_torso_parts(xh, yh, zh)
+        t_v = np.where(interior, t_v + np.clip(d_pol, -0.01, 0.01), t_v)
+    xh = ox + rdx_v * t_v
+    yh = oy + rdy_v * t_v
+    zh = oz + rdz_v * t_v
+
+    # Compute exact smooth 3D surface normals via 4-tap tetrahedron finite difference in local space
+    eps = 0.006
+    d_000, d_ch, d_wa, d_pe = _sdf_sculpted_torso_parts(xh, yh, zh)
+    d1, _, _, _ = _sdf_sculpted_torso_parts(xh + eps, yh - eps, zh - eps)
+    d2, _, _, _ = _sdf_sculpted_torso_parts(xh - eps, yh - eps, zh + eps)
+    d3, _, _, _ = _sdf_sculpted_torso_parts(xh - eps, yh + eps, zh - eps)
+    d4, _, _, _ = _sdf_sculpted_torso_parts(xh + eps, yh + eps, zh + eps)
+    nlx = d1 - d2 - d3 + d4
+    nly = -d1 - d2 + d3 + d4
+    nlz = -d1 + d2 - d3 + d4
+    # Inverse-transpose transform of normal to world space, then to camera shading space (+X right, +Y up, +Z toward viewer)
+    N_invT = M_inv.T
+    nwx = nlx * N_invT[0, 0] + nly * N_invT[0, 1] + nlz * N_invT[0, 2]
+    nwy = nlx * N_invT[1, 0] + nly * N_invT[1, 1] + nlz * N_invT[1, 2]
+    nwz = nlx * N_invT[2, 0] + nly * N_invT[2, 1] + nlz * N_invT[2, 2]
+    nx = nwx * R_cam[0, 0] + nwy * R_cam[0, 1] + nwz * R_cam[0, 2]
+    ny = nwx * R_cam[1, 0] + nwy * R_cam[1, 1] + nwz * R_cam[1, 2]
+    nz = -(nwx * R_cam[2, 0] + nwy * R_cam[2, 1] + nwz * R_cam[2, 2])
+    n_len = np.sqrt(nx * nx + ny * ny + nz * nz) + 1e-8
+    nx /= n_len
+    ny /= n_len
+    nz = np.maximum(0.02, nz / n_len)
+
+    # Per-pixel material assignment: yellow clearcoat shell + dark titanium waist + subtle brushed trim lips + flush emblem
+    # Waist band cleanly occupies the recessed segment where d_waist wins
+    d_shell = np.minimum(d_ch, d_pe)
+    waist_w = np.clip((d_shell - d_wa) / 0.010 + 0.5, 0.0, 1.0)
+    # Fine metallic bevel glint right on the waist lip transitions
+    seam_dist = np.abs(d_shell - d_wa)
+    trim_w = np.clip(1.0 - seam_dist / 0.0085, 0.0, 1.0) * 0.55
+    # Subtle crevice AO inside the recessed waist joint
+    crease_ao = 1.0 - 0.24 * np.exp(-((seam_dist / 0.016) ** 2))
+
+    shell_bgr = np.array([shell_rgb[2], shell_rgb[1], shell_rgb[0]], dtype=np.float32)
+    waist_bgr = np.array([waist_rgb[2], waist_rgb[1], waist_rgb[0]], dtype=np.float32)
+    trim_bgr = np.array([trim_rgb[2], trim_rgb[1], trim_rgb[0]], dtype=np.float32)
+    base = shell_bgr[None, :] * (1.0 - waist_w[:, None]) + waist_bgr[None, :] * waist_w[:, None]
+    base = base * (1.0 - trim_w[:, None]) + trim_bgr[None, :] * trim_w[:, None]
+    mt = float(metallic_shell) * (1.0 - waist_w) + 0.78 * waist_w + 0.12 * trim_w
+
+    # Flush under-clearcoat circular crash-test calibration target right on sculpted upper chest!
+    if show_emblem:
+        emb_dx = xh
+        emb_dy = yh - 0.525
+        emb_r = np.sqrt(emb_dx * emb_dx + emb_dy * emb_dy)
+        emb_rad = 0.118
+        on_front = zh > 0.06
+        emb_mask = np.clip((emb_rad - emb_r) / 0.007 + 0.5, 0.0, 1.0) * on_front.astype(np.float32)
+        if bool(np.any(emb_mask > 0.01)):
+            ring_mask = np.clip((emb_r - emb_rad * 0.83) / 0.006 + 0.5, 0.0, 1.0)
+            q_black = (((emb_dx >= 0.0) & (emb_dy >= 0.0)) | ((emb_dx < 0.0) & (emb_dy < 0.0))).astype(np.float32)
+            # Soft anti-aliased quadrant cross border
+            ax_e = np.clip(np.abs(emb_dx) / 0.004, 0.0, 1.0)
+            ay_e = np.clip(np.abs(emb_dy) / 0.004, 0.0, 1.0)
+            cross_aa = np.minimum(ax_e, ay_e)
+            dark_quad = np.maximum(ring_mask, q_black * cross_aa + (1.0 - cross_aa) * 0.55)
+            blk_bgr = np.array([28.0, 22.0, 18.0], dtype=np.float32)
+            gld_bgr = np.array([28.0, 208.0, 255.0], dtype=np.float32)
+            emb_bgr = gld_bgr[None, :] * (1.0 - dark_quad[:, None]) + blk_bgr[None, :] * dark_quad[:, None]
+            base = base * (1.0 - emb_mask[:, None]) + emb_bgr * emb_mask[:, None]
+            # Glossy clearcoat stays smooth over the emblem!
+            mt = mt * (1.0 - emb_mask * 0.35)
+
+    # Identical Studio Dual-Softbox HDRI + Clearcoat Phong + Fresnel shader as spheres & capsules!
+    ndotl1 = np.clip((nx * _SPHERE_L1[0] + ny * _SPHERE_L1[1] + nz * _SPHERE_L1[2]) * 0.60 + 0.40, 0.0, 1.0) ** 1.38
+    ndotl2 = np.clip(nx * _SPHERE_L2[0] + ny * _SPHERE_L2[1] + nz * _SPHERE_L2[2], 0.0, 1.0)
+    ndotl3 = np.clip(nx * _SPHERE_L3[0] + ny * _SPHERE_L3[1] + nz * _SPHERE_L3[2], 0.0, 1.0)
+    ref_x = 2.0 * nz * nx
+    ref_y = 2.0 * nz * ny
+    softbox_key = np.exp(-(((ref_x + 0.36) ** 2) / 0.17 + ((ref_y - 0.64) ** 2) / 0.085))
+    softbox_rim = np.exp(-(((ref_x - 0.70) ** 2) / 0.16 + ((ref_y - 0.22) ** 2) / 0.26))
+    horizon_dark = np.exp(-((ref_y + 0.06) ** 2) / 0.055) * (0.28 * mt)
+    ndoth = np.clip(nx * _SPHERE_H1[0] + ny * _SPHERE_H1[1] + nz * _SPHERE_H1[2], 0.0, 1.0)
+    spec_broad = np.power(ndoth + 1e-6, 9.0 + 14.0 * mt) * (0.18 + 0.34 * mt)
+    spec_coat = np.power(ndoth + 1e-6, 68.0) * (0.42 + 0.38 * mt) + softbox_key * (0.22 + 0.24 * mt)
+    fresnel = np.power(np.clip(1.0 - nz, 0.0, 1.0), 2.55) * (0.42 + 0.28 * mt)
+
+    rim = np.array([rim_rgb[2], rim_rgb[1], rim_rgb[0]], dtype=np.float32)
+    cool_fill = np.array([178.0, 132.0, 66.0], dtype=np.float32)
+    floor_bounce = np.array([98.0, 74.0, 48.0], dtype=np.float32)
+    soft_cyan = np.array([235.0, 212.0, 165.0], dtype=np.float32)
+
+    lit = (0.15 + 0.96 * ndotl1) * crease_ao
+    spec_tint = base * mt[:, None] + 190.0 * (1.0 - mt[:, None])
+    col = (
+        base * (lit * (1.0 - horizon_dark))[:, None]
+        + cool_fill[None, :] * (0.20 * ndotl2[:, None])
+        + floor_bounce[None, :] * (0.15 * ndotl3[:, None])
+        + spec_tint * spec_broad[:, None]
+        + 255.0 * spec_coat[:, None]
+        + soft_cyan[None, :] * (softbox_rim * (0.16 + 0.20 * mt))[:, None]
+        + rim[None, :] * fresnel[:, None]
+    )
+    edge_ao = np.clip((1.0 - nz - 0.72) / 0.28, 0.0, 1.0)
+    col *= (1.0 - 0.24 * edge_ao[:, None])
+    col = np.clip(col, 0.0, 255.0)
+
+    # Silky sub-pixel anti-aliased edge composite
+    alpha = np.clip((aa_band - np.maximum(md_v, 0.0)) / aa_band, 0.0, 1.0)
+    roi = canvas_bgr[y0:y1, x0:x1]
+    bg_pix = roi[iy_v, ix_v].astype(np.float32)
+    roi[iy_v, ix_v] = (col * alpha[:, None] + bg_pix * (1.0 - alpha[:, None])).astype(np.uint8)
+
+    fg_roi = fg_mask[y0:y1, x0:x1]
+    fg_roi[iy_v[alpha > 0.45], ix_v[alpha > 0.45]] = 255
+
+    if z_buf_q is not None and z_mid < 45.0:
+        # Write exact true per-pixel hit camera Z into quarter-res depth buffer for crisp Cinema Rack Focus!
+        hit_m = alpha > 0.45
+        if bool(np.any(hit_m)):
+            pwx = p0[0] + xh[hit_m] * M[0, 0] + yh[hit_m] * M[0, 1] + zh[hit_m] * M[0, 2]
+            pwy = p0[1] + xh[hit_m] * M[1, 0] + yh[hit_m] * M[1, 1] + zh[hit_m] * M[1, 2]
+            pwz = p0[2] + xh[hit_m] * M[2, 0] + yh[hit_m] * M[2, 1] + zh[hit_m] * M[2, 2]
+            z_hit = (
+                (pwx - float(cam._eye[0])) * R_cam[2, 0]
+                + (pwy - float(cam._eye[1])) * R_cam[2, 1]
+                + (pwz - float(cam._eye[2])) * R_cam[2, 2]
+            ).astype(np.float32)
+            qh, qw = z_buf_q.shape[:2]
+            qy = np.clip((y0 + iy_v[hit_m]) // 4, 0, qh - 1)
+            qx = np.clip((x0 + ix_v[hit_m]) // 4, 0, qw - 1)
+            z_buf_q[qy, qx] = z_hit
 
 
 def _blend_sprite(
@@ -300,10 +749,14 @@ def _draw_textured_quad(
     th, tw = tex.shape[:2]
     src = np.array([[0, 0], [tw - 1, 0], [tw - 1, th - 1], [0, th - 1]], dtype=np.float32)
 
-    # Pre-tint texture by lit face BGR color in uint8
+    # Pre-tint texture by lit face BGR color + subtle studio directional key-light gradient (top-left bright -> bottom-right shade)
     tinted = np.clip(tex * np.array(base_bgr, dtype=np.float32)[None, None, :], 0, 255).astype(np.uint8)
     M = cv2.getPerspectiveTransform(src, dst)
     warped = cv2.warpPerspective(tinted, M, (rw, rh), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    if rw >= 48 and rh >= 48:
+        gy = np.linspace(1.06, 0.92, rh, dtype=np.float32)[:, None]
+        gx = np.linspace(1.04, 0.94, rw, dtype=np.float32)[None, :]
+        warped = np.clip(warped.astype(np.float32) * (gy * gx)[:, :, None], 0.0, 255.0).astype(np.uint8)
 
     mask = np.zeros((rh, rw), dtype=np.uint8)
     cv2.fillConvexPoly(mask, np.round(dst).astype(np.int32), 255, lineType=cv2.LINE_AA)
@@ -318,24 +771,27 @@ def _draw_textured_quad(
 
 _GRAIN_CACHE: dict[tuple[int, int], tuple[np.ndarray, np.ndarray]] = {}
 _VIGNETTE_CACHE: dict[tuple[int, int, float], np.ndarray] = {}
-_SCURVE_LUT: np.ndarray = np.clip(
-    np.round(
-        (
-            np.linspace(0.0, 1.0, 256, dtype=np.float32)
-            + 0.14
-            * (np.linspace(0.0, 1.0, 256, dtype=np.float32) - 0.5)
-            * (1.0 - np.abs(np.linspace(0.0, 1.0, 256, dtype=np.float32) - 0.5) * 2.0)
-        )
-        * 255.0
-    ),
-    0,
-    255,
-).astype(np.uint8)
+
+
+def _build_aces_filmic_lut() -> np.ndarray:
+    """Calibrated display-referred ACES Filmic LUT (deep clean shadows, punchy mids, silky highlight rolloff)."""
+    u = np.linspace(0.0, 1.0, 256, dtype=np.float32)
+    exp_s = 0.78
+    x_lin = np.power(u, 2.2) * exp_s
+    y_lin = (x_lin * (2.51 * x_lin + 0.03)) / (x_lin * (2.43 * x_lin + 0.59) + 0.14)
+    y_max = (exp_s * (2.51 * exp_s + 0.03)) / (exp_s * (2.43 * exp_s + 0.59) + 0.14)
+    aces_srgb = np.power(np.clip(y_lin / max(1e-5, y_max), 0.0, 1.0), 1.0 / 2.2)
+    # Blend 60% ACES filmic with 40% identity + gentle toe contrast to preserve studio slate depth
+    out = np.clip(0.60 * aces_srgb + 0.40 * u, 0.0, 1.0)
+    return np.clip(np.round(out * 255.0), 0, 255).astype(np.uint8)
+
+
+_SCURVE_LUT: np.ndarray = _build_aces_filmic_lut()
 _SAT_MAT: np.ndarray = np.array(
     [
-        [1.0 + 0.10 * (2.0 / 3.0), -0.10 / 3.0, -0.10 / 3.0],
-        [-0.10 / 3.0, 1.0 + 0.10 * (2.0 / 3.0), -0.10 / 3.0],
-        [-0.10 / 3.0, -0.10 / 3.0, 1.0 + 0.10 * (2.0 / 3.0)],
+        [1.0 + 0.12 * (2.0 / 3.0), -0.12 / 3.0, -0.12 / 3.0],
+        [-0.12 / 3.0, 1.0 + 0.12 * (2.0 / 3.0), -0.12 / 3.0],
+        [-0.12 / 3.0, -0.12 / 3.0, 1.0 + 0.12 * (2.0 / 3.0)],
     ],
     dtype=np.float32,
 )
@@ -557,6 +1013,7 @@ class Scene3D:
         texture: str | None = None,
         bevel_edge: bool = False,
         bloom: bool = False,
+        depth_bias: float = 0.0,
     ) -> None:
         cam_pts = self.cam.world_to_cam(pts_world)
         if np.any(cam_pts[:, 2] <= 0.12):
@@ -570,7 +1027,7 @@ class Scene3D:
         if not double_sided and nz > 0.0:
             return
         uv, z = self.cam.project(cam_pts)
-        depth = float(np.mean(z))
+        depth = float(np.mean(z)) + float(depth_bias)
         bgr = _shade_color_bgr_xyz(nx, ny, nz, rgb, metallic=metallic, emissive=emissive, rim_rgb=rim_rgb)
         poly = np.round(uv).astype(np.int32)
         edge_col = None
@@ -591,6 +1048,7 @@ class Scene3D:
         width: int = 2,
         bloom: bool = False,
         depth_bias: float = 0.0,
+        additive: bool = False,
     ) -> None:
         pts = np.array([p0, p1], dtype=np.float32)
         cam_pts = self.cam.world_to_cam(pts)
@@ -600,7 +1058,8 @@ class Scene3D:
         bgr = (rgb[2], rgb[1], rgb[0])
         pt0 = (int(round(uv[0, 0])), int(round(uv[0, 1])))
         pt1 = (int(round(uv[1, 0])), int(round(uv[1, 1])))
-        self._items.append(_RenderItem(float(np.mean(z)) + depth_bias, "line", (pt0, pt1, bgr, width)))
+        kind = "add_line" if additive else "line"
+        self._items.append(_RenderItem(float(np.mean(z)) + depth_bias, kind, (pt0, pt1, bgr, width)))
         if bloom:
             self._bloom_items.append(("line", (pt0, pt1, bgr, width + 3)))
 
@@ -652,11 +1111,54 @@ class Scene3D:
         metallic: float = 0.38,
         rim_rgb: tuple[int, int, int] = (80, 220, 255),
         segments: int = 16,
+        emissive: float = 0.0,
+        depth_bias: float = 0.0,
     ) -> None:
-        """Silky-smooth multi-segment Phong-lit tapered 3D capsule with rounded clearcoat caps."""
-        self.add_cylinder(p0, p1, r0, r1, rgb, segments=segments, metallic=metallic, caps=False, rim_rgb=rim_rgb, outline_w=0)
-        self.add_sphere(p0, r0 * 0.995, rgb, metallic=metallic, rim_rgb=rim_rgb)
-        self.add_sphere(p1, r1 * 0.995, rgb, metallic=metallic, rim_rgb=rim_rgb)
+        """Silky-smooth per-pixel analytical HDRI clearcoat 3D tapered capsule (zero cylinder-to-sphere seams)."""
+        u0, v0, z0, s0 = self.cam.project_point(p0)
+        u1, v1, z1, s1 = self.cam.project_point(p1)
+        if z0 <= 0.12 or z1 <= 0.12:
+            return
+        pr0 = float(r0) * s0
+        pr1 = float(r1) * s1
+        depth = 0.5 * (z0 + z1) + float(depth_bias)
+        self._items.append(
+            _RenderItem(depth, "capsule", (u0, v0, pr0, z0, u1, v1, pr1, z1, rgb, metallic, rim_rgb, emissive))
+        )
+
+    def add_sculpted_torso(
+        self,
+        pelvis_w: tuple[float, float, float],
+        m_local_to_world: np.ndarray,
+        shell_rgb: tuple[int, int, int],
+        waist_rgb: tuple[int, int, int],
+        trim_rgb: tuple[int, int, int],
+        rim_rgb: tuple[int, int, int] = (80, 220, 255),
+        metallic_shell: float = 0.44,
+        show_emblem: bool = True,
+        depth_bias: float = 0.0,
+    ) -> None:
+        """Add unified per-pixel ray-marched sculpted 3D robotic torso (chest + recessed waist + pelvis + flush emblem)."""
+        center_w = tuple((np.array(pelvis_w, dtype=np.float32) + np.asarray(m_local_to_world, dtype=np.float32) @ np.array([0.0, 0.34, 0.0], dtype=np.float32)).tolist())
+        _, _, z_mid, _ = self.cam.project_point(center_w)
+        if z_mid <= 0.14:
+            return
+        self._items.append(
+            _RenderItem(
+                z_mid + float(depth_bias),
+                "torso",
+                (
+                    pelvis_w,
+                    np.asarray(m_local_to_world, dtype=np.float32).copy(),
+                    shell_rgb,
+                    waist_rgb,
+                    trim_rgb,
+                    rim_rgb,
+                    metallic_shell,
+                    show_emblem,
+                ),
+            )
+        )
 
     def add_box(
         self,
@@ -671,6 +1173,7 @@ class Scene3D:
         alpha: float = 1.0,
         texture: str | None = "brushed_steel",
         bloom: bool = False,
+        depth_bias: float = 0.0,
     ) -> None:
         """Oriented 3D machined block with perspective-correct PBR texture & subtle specular bevel edges."""
         hx, hy, hz = size[0] * 0.5, size[1] * 0.5, size[2] * 0.5
@@ -719,6 +1222,7 @@ class Scene3D:
                 texture=use_tex,
                 bevel_edge=(emissive < 0.45 and alpha >= 0.9),
                 bloom=bloom,
+                depth_bias=depth_bias,
             )
 
     def add_cylinder(
@@ -737,6 +1241,7 @@ class Scene3D:
         alpha: float = 1.0,
         texture: str | None = None,
         bloom: bool = False,
+        depth_bias: float = 0.0,
     ) -> None:
         """Silky smooth multi-segment Phong-lit 3D cylinder / cone (batch-projected & backface-culled)."""
         rad1 = r0 if r1 is None else r1
@@ -786,6 +1291,7 @@ class Scene3D:
         b_str = max(0.35, emissive)
         items = self._items
         bloom_items = self._bloom_items
+        db = float(depth_bias)
 
         for i in range(segments):
             j = (i + 1) % segments
@@ -807,16 +1313,16 @@ class Scene3D:
             nz = e1x * e2y - e1y * e2x
             bgr = _shade_color_bgr_xyz(nx, ny, nz, rgb, metallic=metallic, emissive=emissive, rim_rgb=rim_rgb)
             poly = np.array([uv0[i], uv0[j], uv1[j], uv1[i]], dtype=np.int32)
-            depth = 0.25 * (float(z0[i]) + float(z0[j]) + float(z1[j]) + float(z1[i]))
+            depth = 0.25 * (float(z0[i]) + float(z0[j]) + float(z1[j]) + float(z1[i])) + db
             items.append(_RenderItem(depth, "poly", (poly, bgr, None, outline_w, alpha, texture)))
             if do_bloom:
                 bloom_items.append(("poly", (poly, b_col, b_str)))
 
         if caps and segments >= 6:
             if r0 > 1e-4:
-                self.add_quad(ring0[::-1], rgb=rgb, metallic=metallic, emissive=emissive, rim_rgb=rim_rgb, alpha=alpha, bevel_edge=(emissive < 0.4))
+                self.add_quad(ring0[::-1], rgb=rgb, metallic=metallic, emissive=emissive, rim_rgb=rim_rgb, alpha=alpha, bevel_edge=(emissive < 0.4), depth_bias=db)
             if rad1 > 1e-4:
-                self.add_quad(ring1, rgb=rgb, metallic=metallic, emissive=emissive, rim_rgb=rim_rgb, alpha=alpha, bevel_edge=(emissive < 0.4))
+                self.add_quad(ring1, rgb=rgb, metallic=metallic, emissive=emissive, rim_rgb=rim_rgb, alpha=alpha, bevel_edge=(emissive < 0.4), depth_bias=db)
 
     def add_gear_3d(
         self,
@@ -915,6 +1421,69 @@ class Scene3D:
         for q0, q1 in zip(pts[:-1], pts[1:]):
             self.add_cylinder(q0, q1, wire_radius, wire_radius, rgb, segments=8, metallic=metallic, caps=False)
 
+    def add_disc_textured(
+        self,
+        center: tuple[float, float, float],
+        radius: float,
+        rot: tuple[float, float, float] = (0.0, 0.0, 0.0),
+        rgb: tuple[int, int, int] = (212, 224, 238),
+        metallic: float = 0.88,
+        emissive: float = 0.0,
+        rim_rgb: tuple[int, int, int] = (130, 224, 255),
+        texture: str = "turned_steel",
+        segments: int = 28,
+        depth_bias: float = 0.0,
+    ) -> None:
+        """Perspective-warped circular metallic disc with concentric lathe-turned anisotropic PBR texture."""
+        R = rot_matrix(*rot)
+        c = np.array(center, dtype=np.float32)
+        r = float(radius)
+        corners_local = np.array([[-r, r, 0.0], [r, r, 0.0], [r, -r, 0.0], [-r, -r, 0.0]], dtype=np.float32)
+        corners_w = corners_local @ R.T + c[None, :]
+        cam_c = self.cam.world_to_cam(corners_w)
+        if np.any(cam_c[:, 2] <= 0.14):
+            return
+        uv_q, z_q = self.cam.project(cam_c)
+        angles = np.linspace(0.0, 2.0 * math.pi, segments, endpoint=False, dtype=np.float32)
+        ring_l = np.stack([np.cos(angles) * r, np.sin(angles) * r, np.zeros_like(angles)], axis=1)
+        ring_cam = self.cam.world_to_cam(ring_l @ R.T + c[None, :])
+        if np.any(ring_cam[:, 2] <= 0.14):
+            return
+        uv_ring, z_ring = self.cam.project(ring_cam)
+        poly_ring = np.round(uv_ring).astype(np.int32)
+        # Surface normal in camera space
+        e1 = cam_c[1] - cam_c[0]
+        e2 = cam_c[3] - cam_c[0]
+        n_cam = np.cross(e1, e2)
+        base_bgr = _shade_color_bgr(n_cam, rgb, metallic=metallic, emissive=emissive, rim_rgb=rim_rgb)
+        z_true = float(np.mean(z_ring))
+        depth = z_true + float(depth_bias)
+        dst_quad = uv_q.astype(np.float32)
+
+        def _draw_disc(canvas: np.ndarray, _dst: np.ndarray = dst_quad, _ring: np.ndarray = poly_ring, _bgr: tuple[int, int, int] = base_bgr, _tex: str = texture) -> None:
+            Hh, Ww = canvas.shape[:2]
+            x0 = max(0, int(np.min(_ring[:, 0])) - 2)
+            y0 = max(0, int(np.min(_ring[:, 1])) - 2)
+            x1 = min(Ww, int(np.max(_ring[:, 0])) + 3)
+            y1 = min(Hh, int(np.max(_ring[:, 1])) + 3)
+            rw, rh = x1 - x0, y1 - y0
+            if rw < 16 or rh < 16:
+                cv2.fillConvexPoly(canvas, _ring, _bgr, lineType=cv2.LINE_AA)
+                return
+            tex_sz = 128 if max(rw, rh) < 260 else 256
+            tex = get_material_texture(_tex, tex_sz)
+            th, tw = tex.shape[:2]
+            src = np.array([[0, 0], [tw - 1, 0], [tw - 1, th - 1], [0, th - 1]], dtype=np.float32)
+            dst_roi = _dst - np.array([[x0, y0]], dtype=np.float32)
+            tinted = np.clip(tex * np.array(_bgr, dtype=np.float32)[None, None, :], 0, 255).astype(np.uint8)
+            M = cv2.getPerspectiveTransform(src, dst_roi)
+            warped = cv2.warpPerspective(tinted, M, (rw, rh), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            mask = np.zeros((rh, rw), dtype=np.uint8)
+            cv2.fillConvexPoly(mask, _ring - np.array([[x0, y0]], dtype=np.int32), 255, lineType=cv2.LINE_AA)
+            cv2.copyTo(warped, mask, canvas[y0:y1, x0:x1])
+
+        self._items.append(_RenderItem(depth, "disc", (_draw_disc, poly_ring, z_true)))
+
     def add_floor_grid(
         self,
         y_level: float = -2.0,
@@ -925,40 +1494,33 @@ class Scene3D:
         particles: bool = True,
         underwater: bool = False,
     ) -> None:
-        """Atmospheric 3D perspective lab floor grid (strictly behind foreground geometry) + subtle bokeh."""
+        """Atmospheric 3D reflective epoxy studio lab floor + receding CAD grid + subtle bokeh."""
         pu, pv, pz, psc = self.cam.project_point((0.0, y_level, 0.0))
         if pz > 0.3:
-            prx = int(max(60, min(700, 3.0 * psc)))
-            pry = int(prx * 0.30)
+            prx = int(max(60, min(740, 3.25 * psc)))
+            pry = int(prx * 0.32)
 
             def _pool(c: np.ndarray, _u: int = int(pu), _v: int = int(pv), _rx: int = prx, _ry: int = pry) -> None:
                 Hh, Ww = c.shape[:2]
-                sig = max(8.0, _ry * 0.45)
-                mg = int(3.4 * sig) + 8  # margin >= 3 sigma so the blurred pool never shows a clipped rectangle edge
+                # Soft glossy studio epoxy floor sheen pool + subtle specular reflection halo under hero
+                sig = max(8.0, _ry * 0.44)
+                mg = int(3.4 * sig) + 8
                 x0, x1 = max(0, _u - _rx - mg), min(Ww, _u + _rx + mg)
                 y0, y1 = max(0, _v - _ry - mg), min(Hh, _v + _ry + mg)
                 rw, rh = x1 - x0, y1 - y0
                 if rw < 8 or rh < 8:
                     return
-                # Compute large-sigma radial light pool at 1/8 resolution (visually identical, ~400x faster)
                 ds = 8
                 sw, sh = max(4, rw // ds), max(4, rh // ds)
                 sx, sy = sw / float(rw), sh / float(rh)
                 buf = np.zeros((sh, sw), dtype=np.float32)
-                cv2.ellipse(
-                    buf,
-                    (int(round((_u - x0) * sx)), int(round((_v - y0) * sy))),
-                    (max(1, int(round(_rx * sx))), max(1, int(round(_ry * sy)))),
-                    0,
-                    0,
-                    360,
-                    1.0,
-                    -1,
-                    lineType=cv2.LINE_AA,
-                )
+                cx_s = int(round((_u - x0) * sx))
+                cy_s = int(round((_v - y0) * sy))
+                cv2.ellipse(buf, (cx_s, cy_s), (max(1, int(round(_rx * sx))), max(1, int(round(_ry * sy)))), 0, 0, 360, 0.85, -1, lineType=cv2.LINE_AA)
+                # Tighter brighter central epoxy reflection core directly under subject
+                cv2.ellipse(buf, (cx_s, cy_s), (max(1, int(round(_rx * 0.48 * sx))), max(1, int(round(_ry * 0.44 * sy)))), 0, 0, 360, 1.35, -1, lineType=cv2.LINE_AA)
                 buf = cv2.GaussianBlur(buf, (0, 0), max(1.0, sig * sy))
-                # BGR light-pool tint (cool cyan-blue) scaled to uint8 additive layer
-                tint = np.array([40.0, 30.0, 14.0], dtype=np.float32)
+                tint = np.array([46.0, 34.0, 18.0], dtype=np.float32)
                 add_small = np.clip(buf[:, :, None] * tint[None, None, :], 0, 255).astype(np.uint8)
                 add_full = cv2.resize(add_small, (rw, rh), interpolation=cv2.INTER_LINEAR)
                 cv2.add(c[y0:y1, x0:x1], add_full, dst=c[y0:y1, x0:x1])
@@ -966,15 +1528,32 @@ class Scene3D:
             self._items.append(_RenderItem(pz + 60.0, "custom", (_pool,)))
 
         n = int(span / step)
+        z_segs = 4
         for i in range(-n, n + 1):
             coord = i * step
-            fade = max(0.24, 1.0 - abs(coord) / (span + 1.0))
-            col = (int(rgb[0] * fade), int(rgb[1] * fade), int(rgb[2] * fade))
-            self.add_line_3d((coord, y_level, -span), (coord, y_level, span), col, width=2, depth_bias=50.0)
-            self.add_line_3d((-span, y_level, coord), (span, y_level, coord), col, width=2, depth_bias=50.0)
+            lat_fade = max(0.08, (1.0 - abs(coord) / (span + 0.5)) ** 1.55)
+            is_major = (i % 2 == 0)
+            mult = 0.86 if is_major else 0.46
+            lw = 2 if is_major else 1
+            # Depth-running lines segmented so they melt smoothly into far studio horizon fog
+            for k in range(z_segs):
+                za = -span + (2.0 * span) * (k / float(z_segs))
+                zb = -span + (2.0 * span) * ((k + 1) / float(z_segs))
+                z_mid = 0.5 * (za + zb)
+                z_fade = max(0.0, min(1.0, (z_mid + span) / (2.0 * span))) ** 1.35
+                f = lat_fade * mult * (0.12 + 0.88 * z_fade)
+                if f > 0.04:
+                    col = (int(rgb[0] * f), int(rgb[1] * f), int(rgb[2] * f))
+                    self.add_line_3d((coord, y_level, za), (coord, y_level, zb), col, width=lw, depth_bias=50.0)
+            # Cross-running lines attenuated smoothly by Z depth (near bright -> far dissolves into backdrop)
+            z_cross_fade = max(0.0, min(1.0, (coord + span) / (2.0 * span))) ** 1.45
+            fc = mult * (0.08 + 0.82 * z_cross_fade) * 0.78
+            if fc > 0.04:
+                col_c = (int(rgb[0] * fc), int(rgb[1] * fc), int(rgb[2] * fc))
+                self.add_line_3d((-span, y_level, coord), (span, y_level, coord), col_c, width=lw, depth_bias=50.0)
 
         if particles:
-            pcol_bgr = (210, 195, 115) if underwater else (185, 165, 145)
+            pcol_bgr = (210, 195, 115) if underwater else (188, 170, 148)
             for i in range(10):
                 px = math.sin(i * 4.17 + 0.5) * 2.35
                 py_base = -1.6 + ((i * 0.47 + t * (0.38 if underwater else 0.12)) % 4.2)
@@ -1148,8 +1727,9 @@ class Scene3D:
         rgb_core: tuple[int, int, int] = (255, 245, 210),
         rgb_tail: tuple[int, int, int] = (255, 138, 32),
         seed: int = 17,
+        bounce_y: float | None = None,
     ) -> None:
-        """3D ballistic glowing metallic friction sparks with optical bloom trails."""
+        """3D ballistic glowing metallic friction sparks with optical bloom trails and optional surface bounce."""
         if t_local <= 0.0:
             return
         o = np.array(origin, dtype=np.float32)
@@ -1158,7 +1738,15 @@ class Scene3D:
         u_ax = _normalize(np.cross(ref, d))
         v_ax = _normalize(np.cross(d, u_ax))
         rng = np.random.default_rng(seed)
-        grav = np.array([0.0, -3.4, 0.0], dtype=np.float32)
+        grav = np.array([0.0, -3.6, 0.0], dtype=np.float32)
+
+        def _pos_at(vel: np.ndarray, age_s: float) -> np.ndarray:
+            p = o + vel * age_s + 0.5 * grav * (age_s * age_s)
+            if bounce_y is not None and p[1] < bounce_y:
+                # Reflect vertical penetration above bounce plane with 0.52 restitution
+                p = p.copy()
+                p[1] = float(bounce_y) + abs(float(bounce_y) - float(p[1])) * 0.52
+            return p
 
         for i in range(count):
             age = (t_local + float(rng.uniform(0.0, 0.22))) % 0.52
@@ -1168,14 +1756,115 @@ class Scene3D:
             rad = float(rng.uniform(0.12, spread))
             spd = speed * float(rng.uniform(0.55, 1.35))
             vel = (d + u_ax * (math.cos(ang) * rad) + v_ax * (math.sin(ang) * rad)) * spd
-            p_head = o + vel * age + 0.5 * grav * (age * age)
+            p_head = _pos_at(vel, age)
             dt_tail = min(age, 0.048)
-            p_tail = o + vel * (age - dt_tail) + 0.5 * grav * ((age - dt_tail) ** 2)
+            p_tail = _pos_at(vel, age - dt_tail)
             fade = max(0.15, 1.0 - age / 0.44)
             col_tail = (int(rgb_tail[0] * fade), int(rgb_tail[1] * fade), int(rgb_tail[2] * fade))
             col_core = (int(rgb_core[0] * fade), int(rgb_core[1] * fade), int(rgb_core[2] * fade))
             self.add_line_3d(tuple(p_tail.tolist()), tuple(p_head.tolist()), col_tail, width=4, bloom=True)
             self.add_line_3d(tuple(((p_tail + p_head) * 0.5).tolist()), tuple(p_head.tolist()), col_core, width=2, bloom=True)
+
+    def add_shockwave_ring_3d(
+        self,
+        center: tuple[float, float, float],
+        radius: float,
+        rot: tuple[float, float, float] = (0.0, 0.0, 0.0),
+        rgb: tuple[int, int, int] = (0, 224, 255),
+        width: int = 5,
+        opacity: float = 0.80,
+        segments: int = 28,
+        bloom: bool = True,
+    ) -> None:
+        """Expanding 3D perspective impact shockwave / energy ring with tapered optical bloom."""
+        if radius <= 1e-4 or opacity <= 1e-3:
+            return
+        R = rot_matrix(*rot)
+        c = np.array(center, dtype=np.float32)
+        op = float(np.clip(opacity, 0.0, 1.0))
+        col = (int(rgb[0] * op), int(rgb[1] * op), int(rgb[2] * op))
+        pts: list[tuple[float, float, float]] = []
+        for i in range(segments):
+            a = i * (2.0 * math.pi / segments)
+            local = np.array([math.cos(a) * radius, math.sin(a) * radius, 0.0], dtype=np.float32)
+            pts.append(tuple((c + R @ local).tolist()))
+        w = max(1, int(round(width * max(0.45, op))))
+        for i in range(segments):
+            self.add_line_3d(pts[i], pts[(i + 1) % segments], col, width=w, bloom=bloom, additive=True)
+
+    def add_motion_arc_3d(
+        self,
+        center: tuple[float, float, float],
+        radius: float,
+        angle_start: float,
+        angle_end: float,
+        rot: tuple[float, float, float] = (0.0, 0.0, 0.0),
+        rgb: tuple[int, int, int] = (140, 232, 255),
+        width: int = 5,
+        opacity: float = 0.65,
+        segments: int = 12,
+        bloom: bool = True,
+        depth_bias: float = 0.0,
+    ) -> None:
+        """Tapered 3D rotational speed-trail / smear arc for fast-spinning blades, gears & levers."""
+        if radius <= 1e-4 or opacity <= 1e-3 or abs(angle_end - angle_start) < 1e-4:
+            return
+        R = rot_matrix(*rot)
+        c = np.array(center, dtype=np.float32)
+        op = float(np.clip(opacity, 0.0, 1.0))
+        n = max(4, segments)
+        prev_pt: tuple[float, float, float] | None = None
+        for i in range(n + 1):
+            frac = i / float(n)
+            a = angle_start + (angle_end - angle_start) * frac
+            pt = tuple((c + R @ np.array([math.cos(a) * radius, math.sin(a) * radius, 0.0], dtype=np.float32)).tolist())
+            if prev_pt is not None:
+                # Taper brightness and thickness from tail (frac~0) to leading edge (frac~1)
+                f = (frac ** 1.4) * op
+                col = (int(rgb[0] * f), int(rgb[1] * f), int(rgb[2] * f))
+                seg_w = max(1, int(round(width * (0.35 + 0.65 * frac))))
+                self.add_line_3d(prev_pt, pt, col, width=seg_w, bloom=(bloom and frac > 0.35), depth_bias=depth_bias, additive=True)
+            prev_pt = pt
+
+    def add_energy_pulse_3d(
+        self,
+        points: list[tuple[float, float, float]],
+        t_phase: float,
+        rgb: tuple[int, int, int] = (0, 235, 255),
+        width: int = 6,
+        count: int = 3,
+        tail_frac: float = 0.16,
+        bloom: bool = True,
+    ) -> None:
+        """Animated glowing electrical/force signal pulses racing smoothly along a 3D polyline."""
+        if len(points) < 2 or count < 1:
+            return
+        arr = [np.array(p, dtype=np.float32) for p in points]
+        seg_lens = [float(np.linalg.norm(arr[i + 1] - arr[i])) for i in range(len(arr) - 1)]
+        total_len = sum(seg_lens)
+        if total_len <= 1e-6:
+            return
+
+        def _sample(s_frac: float) -> tuple[float, float, float]:
+            dist = max(0.0, min(1.0, s_frac)) * total_len
+            acc = 0.0
+            for idx, sl in enumerate(seg_lens):
+                if acc + sl >= dist or idx == len(seg_lens) - 1:
+                    u = (dist - acc) / max(1e-6, sl)
+                    return tuple((arr[idx] + (arr[idx + 1] - arr[idx]) * u).tolist())
+                acc += sl
+            return points[-1]
+
+        for k in range(count):
+            head_f = (t_phase + k / float(count)) % 1.0
+            tail_f = max(0.0, head_f - tail_frac)
+            if head_f - tail_f < 0.015:
+                continue
+            p_tail = _sample(tail_f)
+            p_mid = _sample((tail_f + head_f) * 0.5)
+            p_head = _sample(head_f)
+            self.add_line_3d(p_tail, p_head, rgb, width=width, bloom=bloom, additive=True)
+            self.add_line_3d(p_mid, p_head, (235, 252, 255), width=max(2, width // 2), bloom=bloom, additive=True)
 
     def add_custom_2d(self, depth_z: float, fn: Callable[[np.ndarray], None], bloom_fn: Callable[[np.ndarray], None] | None = None) -> None:
         self._items.append(_RenderItem(depth_z, "custom", (fn,)))
@@ -1250,6 +1939,18 @@ class Scene3D:
                 if z_buf_q is not None and item.depth < 45.0 and w >= 2:
                     cv2.line(z_buf_q, (p0[0] // 4, p0[1] // 4), (p1[0] // 4, p1[1] // 4), float(item.depth), max(1, (w + 2) // 4))
 
+            elif item.kind == "add_line":
+                p0, p1, bgr, w = item.payload
+                pad = max(3, w + 2)
+                x0 = max(0, min(p0[0], p1[0]) - pad)
+                y0 = max(0, min(p0[1], p1[1]) - pad)
+                x1 = min(W, max(p0[0], p1[0]) + pad + 1)
+                y1 = min(H, max(p0[1], p1[1]) + pad + 1)
+                if x1 > x0 and y1 > y0:
+                    tmp = np.zeros((y1 - y0, x1 - x0, 3), dtype=np.uint8)
+                    cv2.line(tmp, (p0[0] - x0, p0[1] - y0), (p1[0] - x0, p1[1] - y0), bgr, w, lineType=cv2.LINE_AA)
+                    cv2.add(canvas[y0:y1, x0:x1], tmp, dst=canvas[y0:y1, x0:x1])
+
             elif item.kind == "sphere":
                 u, v, pr_x, pr_y, rgb, metallic, rim_rgb, emissive = item.payload
                 tw = int(round(pr_x * 2.0))
@@ -1270,6 +1971,51 @@ class Scene3D:
                             float(item.depth),
                             -1,
                         )
+
+            elif item.kind == "capsule":
+                u0, v0, pr0, z0, u1, v1, pr1, z1, rgb, metallic, rim_rgb, emissive = item.payload
+                _render_capsule_pixel(
+                    canvas,
+                    fg_mask,
+                    z_buf_q,
+                    u0,
+                    v0,
+                    pr0,
+                    z0,
+                    u1,
+                    v1,
+                    pr1,
+                    z1,
+                    rgb,
+                    metallic=metallic,
+                    rim_rgb=rim_rgb,
+                    emissive=emissive,
+                )
+
+            elif item.kind == "torso":
+                pel_w, m_l2w, sh_rgb, wa_rgb, tr_rgb, rm_rgb, mt_sh, sh_emb = item.payload
+                _render_sculpted_torso_3d(
+                    canvas,
+                    fg_mask,
+                    z_buf_q,
+                    self.cam,
+                    pel_w,
+                    m_l2w,
+                    sh_rgb,
+                    wa_rgb,
+                    tr_rgb,
+                    rm_rgb,
+                    metallic_shell=mt_sh,
+                    show_emblem=sh_emb,
+                )
+
+            elif item.kind == "disc":
+                draw_fn, poly_ring, z_true = item.payload
+                draw_fn(canvas)
+                if z_true < 45.0:
+                    cv2.fillConvexPoly(fg_mask, poly_ring, 255)
+                    if z_buf_q is not None:
+                        cv2.fillConvexPoly(z_buf_q, np.round(poly_ring * 0.25).astype(np.int32), float(z_true))
 
             elif item.kind == "custom":
                 item.payload[0](canvas)

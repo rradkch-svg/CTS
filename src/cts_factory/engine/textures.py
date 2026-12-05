@@ -53,14 +53,31 @@ def get_material_texture(kind: str, size: int = 256) -> np.ndarray:
         return np.stack([tex, tex, tex], axis=2).astype(np.float32)
 
     if kind == "brushed_steel":
-        # Clean fine anisotropic brushed metal grain + soft specular band (NO distorted black corner dots!)
-        streaks = rng.normal(1.0, 0.038, (h, w // 8)).astype(np.float32)
+        # Clean fine anisotropic brushed metal grain + dual studio specular bands
+        streaks = rng.normal(1.0, 0.048, (h, w // 8)).astype(np.float32)
         streaks = cv2.resize(streaks, (w, h), interpolation=cv2.INTER_LINEAR)
         streaks = cv2.GaussianBlur(streaks, (15, 3), 0)
+        fine = rng.normal(1.0, 0.022, (h, w)).astype(np.float32)
+        fine = cv2.GaussianBlur(fine, (7, 1), 0)
         yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-        diag = np.exp(-(((xx / w + yy / h) - 0.85) ** 2) / 0.06) * 0.20
-        tex = np.clip((streaks + diag) * ao, 0.48, 1.28)
-        return np.stack([tex, tex * 1.01, tex * 1.02], axis=2).astype(np.float32)
+        u, v = xx / max(1, w - 1), yy / max(1, h - 1)
+        diag1 = np.exp(-(((u + v) - 0.78) ** 2) / 0.045) * 0.24
+        diag2 = np.exp(-(((u + v) - 1.32) ** 2) / 0.09) * 0.10
+        tex = np.clip((0.72 * streaks + 0.28 * fine + diag1 + diag2) * ao, 0.45, 1.32)
+        return np.stack([tex * 0.99, tex * 1.01, tex * 1.03], axis=2).astype(np.float32)
+
+    if kind == "turned_steel":
+        # Concentric CNC lathe-turned radial brushed steel with realistic anisotropic butterfly sheen
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        dx = (xx - w * 0.5) / max(1.0, w * 0.5)
+        dy = (yy - h * 0.5) / max(1.0, h * 0.5)
+        rad = np.sqrt(dx * dx + dy * dy)
+        ang = np.arctan2(dy, dx)
+        # Fine concentric turning grooves + subtle radial butterfly reflection lobes
+        grooves = 0.95 + 0.055 * np.sin(rad * 68.0) + 0.028 * np.sin(rad * 142.0 + 0.8)
+        aniso = 0.22 * (np.cos(2.0 * (ang - 0.55)) ** 2) * np.clip(rad * 1.6, 0.15, 1.0)
+        tex = np.clip((grooves + aniso) * (0.88 + 0.12 * ao), 0.48, 1.34)
+        return np.stack([tex * 0.98, tex * 1.01, tex * 1.04], axis=2).astype(np.float32)
 
     if kind == "carbon_weave":
         # Fine realistic 2x2 twill carbon-fiber weave pattern (cell=8, crisp aerospace look)
@@ -76,13 +93,13 @@ def get_material_texture(kind: str, size: int = 256) -> np.ndarray:
 
     if kind == "machined_brass":
         # Clean vertical/diagonal anisotropic brushed CNC-milled brass/gold metal sheen (zero distorted corner dots!)
-        streaks = rng.normal(1.0, 0.035, (h // 8, w)).astype(np.float32)
+        streaks = rng.normal(1.0, 0.042, (h // 8, w)).astype(np.float32)
         streaks = cv2.resize(streaks, (w, h), interpolation=cv2.INTER_LINEAR)
         streaks = cv2.GaussianBlur(streaks, (3, 15), 0)
         yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-        diag = np.exp(-(((xx / w + yy / h) - 0.90) ** 2) / 0.05) * 0.24
-        tex = np.clip((streaks + diag) * ao, 0.50, 1.30)
-        return np.stack([tex * 0.90, tex * 1.01, tex * 1.06], axis=2).astype(np.float32)
+        diag = np.exp(-(((xx / w + yy / h) - 0.90) ** 2) / 0.045) * 0.28
+        tex = np.clip((streaks + diag) * ao, 0.48, 1.32)
+        return np.stack([tex * 0.90, tex * 1.01, tex * 1.07], axis=2).astype(np.float32)
 
     if kind == "hazard_plate":
         tex = get_material_texture("brushed_steel", size).copy()
@@ -101,12 +118,14 @@ def get_material_texture(kind: str, size: int = 256) -> np.ndarray:
         return tex
 
     if kind == "cast_iron":
-        # Heavy sand-cast iron texture (micro-pitted matte industrial housing / brake drum)
-        coarse = rng.normal(1.0, 0.09, (h // 4, w // 4)).astype(np.float32)
+        # Heavy precision-ground & sand-cast iron texture (micro-pitted matte housing + subtle milled sheen)
+        coarse = rng.normal(1.0, 0.095, (h // 4, w // 4)).astype(np.float32)
         coarse = cv2.resize(coarse, (w, h), interpolation=cv2.INTER_LINEAR)
-        grit = rng.normal(1.0, 0.08, (h, w)).astype(np.float32)
+        grit = rng.normal(1.0, 0.085, (h, w)).astype(np.float32)
         grit = cv2.GaussianBlur(grit, (3, 3), 0)
-        tex = np.clip((0.52 * coarse + 0.48 * grit) * (0.86 + 0.14 * ao), 0.52, 1.16)
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        mill = np.exp(-(((xx / w + yy / h) - 0.72) ** 2) / 0.08) * 0.14
+        tex = np.clip((0.50 * coarse + 0.50 * grit + mill) * (0.84 + 0.16 * ao), 0.48, 1.22)
         return np.stack([tex * 1.02, tex, tex * 0.98], axis=2).astype(np.float32)
 
     if kind == "rubber_tread":
