@@ -1,0 +1,51 @@
+{
+  "episode_id": "ep25",
+  "slug": "ep25_carrier_arresting_cable",
+  "channel_name": "FailSafe Lab",
+  "handle": "@FailSafeLab",
+  "language": "en-US",
+  "youtube_title": "How One Cable STOPS a 30-Ton Jet",
+  "youtube_title_length": 32,
+  "youtube_title_front_load": {
+    "front_loaded": true,
+    "shelf_preview_35": "How One Cable STOPS a 30-Ton Jet",
+    "emphasis_word": "STOPS",
+    "emphasis_word_index": 4,
+    "emphasis_end_char": 19,
+    "warnings": []
+  },
+  "youtube_description": "How does a single steel cable on an aircraft carrier stop a 30-ton fighter jet slamming down at 150 mph in just two seconds? This 3D mechanical cutaway explains the tailhook, deck sheaves, and below-deck hydraulic arresting engine on FailSafe Lab.",
+  "youtube_tags": [
+    "aircraft carrier arresting cable explained",
+    "how carrier tailhook stops jet",
+    "hydraulic arresting gear cutaway",
+    "why carrier jets land full throttle",
+    "30 ton fighter jet carrier landing",
+    "aviation engineering 3d animation",
+    "navy flight deck arresting wire",
+    "hydraulic cylinder ram physics",
+    "FailSafe Lab"
+  ],
+  "youtube_tags_budget_chars": 305,
+  "youtube_category_id": "28",
+  "thumbnail_frame_sec": null,
+  "ig_tiktok_caption": "A 30-ton fighter jet slams onto an aircraft carrier at 150 mph at FULL throttle — and one braided steel cable stops it dead in just 300 feet and 2 seconds! The secret is hidden below deck: a giant hydraulic ram forcing fluid through a precision valve calibrated to the jet's exact weight. Would you land a jet on that deck? Comment YES or NO.",
+  "hashtags": [
+    "#engineering",
+    "#howitworks",
+    "#aviation",
+    "#aircraftcarrier",
+    "#fighterjet",
+    "#failsafelab"
+  ],
+  "pinned_comment": "Be honest — would you have the nerve to land a fighter jet on a pitching carrier deck? Comment YES or NO",
+  "related_video_slot": "ep18_jet_thrust_reverser",
+  "schedule_hour": "12:00",
+  "ai_disclosure": false,
+  "youtube_hd_warmup_minutes": 30,
+  "youtube_hide_likes_early_channel": true,
+  "youtube_allow_remix_default": true,
+  "never_delete_stalled_shorts": true,
+  "review_metrics_after_hours": 48,
+  "stayed_to_watch_target_pct": 75.0
+}

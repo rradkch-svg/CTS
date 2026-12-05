@@ -1,0 +1,277 @@
+{
+  "episode_id": "ep28",
+  "slug": "ep28_helicopter_autorotation",
+  "title": "How a Helicopter LANDS With Zero Engine",
+  "hook_text": "ENGINE DEAD — STILL LANDS!",
+  "cta_text": "Comment YES or NO",
+  "bpm": 114,
+  "cover_headline": [
+    "ZERO ENGINE POWER.",
+    "HELICOPTER STILL LANDS!"
+  ],
+  "publish_meta": {
+    "youtube_title": "How a Helicopter LANDS With Zero Engine",
+    "youtube_description": "Does a helicopter really plummet like a brick if its engine dies mid-flight? This 3D aerospace cutaway explains the one-way freewheel sprag clutch, upward airflow autorotation, collective pitch drop, and cushioned landing flare on FailSafe Lab.",
+    "ig_tiktok_caption": "People assume a helicopter falls like a brick when its engine dies — completely FALSE! The instant power fails, a one-way freewheel clutch disconnects the dead turbine, the pilot drops collective pitch, and rising air spins the blades like a giant maple seed for a soft flare landing! Would you trust a zero-engine landing? Comment YES or NO.",
+    "hashtags": [
+      "#engineering",
+      "#howitworks",
+      "#aviation",
+      "#helicopter",
+      "#autorotation",
+      "#failsafelab"
+    ],
+    "pinned_comment": "Be honest — would you stay calm riding through a zero-engine helicopter autorotation landing? Comment YES or NO",
+    "related_video_slot": "ep25_carrier_arresting_cable",
+    "schedule_hour": "12:00",
+    "ai_disclosure": false,
+    "youtube_tags": [
+      "how helicopter autorotation works",
+      "helicopter lands with dead engine",
+      "freewheel sprag clutch helicopter",
+      "collective pitch lever explained",
+      "upward airflow spins rotor blades",
+      "helicopter flare landing physics",
+      "aviation safety engineering 3d",
+      "aerospace cutaway animation",
+      "FailSafe Lab"
+    ],
+    "youtube_category_id": "28"
+  },
+  "beats": [
+    {
+      "id": "b01_hook_dead_engine_autorotation",
+      "act": "hook",
+      "narration_text": "Cut a helicopter's engine at three thousand feet and it does NOT drop like a rock — it glides to a soft landing!",
+      "voice_direction": "Fast crisp urgent hook at 1.06x pace; sharp punch on does NOT drop like a rock.",
+      "camera_preset": "FRAME0_HERO",
+      "scene_key": "heli_engine_out_hero",
+      "sfx_cues": [
+        {
+          "name": "alarm_ping",
+          "offset_s": 0.4,
+          "gain_db": -6.0,
+          "pan": -0.1
+        },
+        {
+          "name": "whoosh_cut",
+          "offset_s": 2.0,
+          "gain_db": -5.5,
+          "pan": 0.1
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b02_bolt_pulls_collective_down",
+      "act": "hook",
+      "narration_text": "Engine out, Bolt! Pull that left collective lever straight DOWN immediately — flattening the blades before they lose speed!",
+      "voice_direction": "Urgent crisp 1.06x cockpit command as Bolt pulls collective lever downward.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "bolt_drops_collective_cockpit",
+      "sfx_cues": [
+        {
+          "name": "alarm_ping",
+          "offset_s": 0.2,
+          "gain_db": -6.5,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 1.6,
+          "gain_db": -5.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b03_inside_rotor_hub_exploded",
+      "act": "mechanism",
+      "narration_text": "Look inside the rotor mast. Between the dead engine and main blades sits a freewheel clutch, a swashplate, and hinged pitch links.",
+      "voice_direction": "Crisp 1.06x visual reveal sweeping across the three rotor assemblies.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "rotor_drive_exploded_3plane",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -7.5,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.0,
+          "gain_db": -7.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b04_freewheel_sprag_clutch_unlocks",
+      "act": "mechanism",
+      "narration_text": "Just like a bicycle coasting downhill, the one-way freewheel clutch instantly disconnects the frozen engine — letting the rotor spin freely!",
+      "voice_direction": "Clear 'aha!' 1.06x explanation of the bicycle freewheel sprag clutch.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "freewheel_clutch_disengages",
+      "sfx_cues": [
+        {
+          "name": "gear_ratchet",
+          "offset_s": 1.0,
+          "gain_db": -5.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.2,
+          "gain_db": -8.0,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b05_upward_airflow_spins_blades",
+      "act": "mechanism",
+      "narration_text": "As the helicopter descends, rushing air flows UP through the flat blades — driving them like a spinning windmill or maple seed!",
+      "voice_direction": "Rising clear 1.06x aerodynamic reveal on flows UP through the flat blades.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "upward_airflow_autorotation",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.5,
+          "gain_db": -5.5,
+          "pan": 0.0
+        },
+        {
+          "name": "servo_hum",
+          "offset_s": 1.6,
+          "gain_db": -6.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b06_rotor_stores_kinetic_energy_rpm",
+      "act": "escalation",
+      "narration_text": "That upward wind keeps the heavy rotor spinning near one hundred percent RPM — storing massive kinetic energy like a flying battery!",
+      "voice_direction": "Crisp emphatic 1.08x energy buildup with Rotor RPM gauge.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "rotor_rpm_energy_gauge",
+      "sfx_cues": [
+        {
+          "name": "servo_hum",
+          "offset_s": 0.3,
+          "gain_db": -6.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.1,
+          "gain_db": -7.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b07_final_flare_pulls_collective_up",
+      "act": "escalation",
+      "narration_text": "Fifty feet above ground, the pilot flares the nose back and yanks the collective lever UP — biting deep into the air!",
+      "voice_direction": "Tense dramatic 1.08x landing flare timing.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "bolt_pulls_collective_flare",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.8,
+          "gain_db": -4.5,
+          "pan": 0.0
+        },
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 1.9,
+          "gain_db": -5.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b08_soft_cushion_touchdown_climax",
+      "act": "climax",
+      "narration_text": "All that stored rotor spin converts into one final burst of lift — setting the skids down gently with zero engine power!",
+      "voice_direction": "Triumphant warm 1.06x soft touchdown payoff.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "soft_skid_touchdown_climax",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.6,
+          "gain_db": -6.0,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.0,
+          "gain_db": -6.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b09_autorotation_comparison_bars",
+      "act": "climax",
+      "narration_text": "Zero fuel, zero engine thrust — pure upward airflow and stored blade momentum bring every helicopter pilot safely back to earth!",
+      "voice_direction": "Authoritative crisp 1.06x aerospace engineering payoff.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "autorotation_comparison_bars",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -8.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.0,
+          "gain_db": -8.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b10_cta_loop",
+      "act": "cta",
+      "narration_text": "Would you trust a zero-engine autorotation landing? Follow FailSafe Lab before the next machine breaks — and comment YES or NO.",
+      "voice_direction": "Warm snappy 1.06x cross-platform close with crisp punch on YES or NO.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "verdict_cta_card",
+      "sfx_cues": [
+        {
+          "name": "ui_tick",
+          "offset_s": 0.1,
+          "gain_db": -9.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.08
+    }
+  ]
+}

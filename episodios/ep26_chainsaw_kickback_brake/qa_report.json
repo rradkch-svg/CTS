@@ -1,0 +1,64 @@
+{
+  "mp4_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep26_chainsaw_kickback_brake/ep26_chainsaw_kickback_brake.mp4",
+  "passed": true,
+  "violations": [],
+  "advisories": [],
+  "ffprobe": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "video_codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "duration_s": 77.559,
+    "size_bytes": 20003578,
+    "faststart_moov_before_mdat": true
+  },
+  "ebur128": {
+    "integrated_lufs": -14.5,
+    "lra_lu": 2.5,
+    "true_peak_dbtp": -1.4
+  },
+  "rms_scan": {
+    "min_rms_db": -31.59,
+    "median_rms_db": -17.47,
+    "silence_gap_timestamps_s": [],
+    "silence_gap_count": 0
+  },
+  "visual_standards": {
+    "cover_size": [
+      1080,
+      1920
+    ],
+    "cover_1x1_std": 62.04,
+    "cover_jpg_bytes": 224274,
+    "frame0_qa": {
+      "available": true,
+      "frame0_luma_mean": 51.78,
+      "frame0_std": 49.35,
+      "frame0_hero_lap_var": 805.24,
+      "frame0_shelf_180x320_std": 47.09,
+      "best_thumbnail_frame_sec": 0.5,
+      "best_thumbnail_hero_lap_var": 796.2
+    },
+    "script_format_clean": true
+  },
+  "seo_metadata": {
+    "youtube_title_length": 36,
+    "title_front_load": {
+      "front_loaded": true,
+      "shelf_preview_35": "How a Chainsaw STOPS in 0.06 Second",
+      "emphasis_word": "STOPS",
+      "emphasis_word_index": 4,
+      "emphasis_end_char": 20,
+      "warnings": []
+    },
+    "youtube_description_chars": 253,
+    "youtube_tags_count": 9,
+    "youtube_tags_budget_chars": 297,
+    "youtube_category_id": "28"
+  },
+  "reel_watch_stdout": null
+}

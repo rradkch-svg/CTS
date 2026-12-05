@@ -1,0 +1,51 @@
+{
+  "episode_id": "ep23",
+  "slug": "ep23_seatbelt_inertia_lock",
+  "channel_name": "FailSafe Lab",
+  "handle": "@FailSafeLab",
+  "language": "en-US",
+  "youtube_title": "How a Seatbelt LOCKS Without Any Sensors",
+  "youtube_title_length": 40,
+  "youtube_title_front_load": {
+    "front_loaded": true,
+    "shelf_preview_35": "How a Seatbelt LOCKS Without Any Se",
+    "emphasis_word": "LOCKS",
+    "emphasis_word_index": 4,
+    "emphasis_end_char": 20,
+    "warnings": []
+  },
+  "youtube_description": "How does a car seatbelt glide smoothly when you lean forward yet lock rock-solid in a crash using zero electricity? This 3D mechanical cutaway explains the inertia pendulum, steel ratchet pawl, and centrifugal clutch on FailSafe Lab.",
+  "youtube_tags": [
+    "how seatbelt lock works",
+    "seatbelt inertia pendulum explained",
+    "car seatbelt retractor cutaway",
+    "why seatbelts lock when pulled fast",
+    "mechanical ratchet pawl physics",
+    "automotive safety engineering",
+    "centrifugal clutch seatbelt lock",
+    "3d mechanical animation shorts",
+    "FailSafe Lab"
+  ],
+  "youtube_tags_budget_chars": 283,
+  "youtube_category_id": "28",
+  "thumbnail_frame_sec": null,
+  "ig_tiktok_caption": "Pull your seatbelt slowly and it glides out effortlessly. Slam the brakes and it locks rock-solid holding 5,000 pounds — using ZERO sensors or electricity! Inside the pillar sits a tiny weighted pendulum and steel ratchet pawl driven purely by inertia. Would you trust a seatbelt pendulum? Comment YES or NO.",
+  "hashtags": [
+    "#engineering",
+    "#howitworks",
+    "#cars",
+    "#seatbelt",
+    "#mechanicalengineering",
+    "#failsafelab"
+  ],
+  "pinned_comment": "Did you know your seatbelt locks using pure inertia and zero electricity? Comment YES or NO",
+  "related_video_slot": "ep22_table_saw_5ms_brake",
+  "schedule_hour": "12:00",
+  "ai_disclosure": false,
+  "youtube_hd_warmup_minutes": 30,
+  "youtube_hide_likes_early_channel": true,
+  "youtube_allow_remix_default": true,
+  "never_delete_stalled_shorts": true,
+  "review_metrics_after_hours": 48,
+  "stayed_to_watch_target_pct": 75.0
+}

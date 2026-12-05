@@ -1,0 +1,51 @@
+{
+  "episode_id": "ep28",
+  "slug": "ep28_helicopter_autorotation",
+  "channel_name": "FailSafe Lab",
+  "handle": "@FailSafeLab",
+  "language": "en-US",
+  "youtube_title": "How a Helicopter LANDS With Zero Engine",
+  "youtube_title_length": 39,
+  "youtube_title_front_load": {
+    "front_loaded": true,
+    "shelf_preview_35": "How a Helicopter LANDS With Zero En",
+    "emphasis_word": "LANDS",
+    "emphasis_word_index": 4,
+    "emphasis_end_char": 22,
+    "warnings": []
+  },
+  "youtube_description": "Does a helicopter really plummet like a brick if its engine dies mid-flight? This 3D aerospace cutaway explains the one-way freewheel sprag clutch, upward airflow autorotation, collective pitch drop, and cushioned landing flare on FailSafe Lab.",
+  "youtube_tags": [
+    "how helicopter autorotation works",
+    "helicopter lands with dead engine",
+    "freewheel sprag clutch helicopter",
+    "collective pitch lever explained",
+    "upward airflow spins rotor blades",
+    "helicopter flare landing physics",
+    "aviation safety engineering 3d",
+    "aerospace cutaway animation",
+    "FailSafe Lab"
+  ],
+  "youtube_tags_budget_chars": 291,
+  "youtube_category_id": "28",
+  "thumbnail_frame_sec": null,
+  "ig_tiktok_caption": "People assume a helicopter falls like a brick when its engine dies — completely FALSE! The instant power fails, a one-way freewheel clutch disconnects the dead turbine, the pilot drops collective pitch, and rising air spins the blades like a giant maple seed for a soft flare landing! Would you trust a zero-engine landing? Comment YES or NO.",
+  "hashtags": [
+    "#engineering",
+    "#howitworks",
+    "#aviation",
+    "#helicopter",
+    "#autorotation",
+    "#failsafelab"
+  ],
+  "pinned_comment": "Be honest — would you stay calm riding through a zero-engine helicopter autorotation landing? Comment YES or NO",
+  "related_video_slot": "ep25_carrier_arresting_cable",
+  "schedule_hour": "12:00",
+  "ai_disclosure": false,
+  "youtube_hd_warmup_minutes": 30,
+  "youtube_hide_likes_early_channel": true,
+  "youtube_allow_remix_default": true,
+  "never_delete_stalled_shorts": true,
+  "review_metrics_after_hours": 48,
+  "stayed_to_watch_target_pct": 75.0
+}

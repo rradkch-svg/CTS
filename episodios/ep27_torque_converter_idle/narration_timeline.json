@@ -1,0 +1,79 @@
+{
+  "total_duration_s": 77.5049,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook_idle_in_drive_no_stall",
+      "start_s": 0.05,
+      "end_s": 8.3193,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep27_torque_converter_idle/cache/tts/b01_hook_idle_in_drive_no_stall_a4e5aab72761.wav",
+      "narration_text": "Stop a manual car in gear and the engine dies instantly. Yet an automatic idles at red lights — because NOTHING solid connects them!"
+    },
+    {
+      "id": "b02_bolt_two_fans_fluid_analogy",
+      "start_s": 8.4593,
+      "end_s": 16.4964,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep27_torque_converter_idle/cache/tts/b02_bolt_two_fans_fluid_analogy_55585ed190df.wav",
+      "narration_text": "Hold the turbine still, Bolt! Just like two fans facing each other, one spins fluid while your hand easily holds the other stopped."
+    },
+    {
+      "id": "b03_inside_torque_converter_exploded",
+      "start_s": 16.6364,
+      "end_s": 25.8456,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep27_torque_converter_idle/cache/tts/b03_inside_torque_converter_exploded_02626fbaa11d.wav",
+      "narration_text": "Open the donut-shaped housing. Inside bathe three finned wheels in transmission oil: the engine impeller, the center stator, and the gearbox turbine."
+    },
+    {
+      "id": "b04_red_light_idle_gentle_oil_slip",
+      "start_s": 25.9856,
+      "end_s": 33.3648,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep27_torque_converter_idle/cache/tts/b04_red_light_idle_gentle_oil_slip_d8be3f7a4177.wav",
+      "narration_text": "At a red light, the engine spins the impeller at seven hundred RPM — gently pushing oil that simply slips past your braked turbine."
+    },
+    {
+      "id": "b05_gas_pedal_vortex_launches_turbine",
+      "start_s": 33.5048,
+      "end_s": 41.4993,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep27_torque_converter_idle/cache/tts/b05_gas_pedal_vortex_launches_turbine_9eb58ecf8050.wav",
+      "narration_text": "Hit the gas! Centrifugal force flings high-speed oil outward into the turbine's curved blades — launching your wheels smoothly forward!"
+    },
+    {
+      "id": "b06_stator_redirects_oil_multiplies_torque",
+      "start_s": 41.6393,
+      "end_s": 49.1624,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep27_torque_converter_idle/cache/tts/b06_stator_redirects_oil_multiplies_torque_ff3eac71a4e8.wav",
+      "narration_text": "Now watch the secret center stator! Its curved vanes catch returning oil and redirect it forward — DOUBLING your launch torque!"
+    },
+    {
+      "id": "b07_highway_speed_lockup_clutch",
+      "start_s": 49.3024,
+      "end_s": 56.5778,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep27_torque_converter_idle/cache/tts/b07_highway_speed_lockup_clutch_b529cdfff3a1.wav",
+      "narration_text": "Once cruising at highway speed, fluid slip would waste fuel — so an internal lockup clutch clamps both halves mechanically solid!"
+    },
+    {
+      "id": "b08_solid_100pct_direct_drive_climax",
+      "start_s": 56.7178,
+      "end_s": 62.9039,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep27_torque_converter_idle/cache/tts/b08_solid_100pct_direct_drive_climax_3b4132cc85b8.wav",
+      "narration_text": "Soft hydraulic cushion at red lights, two-times torque boost at launch, and one hundred percent solid drive on the highway!"
+    },
+    {
+      "id": "b09_converter_comparison_bars",
+      "start_s": 63.0439,
+      "end_s": 70.6736,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep27_torque_converter_idle/cache/tts/b09_converter_comparison_bars_5d8909f04f7b.wav",
+      "narration_text": "One fluid-filled donut replaces the clutch pedal completely — delivering silky zero-stall stops and effortless starts!"
+    },
+    {
+      "id": "b10_cta_loop",
+      "start_s": 70.8136,
+      "end_s": 76.6749,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep27_torque_converter_idle/cache/tts/b10_cta_loop_9ce1e2c3f87a.wav",
+      "narration_text": "Did you know spinning oil drives your automatic car? Follow FailSafe Lab before the next machine breaks — and comment YES or NO."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep27_torque_converter_idle/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep27_torque_converter_idle/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep27_torque_converter_idle/narration_envelope.npy"
+}

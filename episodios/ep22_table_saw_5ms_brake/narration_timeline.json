@@ -1,0 +1,79 @@
+{
+  "total_duration_s": 69.16,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook_saw_5ms_stop",
+      "start_s": 0.05,
+      "end_s": 6.9,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep22_table_saw_5ms_brake/cache/tts/b01_hook_saw_5ms_stop_4333a8657cf4.wav",
+      "narration_text": "Push skin into a four thousand RPM table saw and it vanishes in five milliseconds — without leaving a scratch!"
+    },
+    {
+      "id": "b02_bolt_opens_cutaway",
+      "start_s": 7.04,
+      "end_s": 13.73,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep22_table_saw_5ms_brake/cache/tts/b02_bolt_opens_cutaway_a8040dcf47bc.wav",
+      "narration_text": "Lift the table, Bolt — no camera or laser is watching. Everything underneath runs on one tiny electric trick!"
+    },
+    {
+      "id": "b03_inside_sawstop_exploded",
+      "start_s": 13.87,
+      "end_s": 20.59,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep22_table_saw_5ms_brake/cache/tts/b03_inside_sawstop_exploded_172509396ca9.wav",
+      "narration_text": "Look inside. A three-volt sensor monitors the blade, a thin fuse holds a spring, and an aluminum brake waits below."
+    },
+    {
+      "id": "b04_wood_vs_skin_capacitance",
+      "start_s": 20.73,
+      "end_s": 27.4,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep22_table_saw_5ms_brake/cache/tts/b04_wood_vs_skin_capacitance_3ecb52e60845.wav",
+      "narration_text": "Dry wood barely conducts, so the three-volt signal stays steady. Touch wet skin — your body drains the charge instantly!"
+    },
+    {
+      "id": "b05_3v_drop_melts_fuse_wire",
+      "start_s": 27.54,
+      "end_s": 34.55,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep22_table_saw_5ms_brake/cache/tts/b05_3v_drop_melts_fuse_wire_c176f3868ace.wav",
+      "narration_text": "In two tenths of a millisecond, the sensor jolts that thin wire — vaporizing the only lock holding the spring."
+    },
+    {
+      "id": "b06_198lb_spring_fires_pawl",
+      "start_s": 34.69,
+      "end_s": 41.77,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep22_table_saw_5ms_brake/cache/tts/b06_198lb_spring_fires_pawl_625a5e62d968.wav",
+      "narration_text": "Freed instantly, two hundred pounds of spring tension blasts a solid aluminum block straight into the spinning teeth!"
+    },
+    {
+      "id": "b07_carbide_teeth_bite_aluminum",
+      "start_s": 41.91,
+      "end_s": 48.83,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep22_table_saw_5ms_brake/cache/tts/b07_carbide_teeth_bite_aluminum_1d5273f60322.wav",
+      "narration_text": "Hard carbide teeth bite deep into soft aluminum, arresting four thousand RPM to a dead stop in three milliseconds."
+    },
+    {
+      "id": "b08_angular_momentum_pulls_blade_down",
+      "start_s": 48.97,
+      "end_s": 55.18,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep22_table_saw_5ms_brake/cache/tts/b08_angular_momentum_pulls_blade_down_8974489212dc.wav",
+      "narration_text": "Here is the twist: the blade's OWN momentum violently yanks the entire hinged pivot down beneath the table!"
+    },
+    {
+      "id": "b09_5ms_comparison_bars",
+      "start_s": 55.32,
+      "end_s": 61.68,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep22_table_saw_5ms_brake/cache/tts/b09_5ms_comparison_bars_251d9c5ea8d6.wav",
+      "narration_text": "Sixty times faster than a blink — sacrificing one cheap brake cartridge to leave your skin with zero millimeters cut!"
+    },
+    {
+      "id": "b10_cta_loop",
+      "start_s": 61.82,
+      "end_s": 68.33,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep22_table_saw_5ms_brake/cache/tts/b10_cta_loop_0f0e8cebc399.wav",
+      "narration_text": "Would you trust your own finger to test this saw brake? Follow FailSafe Lab before the next machine breaks — and comment YES or NO."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep22_table_saw_5ms_brake/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep22_table_saw_5ms_brake/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep22_table_saw_5ms_brake/narration_envelope.npy"
+}

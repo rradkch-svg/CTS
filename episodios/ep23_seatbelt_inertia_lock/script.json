@@ -1,0 +1,277 @@
+{
+  "episode_id": "ep23",
+  "slug": "ep23_seatbelt_inertia_lock",
+  "title": "How a Seatbelt LOCKS Without Any Sensors",
+  "hook_text": "1 TINY WEIGHT LOCKS YOUR BELT!",
+  "cta_text": "Comment YES or NO",
+  "bpm": 114,
+  "cover_headline": [
+    "ZERO SENSORS.",
+    "1 WEIGHT LOCKS YOUR BELT!"
+  ],
+  "publish_meta": {
+    "youtube_title": "How a Seatbelt LOCKS Without Any Sensors",
+    "youtube_description": "How does a car seatbelt glide smoothly when you lean forward yet lock rock-solid in a crash using zero electricity? This 3D mechanical cutaway explains the inertia pendulum, steel ratchet pawl, and centrifugal clutch on FailSafe Lab.",
+    "ig_tiktok_caption": "Pull your seatbelt slowly and it glides out effortlessly. Slam the brakes and it locks rock-solid holding 5,000 pounds — using ZERO sensors or electricity! Inside the pillar sits a tiny weighted pendulum and steel ratchet pawl driven purely by inertia. Would you trust a seatbelt pendulum? Comment YES or NO.",
+    "hashtags": [
+      "#engineering",
+      "#howitworks",
+      "#cars",
+      "#seatbelt",
+      "#mechanicalengineering",
+      "#failsafelab"
+    ],
+    "pinned_comment": "Did you know your seatbelt locks using pure inertia and zero electricity? Comment YES or NO",
+    "related_video_slot": "ep22_table_saw_5ms_brake",
+    "schedule_hour": "12:00",
+    "ai_disclosure": false,
+    "youtube_tags": [
+      "how seatbelt lock works",
+      "seatbelt inertia pendulum explained",
+      "car seatbelt retractor cutaway",
+      "why seatbelts lock when pulled fast",
+      "mechanical ratchet pawl physics",
+      "automotive safety engineering",
+      "centrifugal clutch seatbelt lock",
+      "3d mechanical animation shorts",
+      "FailSafe Lab"
+    ],
+    "youtube_category_id": "28"
+  },
+  "beats": [
+    {
+      "id": "b01_hook_seatbelt_pendulum_lock",
+      "act": "hook",
+      "narration_text": "Slam the brakes at sixty miles per hour and your seatbelt holds five thousand pounds — without a single sensor or wire!",
+      "voice_direction": "Fast crisp urgent hook at 1.06x pace; sharp punch on without a single sensor or wire.",
+      "camera_preset": "FRAME0_HERO",
+      "scene_key": "seatbelt_crash_lock_hero",
+      "sfx_cues": [
+        {
+          "name": "friction_screech",
+          "offset_s": 0.9,
+          "gain_db": -5.0,
+          "pan": -0.15
+        },
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 2.2,
+          "gain_db": -3.0,
+          "pan": 0.1
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b02_bolt_pulls_belt_slowly",
+      "act": "hook",
+      "narration_text": "Give it a slow pull, Bolt. Notice how smoothly the strap glides out? Now watch what happens when momentum changes.",
+      "voice_direction": "Curious lively 1.06x pace as Bolt pulls the belt webbing slowly.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "bolt_pulls_strap_smoothly",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.15,
+          "gain_db": -7.5,
+          "pan": 0.0
+        },
+        {
+          "name": "gear_ratchet",
+          "offset_s": 1.6,
+          "gain_db": -8.0,
+          "pan": 0.1
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b03_inside_retractor_exploded",
+      "act": "mechanism",
+      "narration_text": "Split the housing open. Inside sit three pure mechanical parts: a coiled webbing spool, a steel ratchet gear, and a weighted pendulum.",
+      "voice_direction": "Crisp 1.06x visual reveal tracking left-to-right across the three assemblies.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "retractor_parts_exploded_3plane",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -7.5,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.0,
+          "gain_db": -7.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b04_normal_driving_pendulum_plumb",
+      "act": "mechanism",
+      "narration_text": "During normal driving, gravity keeps that tiny brass weight hanging straight down — leaving the steel ratchet free to spin.",
+      "voice_direction": "Clear 'aha!' 1.06x explanation of steady vertical gravity equilibrium.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "pendulum_plumb_free_spin",
+      "sfx_cues": [
+        {
+          "name": "servo_hum",
+          "offset_s": 0.4,
+          "gain_db": -8.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.2,
+          "gain_db": -8.0,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b05_hard_braking_inertia_tilt",
+      "act": "mechanism",
+      "narration_text": "Now slam the brakes! The car stops abruptly, but inertia keeps that weighted pendulum swinging forward past zero point seven G!",
+      "voice_direction": "Urgent rising 1.06x pace on inertia keeps that weighted pendulum swinging forward.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "inertia_pendulum_swings_forward",
+      "sfx_cues": [
+        {
+          "name": "friction_screech",
+          "offset_s": 0.7,
+          "gain_db": -5.0,
+          "pan": -0.1
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.1,
+          "gain_db": -5.5,
+          "pan": 0.1
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b06_pawl_engages_ratchet_teeth",
+      "act": "escalation",
+      "narration_text": "As the weight tips, its top lever pushes a hardened steel pawl straight into the spinning ratchet teeth!",
+      "voice_direction": "Crisp emphatic 1.08x force on pushes a hardened steel pawl.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "pawl_jams_ratchet_gear",
+      "sfx_cues": [
+        {
+          "name": "gear_ratchet",
+          "offset_s": 0.9,
+          "gain_db": -5.0,
+          "pan": 0.0
+        },
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 2.0,
+          "gain_db": -3.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b07_centrifugal_backup_yank_lock",
+      "act": "escalation",
+      "narration_text": "What if you yank the strap while parked? A second spring-loaded clutch inside the spool flings outward and locks the ring!",
+      "voice_direction": "Lively 1.06x reveal of the second centrifugal backup lock.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "centrifugal_clutch_backup_lock",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.8,
+          "gain_db": -6.0,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.1,
+          "gain_db": -4.0,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b08_solid_steel_wedge_climax",
+      "act": "climax",
+      "narration_text": "Once those steel teeth jam home in twenty milliseconds, the harder the crash pulls, the tighter the lock bites!",
+      "voice_direction": "Triumphant crisp 1.08x climax on tighter the lock bites.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "ratchet_lock_load_climax",
+      "sfx_cues": [
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 1.3,
+          "gain_db": -3.0,
+          "pan": 0.0
+        },
+        {
+          "name": "metal_clank",
+          "offset_s": 2.2,
+          "gain_db": -6.0,
+          "pan": 0.1
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b09_seatbelt_comparison_bars",
+      "act": "climax",
+      "narration_text": "Pure gravity and inertia holding five thousand pounds — with zero watts of electricity that could ever fail in a crash!",
+      "voice_direction": "Authoritative crisp 1.06x safety engineering payoff.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "seatbelt_comparison_bars",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -8.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.0,
+          "gain_db": -8.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b10_cta_loop",
+      "act": "cta",
+      "narration_text": "Would you trust one tiny weight to stop you in a crash? Follow FailSafe Lab before the next machine breaks — and comment YES or NO.",
+      "voice_direction": "Warm snappy 1.06x cross-platform close with crisp punch on YES or NO.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "verdict_cta_card",
+      "sfx_cues": [
+        {
+          "name": "ui_tick",
+          "offset_s": 0.1,
+          "gain_db": -9.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.08
+    }
+  ]
+}

@@ -53,12 +53,18 @@ def render_episode_video(
     out_mp4: Path,
     draft: bool = False,
     repo_root: Path | None = None,
+    start_frame: int = 0,
+    end_frame: int | None = None,
 ) -> dict[str, float]:
     """Stream 1080x1920 RGB24 frames directly to ffmpeg and mux mastered 48 kHz AAC audio."""
     width = brand.video_spec.width
     height = brand.video_spec.height
     fps = brand.video_spec.fps
     total_frames = int(round(timeline.total_duration_s * fps))
+    f_start = max(0, int(start_frame))
+    f_end = total_frames if end_frame is None else min(total_frames, int(end_frame))
+    is_chunk = f_start > 0 or f_end < total_frames
+    chunk_frames = max(0, f_end - f_start)
     palette = Palette.from_brand(brand)
 
     scene.prepare(brand, script, timeline)
@@ -75,52 +81,88 @@ def render_episode_video(
     preset = "ultrafast" if draft else "fast"
     crf = str(brand.video_spec.video_crf + (4 if draft else 0))
 
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-loglevel",
-        "error",
-        "-f",
-        "rawvideo",
-        "-vcodec",
-        "rawvideo",
-        "-pix_fmt",
-        "rgb24",
-        "-s",
-        f"{width}x{height}",
-        "-r",
-        str(fps),
-        "-i",
-        "-",
-        "-i",
-        str(timeline.master_wav_path),
-        "-map",
-        "0:v:0",
-        "-map",
-        "1:a:0",
-        "-c:v",
-        brand.video_spec.video_codec,
-        "-preset",
-        preset,
-        "-crf",
-        crf,
-        "-pix_fmt",
-        brand.video_spec.pixel_format,
-        "-r",
-        str(fps),
-        "-c:a",
-        brand.video_spec.audio_codec,
-        "-b:a",
-        f"{brand.video_spec.audio_bitrate_kbps}k",
-        "-ar",
-        str(brand.video_spec.audio_sample_rate),
-        "-ac",
-        str(brand.video_spec.audio_channels),
-        "-movflags",
-        "+faststart",
-        "-shortest",
-        str(out_mp4),
-    ]
+    if is_chunk:
+        cmd = [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "rawvideo",
+            "-vcodec",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "-s",
+            f"{width}x{height}",
+            "-r",
+            str(fps),
+            "-i",
+            "-",
+            "-an",
+            "-c:v",
+            brand.video_spec.video_codec,
+            "-preset",
+            preset,
+            "-crf",
+            crf,
+            "-pix_fmt",
+            brand.video_spec.pixel_format,
+            "-r",
+            str(fps),
+            "-video_track_timescale",
+            "15360",
+            "-movflags",
+            "+faststart",
+            str(out_mp4),
+        ]
+    else:
+        cmd = [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "rawvideo",
+            "-vcodec",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "-s",
+            f"{width}x{height}",
+            "-r",
+            str(fps),
+            "-i",
+            "-",
+            "-i",
+            str(timeline.master_wav_path),
+            "-map",
+            "0:v:0",
+            "-map",
+            "1:a:0",
+            "-c:v",
+            brand.video_spec.video_codec,
+            "-preset",
+            preset,
+            "-crf",
+            crf,
+            "-pix_fmt",
+            brand.video_spec.pixel_format,
+            "-r",
+            str(fps),
+            "-c:a",
+            brand.video_spec.audio_codec,
+            "-b:a",
+            f"{brand.video_spec.audio_bitrate_kbps}k",
+            "-ar",
+            str(brand.video_spec.audio_sample_rate),
+            "-ac",
+            str(brand.video_spec.audio_channels),
+            "-movflags",
+            "+faststart",
+            "-shortest",
+            str(out_mp4),
+        ]
 
     t0 = time.monotonic()
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -130,7 +172,7 @@ def render_episode_video(
     draw = ImageDraw.Draw(img)
 
     try:
-        for frame_idx in range(total_frames):
+        for frame_idx in range(f_start, f_end):
             t = frame_idx / float(fps)
             bt, beat_progress = timeline.beat_at(t)
             rms = float(envelope[frame_idx]) if frame_idx < len(envelope) else 0.0
@@ -179,8 +221,8 @@ def render_episode_video(
 
     elapsed = max(0.01, time.monotonic() - t0)
     return {
-        "frames": float(total_frames),
+        "frames": float(chunk_frames),
         "duration_s": float(timeline.total_duration_s),
         "render_elapsed_s": round(elapsed, 2),
-        "render_fps": round(total_frames / elapsed, 2),
+        "render_fps": round(chunk_frames / elapsed, 2),
     }

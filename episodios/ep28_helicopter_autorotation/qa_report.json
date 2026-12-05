@@ -1,0 +1,64 @@
+{
+  "mp4_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep28_helicopter_autorotation/ep28_helicopter_autorotation.mp4",
+  "passed": true,
+  "violations": [],
+  "advisories": [],
+  "ffprobe": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "video_codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "duration_s": 70.43,
+    "size_bytes": 21455444,
+    "faststart_moov_before_mdat": true
+  },
+  "ebur128": {
+    "integrated_lufs": -14.7,
+    "lra_lu": 2.6,
+    "true_peak_dbtp": -1.2
+  },
+  "rms_scan": {
+    "min_rms_db": -31.56,
+    "median_rms_db": -17.67,
+    "silence_gap_timestamps_s": [],
+    "silence_gap_count": 0
+  },
+  "visual_standards": {
+    "cover_size": [
+      1080,
+      1920
+    ],
+    "cover_1x1_std": 68.64,
+    "cover_jpg_bytes": 226003,
+    "frame0_qa": {
+      "available": true,
+      "frame0_luma_mean": 49.29,
+      "frame0_std": 44.11,
+      "frame0_hero_lap_var": 530.57,
+      "frame0_shelf_180x320_std": 42.18,
+      "best_thumbnail_frame_sec": 0.0,
+      "best_thumbnail_hero_lap_var": 530.57
+    },
+    "script_format_clean": true
+  },
+  "seo_metadata": {
+    "youtube_title_length": 39,
+    "title_front_load": {
+      "front_loaded": true,
+      "shelf_preview_35": "How a Helicopter LANDS With Zero En",
+      "emphasis_word": "LANDS",
+      "emphasis_word_index": 4,
+      "emphasis_end_char": 22,
+      "warnings": []
+    },
+    "youtube_description_chars": 244,
+    "youtube_tags_count": 9,
+    "youtube_tags_budget_chars": 291,
+    "youtube_category_id": "28"
+  },
+  "reel_watch_stdout": null
+}

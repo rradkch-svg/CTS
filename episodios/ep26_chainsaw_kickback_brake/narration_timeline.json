@@ -1,0 +1,79 @@
+{
+  "total_duration_s": 77.5589,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook_chainsaw_kickback_stop",
+      "start_s": 0.05,
+      "end_s": 9.2619,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep26_chainsaw_kickback_brake/cache/tts/b01_hook_chainsaw_kickback_stop_31a71ece6aef.wav",
+      "narration_text": "Touch the upper nose of a spinning chainsaw to wood and it rockets back at your face — unless one steel band stops it in sixty milliseconds!"
+    },
+    {
+      "id": "b02_bolt_kickback_zone_demo",
+      "start_s": 9.4019,
+      "end_s": 16.547,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep26_chainsaw_kickback_brake/cache/tts/b02_bolt_kickback_zone_demo_974d4b56fdfc.wav",
+      "narration_text": "Watch the upper tip, Bolt! When those top teeth dig in instead of slicing, rotational torque flings the whole bar upward!"
+    },
+    {
+      "id": "b03_inside_chain_brake_exploded",
+      "start_s": 16.687,
+      "end_s": 25.1679,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep26_chainsaw_kickback_brake/cache/tts/b03_inside_chain_brake_exploded_febec8b4b7bb.wav",
+      "narration_text": "Pop the side cover off. Inside sit three key parts: a weighted front handguard, a cocked coil spring, and a steel brake band."
+    },
+    {
+      "id": "b04_normal_cut_band_clears_drum",
+      "start_s": 25.3079,
+      "end_s": 32.0314,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep26_chainsaw_kickback_brake/cache/tts/b04_normal_cut_band_clears_drum_a5afaa34c3bb.wav",
+      "narration_text": "During normal cutting, the steel band sits open around the spinning clutch drum — letting the chain scream at fifty miles per hour."
+    },
+    {
+      "id": "b05_kickback_snaps_inertia_guard",
+      "start_s": 32.1714,
+      "end_s": 39.2835,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep26_chainsaw_kickback_brake/cache/tts/b05_kickback_snaps_inertia_guard_3bbe325de974.wav",
+      "narration_text": "The instant kickback jerks the saw upward, inertia snaps the weighted front handguard forward — even if your wrist never touches it!"
+    },
+    {
+      "id": "b06_overcenter_spring_snaps_toggle",
+      "start_s": 39.4235,
+      "end_s": 46.7388,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep26_chainsaw_kickback_brake/cache/tts/b06_overcenter_spring_snaps_toggle_c7ac7e698dee.wav",
+      "narration_text": "That tiny tilt flips an over-center knee toggle past dead center — unleashing a coiled brake spring with explosive speed!"
+    },
+    {
+      "id": "b07_steel_band_strangles_clutch_drum",
+      "start_s": 46.8788,
+      "end_s": 53.8158,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep26_chainsaw_kickback_brake/cache/tts/b07_steel_band_strangles_clutch_drum_0d008fa576e4.wav",
+      "narration_text": "Instantly, the steel band strangles the outer clutch drum tight — locking the chain sprocket dead while the engine safely slips!"
+    },
+    {
+      "id": "b08_chain_dead_in_60ms_climax",
+      "start_s": 53.9558,
+      "end_s": 61.3344,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep26_chainsaw_kickback_brake/cache/tts/b08_chain_dead_in_60ms_climax_27acd5408d04.wav",
+      "narration_text": "In six hundredths of a second — five times faster than human reaction — the deadly chain halts completely before reaching you!"
+    },
+    {
+      "id": "b09_chainsaw_comparison_bars",
+      "start_s": 61.4744,
+      "end_s": 68.8887,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep26_chainsaw_kickback_brake/cache/tts/b09_chainsaw_comparison_bars_1816541ef008.wav",
+      "narration_text": "No battery, no sensor — just a weighted lever and one spring-loaded steel strap turning violent kickback into an instant stop!"
+    },
+    {
+      "id": "b10_cta_loop",
+      "start_s": 69.0287,
+      "end_s": 76.7289,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep26_chainsaw_kickback_brake/cache/tts/b10_cta_loop_1bfb93f82a7d.wav",
+      "narration_text": "Have you ever felt a chainsaw kick back in real life? Follow FailSafe Lab before the next machine breaks — and comment YES or NO."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep26_chainsaw_kickback_brake/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep26_chainsaw_kickback_brake/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep26_chainsaw_kickback_brake/narration_envelope.npy"
+}

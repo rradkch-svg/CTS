@@ -1,0 +1,79 @@
+{
+  "total_duration_s": 70.43,
+  "sample_rate_hz": 48000,
+  "beats": [
+    {
+      "id": "b01_hook_dead_engine_autorotation",
+      "start_s": 0.05,
+      "end_s": 6.63,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep28_helicopter_autorotation/cache/tts/b01_hook_dead_engine_autorotation_0a5bd503a41d.wav",
+      "narration_text": "Cut a helicopter's engine at three thousand feet and it does NOT drop like a rock — it glides to a soft landing!"
+    },
+    {
+      "id": "b02_bolt_pulls_collective_down",
+      "start_s": 6.77,
+      "end_s": 12.98,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep28_helicopter_autorotation/cache/tts/b02_bolt_pulls_collective_down_fc08e80890a9.wav",
+      "narration_text": "Engine out, Bolt! Pull that left collective lever straight DOWN immediately — flattening the blades before they lose speed!"
+    },
+    {
+      "id": "b03_inside_rotor_hub_exploded",
+      "start_s": 13.12,
+      "end_s": 21.07,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep28_helicopter_autorotation/cache/tts/b03_inside_rotor_hub_exploded_b126e8963b01.wav",
+      "narration_text": "Look inside the rotor mast. Between the dead engine and main blades sits a freewheel clutch, a swashplate, and hinged pitch links."
+    },
+    {
+      "id": "b04_freewheel_sprag_clutch_unlocks",
+      "start_s": 21.21,
+      "end_s": 28.27,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep28_helicopter_autorotation/cache/tts/b04_freewheel_sprag_clutch_unlocks_d14cadfc8047.wav",
+      "narration_text": "Just like a bicycle coasting downhill, the one-way freewheel clutch instantly disconnects the frozen engine — letting the rotor spin freely!"
+    },
+    {
+      "id": "b05_upward_airflow_spins_blades",
+      "start_s": 28.41,
+      "end_s": 35.26,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep28_helicopter_autorotation/cache/tts/b05_upward_airflow_spins_blades_112796fa4853.wav",
+      "narration_text": "As the helicopter descends, rushing air flows UP through the flat blades — driving them like a spinning windmill or maple seed!"
+    },
+    {
+      "id": "b06_rotor_stores_kinetic_energy_rpm",
+      "start_s": 35.4,
+      "end_s": 42.21,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep28_helicopter_autorotation/cache/tts/b06_rotor_stores_kinetic_energy_rpm_83d667433a2d.wav",
+      "narration_text": "That upward wind keeps the heavy rotor spinning near one hundred percent RPM — storing massive kinetic energy like a flying battery!"
+    },
+    {
+      "id": "b07_final_flare_pulls_collective_up",
+      "start_s": 42.35,
+      "end_s": 48.32,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep28_helicopter_autorotation/cache/tts/b07_final_flare_pulls_collective_up_56a0c55ec8d1.wav",
+      "narration_text": "Fifty feet above ground, the pilot flares the nose back and yanks the collective lever UP — biting deep into the air!"
+    },
+    {
+      "id": "b08_soft_cushion_touchdown_climax",
+      "start_s": 48.46,
+      "end_s": 54.7,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep28_helicopter_autorotation/cache/tts/b08_soft_cushion_touchdown_climax_e1325b2a9231.wav",
+      "narration_text": "All that stored rotor spin converts into one final burst of lift — setting the skids down gently with zero engine power!"
+    },
+    {
+      "id": "b09_autorotation_comparison_bars",
+      "start_s": 54.84,
+      "end_s": 62.68,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep28_helicopter_autorotation/cache/tts/b09_autorotation_comparison_bars_f02b51b1f144.wav",
+      "narration_text": "Zero fuel, zero engine thrust — pure upward airflow and stored blade momentum bring every helicopter pilot safely back to earth!"
+    },
+    {
+      "id": "b10_cta_loop",
+      "start_s": 62.82,
+      "end_s": 69.6,
+      "wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep28_helicopter_autorotation/cache/tts/b10_cta_loop_ab8a550b2e9b.wav",
+      "narration_text": "Would you trust a zero-engine autorotation landing? Follow FailSafe Lab before the next machine breaks — and comment YES or NO."
+    }
+  ],
+  "narration_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep28_helicopter_autorotation/narration_clean.wav",
+  "master_wav_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep28_helicopter_autorotation/audio_master.wav",
+  "envelope_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep28_helicopter_autorotation/narration_envelope.npy"
+}

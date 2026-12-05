@@ -1,0 +1,52 @@
+{
+  "episode_id": "ep22",
+  "slug": "ep22_table_saw_5ms_brake",
+  "channel_name": "FailSafe Lab",
+  "handle": "@FailSafeLab",
+  "language": "en-US",
+  "youtube_title": "How Table Saws STOP Before Cutting Skin",
+  "youtube_title_length": 39,
+  "youtube_title_front_load": {
+    "front_loaded": true,
+    "shelf_preview_35": "How Table Saws STOP Before Cutting ",
+    "emphasis_word": "STOP",
+    "emphasis_word_index": 4,
+    "emphasis_end_char": 19,
+    "warnings": []
+  },
+  "youtube_description": "How does a SawStop table saw detect human skin and stop a 4,000 RPM carbide blade in 5 milliseconds without cutting it? This 3D mechanical cutaway explains the 3-volt capacitive sensor, fuse wire, 198-pound spring, and aluminum brake block on FailSafe Lab.",
+  "youtube_tags": [
+    "how sawstop table saw works",
+    "table saw brake 5 milliseconds",
+    "sawstop capacitive sensor explained",
+    "aluminum brake pawl table saw",
+    "how table saw detects skin",
+    "sawstop hot dog test physics",
+    "woodworking safety engineering",
+    "3d mechanical cutaway animation",
+    "carbide blade angular momentum",
+    "FailSafe Lab"
+  ],
+  "youtube_tags_budget_chars": 307,
+  "youtube_category_id": "28",
+  "thumbnail_frame_sec": null,
+  "ig_tiktok_caption": "Push a conductive test probe into a spinning 4,000 RPM carbide table saw — and it vanishes beneath the table in just 5 milliseconds with ZERO cut! Inside sits a tiny 3-volt capacitive signal, a hair-thin fuse wire, a 198-pound spring, and an aluminum brake block that uses the blade's own spin to yank it downward. Would you trust your finger to this? Comment YES or NO.",
+  "hashtags": [
+    "#engineering",
+    "#howitworks",
+    "#sawstop",
+    "#woodworking",
+    "#mechanicalengineering",
+    "#failsafelab"
+  ],
+  "pinned_comment": "Be honest — would you trust your own finger to test this 5-millisecond saw brake? Comment YES or NO",
+  "related_video_slot": "ep21_manual_gearbox_synchro",
+  "schedule_hour": "12:00",
+  "ai_disclosure": false,
+  "youtube_hd_warmup_minutes": 30,
+  "youtube_hide_likes_early_channel": true,
+  "youtube_allow_remix_default": true,
+  "never_delete_stalled_shorts": true,
+  "review_metrics_after_hours": 48,
+  "stayed_to_watch_target_pct": 75.0
+}

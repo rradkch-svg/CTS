@@ -1,0 +1,51 @@
+{
+  "episode_id": "ep26",
+  "slug": "ep26_chainsaw_kickback_brake",
+  "channel_name": "FailSafe Lab",
+  "handle": "@FailSafeLab",
+  "language": "en-US",
+  "youtube_title": "How a Chainsaw STOPS in 0.06 Seconds",
+  "youtube_title_length": 36,
+  "youtube_title_front_load": {
+    "front_loaded": true,
+    "shelf_preview_35": "How a Chainsaw STOPS in 0.06 Second",
+    "emphasis_word": "STOPS",
+    "emphasis_word_index": 4,
+    "emphasis_end_char": 20,
+    "warnings": []
+  },
+  "youtube_description": "How does a chainsaw inertia chain brake stop a 50-mph cutting chain in 0.06 seconds during violent kickback? This 3D mechanical cutaway explains the front handguard lever, knee-joint spring, and steel brake band clamping the clutch drum on FailSafe Lab.",
+  "youtube_tags": [
+    "how chainsaw chain brake works",
+    "chainsaw kickback inertia brake",
+    "chainsaw clutch drum steel band",
+    "why chainsaw stops in 0.06 seconds",
+    "chainsaw safety engineering cutaway",
+    "centrifugal clutch chainsaw explained",
+    "kickback zone chainsaw bar nose",
+    "3d mechanical animation shorts",
+    "FailSafe Lab"
+  ],
+  "youtube_tags_budget_chars": 297,
+  "youtube_category_id": "28",
+  "thumbnail_frame_sec": null,
+  "ig_tiktok_caption": "Touch the top nose of a spinning chainsaw to a log and the bar rockets upward at your face faster than you can react! Yet inside the housing sits a spring-loaded steel brake band that clamps the spinning clutch drum dead in just 0.06 seconds — triggered purely by kickback inertia! Have you ever felt saw kickback? Comment YES or NO.",
+  "hashtags": [
+    "#engineering",
+    "#howitworks",
+    "#chainsaw",
+    "#woodworking",
+    "#mechanicalengineering",
+    "#failsafelab"
+  ],
+  "pinned_comment": "Have you ever experienced chainsaw kickback in real life? Comment YES or NO",
+  "related_video_slot": "ep22_table_saw_5ms_brake",
+  "schedule_hour": "12:00",
+  "ai_disclosure": false,
+  "youtube_hd_warmup_minutes": 30,
+  "youtube_hide_likes_early_channel": true,
+  "youtube_allow_remix_default": true,
+  "never_delete_stalled_shorts": true,
+  "review_metrics_after_hours": 48,
+  "stayed_to_watch_target_pct": 75.0
+}

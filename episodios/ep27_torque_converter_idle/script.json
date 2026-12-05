@@ -1,0 +1,277 @@
+{
+  "episode_id": "ep27",
+  "slug": "ep27_torque_converter_idle",
+  "title": "Why Automatic Cars NEVER Stall in Gear",
+  "hook_text": "STOPPED IN GEAR — NO STALL!",
+  "cta_text": "Comment YES or NO",
+  "bpm": 114,
+  "cover_headline": [
+    "CAR STOPPED IN DRIVE.",
+    "ZERO STALL — FLUID MAGIC!"
+  ],
+  "publish_meta": {
+    "youtube_title": "Why Automatic Cars NEVER Stall in Gear",
+    "youtube_description": "How does an automatic car stay stopped in Drive at a red light without stalling the engine? This 3D automotive cutaway explains the torque converter impeller, hydraulic fluid coupling, stator torque multiplication, and lockup clutch on FailSafe Lab.",
+    "ig_tiktok_caption": "Stop a manual car in gear without pressing the clutch and the engine violently stalls. Yet an automatic car idles smoothly at every red light! Why? There is NO solid metal connection between your engine and wheels — only spinning oil inside a torque converter! Did you know fluid drives an automatic car? Comment YES or NO.",
+    "hashtags": [
+      "#engineering",
+      "#howitworks",
+      "#cars",
+      "#torqueconverter",
+      "#automatictransmission",
+      "#failsafelab"
+    ],
+    "pinned_comment": "Be honest — did you know your automatic car is driven by spinning hydraulic fluid instead of a clutch? Comment YES or NO",
+    "related_video_slot": "ep21_manual_gearbox_synchro",
+    "schedule_hour": "12:00",
+    "ai_disclosure": false,
+    "youtube_tags": [
+      "how torque converter works",
+      "why automatic cars dont stall",
+      "automatic transmission fluid coupling",
+      "torque converter impeller turbine stator",
+      "two fans facing each other physics",
+      "lockup clutch torque converter",
+      "automotive engineering 3d cutaway",
+      "how cars idle in drive",
+      "FailSafe Lab"
+    ],
+    "youtube_category_id": "28"
+  },
+  "beats": [
+    {
+      "id": "b01_hook_idle_in_drive_no_stall",
+      "act": "hook",
+      "narration_text": "Stop a manual car in gear and the engine dies instantly. Yet an automatic idles at red lights — because NOTHING solid connects them!",
+      "voice_direction": "Fast crisp urgent hook at 1.06x pace; sharp punch on NOTHING solid connects them.",
+      "camera_preset": "FRAME0_HERO",
+      "scene_key": "torque_converter_fluid_hero",
+      "sfx_cues": [
+        {
+          "name": "servo_hum",
+          "offset_s": 0.2,
+          "gain_db": -6.5,
+          "pan": 0.0
+        },
+        {
+          "name": "whoosh_cut",
+          "offset_s": 2.2,
+          "gain_db": -6.0,
+          "pan": 0.1
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b02_bolt_two_fans_fluid_analogy",
+      "act": "hook",
+      "narration_text": "Hold the turbine still, Bolt! Just like two fans facing each other, one spins fluid while your hand easily holds the other stopped.",
+      "voice_direction": "Curious lively 1.06x pace as Bolt holds the turbine still while impeller spins fluid.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "bolt_holds_turbine_at_idle",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.15,
+          "gain_db": -7.5,
+          "pan": 0.0
+        },
+        {
+          "name": "servo_hum",
+          "offset_s": 1.3,
+          "gain_db": -7.0,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b03_inside_torque_converter_exploded",
+      "act": "mechanism",
+      "narration_text": "Open the donut-shaped housing. Inside bathe three finned wheels in transmission oil: the engine impeller, the center stator, and the gearbox turbine.",
+      "voice_direction": "Crisp 1.06x visual reveal tracking left-to-right across the three finned wheels.",
+      "camera_preset": "EXPLODED_BLUEPRINT",
+      "scene_key": "converter_parts_exploded_3plane",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -7.5,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.0,
+          "gain_db": -7.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b04_red_light_idle_gentle_oil_slip",
+      "act": "mechanism",
+      "narration_text": "At a red light, the engine spins the impeller at seven hundred RPM — gently pushing oil that simply slips past your braked turbine.",
+      "voice_direction": "Clear 'aha!' 1.06x explanation of smooth idle slip.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "idle_fluid_slip_zero_stall",
+      "sfx_cues": [
+        {
+          "name": "servo_hum",
+          "offset_s": 0.3,
+          "gain_db": -7.5,
+          "pan": 0.0
+        },
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 1.8,
+          "gain_db": -7.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b05_gas_pedal_vortex_launches_turbine",
+      "act": "mechanism",
+      "narration_text": "Hit the gas! Centrifugal force flings high-speed oil outward into the turbine's curved blades — launching your wheels smoothly forward!",
+      "voice_direction": "Rising energetic 1.06x acceleration as fluid vortex drives turbine.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "fluid_vortex_drives_turbine",
+      "sfx_cues": [
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 0.6,
+          "gain_db": -5.5,
+          "pan": -0.1
+        },
+        {
+          "name": "servo_hum",
+          "offset_s": 1.7,
+          "gain_db": -5.5,
+          "pan": 0.1
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b06_stator_redirects_oil_multiplies_torque",
+      "act": "escalation",
+      "narration_text": "Now watch the secret center stator! Its curved vanes catch returning oil and redirect it forward — DOUBLING your launch torque!",
+      "voice_direction": "Punchy emphatic 1.08x reveal on DOUBLING your launch torque.",
+      "camera_preset": "MACRO_CUTAWAY",
+      "scene_key": "stator_multiplies_launch_torque",
+      "sfx_cues": [
+        {
+          "name": "hydraulic_hiss",
+          "offset_s": 0.7,
+          "gain_db": -4.5,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.2,
+          "gain_db": -7.0,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b07_highway_speed_lockup_clutch",
+      "act": "escalation",
+      "narration_text": "Once cruising at highway speed, fluid slip would waste fuel — so an internal lockup clutch clamps both halves mechanically solid!",
+      "voice_direction": "Crisp 1.06x explanation of highway lockup efficiency.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "lockup_clutch_engages_macro",
+      "sfx_cues": [
+        {
+          "name": "metal_clank",
+          "offset_s": 1.4,
+          "gain_db": -4.5,
+          "pan": 0.0
+        },
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 2.2,
+          "gain_db": -4.0,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b08_solid_100pct_direct_drive_climax",
+      "act": "climax",
+      "narration_text": "Soft hydraulic cushion at red lights, two-times torque boost at launch, and one hundred percent solid drive on the highway!",
+      "voice_direction": "Triumphant crisp 1.08x engineering climax.",
+      "camera_preset": "IMPACT_CLOSEUP",
+      "scene_key": "converter_direct_lock_climax",
+      "sfx_cues": [
+        {
+          "name": "wedge_lock_slam",
+          "offset_s": 1.4,
+          "gain_db": -4.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.3,
+          "gain_db": -7.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b09_converter_comparison_bars",
+      "act": "climax",
+      "narration_text": "One fluid-filled donut replaces the clutch pedal completely — delivering silky zero-stall stops and effortless starts!",
+      "voice_direction": "Authoritative crisp 1.06x automotive payoff.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "converter_comparison_bars",
+      "sfx_cues": [
+        {
+          "name": "whoosh_cut",
+          "offset_s": 0.1,
+          "gain_db": -8.0,
+          "pan": 0.0
+        },
+        {
+          "name": "ui_tick",
+          "offset_s": 2.0,
+          "gain_db": -8.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.14
+    },
+    {
+      "id": "b10_cta_loop",
+      "act": "cta",
+      "narration_text": "Did you know spinning oil drives your automatic car? Follow FailSafe Lab before the next machine breaks — and comment YES or NO.",
+      "voice_direction": "Warm snappy 1.06x cross-platform close with crisp punch on YES or NO.",
+      "camera_preset": "ISO_WIDE",
+      "scene_key": "verdict_cta_card",
+      "sfx_cues": [
+        {
+          "name": "ui_tick",
+          "offset_s": 0.1,
+          "gain_db": -9.5,
+          "pan": 0.0
+        }
+      ],
+      "callout": null,
+      "pause_after_s": 0.08
+    }
+  ]
+}

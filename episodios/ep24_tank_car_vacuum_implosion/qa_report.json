@@ -1,0 +1,64 @@
+{
+  "mp4_path": "/home/antigravity/rradkch-svg/CTS/episodios/ep24_tank_car_vacuum_implosion/ep24_tank_car_vacuum_implosion.mp4",
+  "passed": true,
+  "violations": [],
+  "advisories": [],
+  "ffprobe": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "video_codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "duration_s": 73.3,
+    "size_bytes": 17528519,
+    "faststart_moov_before_mdat": true
+  },
+  "ebur128": {
+    "integrated_lufs": -14.5,
+    "lra_lu": 2.5,
+    "true_peak_dbtp": -1.2
+  },
+  "rms_scan": {
+    "min_rms_db": -28.88,
+    "median_rms_db": -17.65,
+    "silence_gap_timestamps_s": [],
+    "silence_gap_count": 0
+  },
+  "visual_standards": {
+    "cover_size": [
+      1080,
+      1920
+    ],
+    "cover_1x1_std": 59.95,
+    "cover_jpg_bytes": 230322,
+    "frame0_qa": {
+      "available": true,
+      "frame0_luma_mean": 49.79,
+      "frame0_std": 50.76,
+      "frame0_hero_lap_var": 899.15,
+      "frame0_shelf_180x320_std": 48.42,
+      "best_thumbnail_frame_sec": 0.5,
+      "best_thumbnail_hero_lap_var": 889.2
+    },
+    "script_format_clean": true
+  },
+  "seo_metadata": {
+    "youtube_title_length": 37,
+    "title_front_load": {
+      "front_loaded": true,
+      "shelf_preview_35": "Why Steam CRUSHED This Steel Tank C",
+      "emphasis_word": "CRUSHED",
+      "emphasis_word_index": 3,
+      "emphasis_end_char": 17,
+      "warnings": []
+    },
+    "youtube_description_chars": 238,
+    "youtube_tags_count": 9,
+    "youtube_tags_budget_chars": 284,
+    "youtube_category_id": "28"
+  },
+  "reel_watch_stdout": null
+}

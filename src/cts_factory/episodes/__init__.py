@@ -28,17 +28,27 @@ from cts_factory.episodes.ep18_jet_thrust_reverser import JetThrustReverserScene
 from cts_factory.episodes.ep19_comet_square_windows import CometSquareWindowsScene
 from cts_factory.episodes.ep20_panama_canal_locks import PanamaCanalLocksScene
 from cts_factory.episodes.ep21_manual_gearbox_synchro import ManualGearboxSynchroScene
+from cts_factory.episodes.ep22_table_saw_5ms_brake import TableSaw5msBrakeScene
+from cts_factory.episodes.ep23_seatbelt_inertia_lock import SeatbeltInertiaLockScene
+from cts_factory.episodes.ep24_tank_car_vacuum_implosion import TankCarVacuumImplosionScene
+from cts_factory.episodes.ep25_carrier_arresting_cable import CarrierArrestingCableScene
+from cts_factory.episodes.ep26_chainsaw_kickback_brake import ChainsawKickbackBrakeScene
+from cts_factory.episodes.ep27_torque_converter_idle import TorqueConverterIdleScene
+from cts_factory.episodes.ep28_helicopter_autorotation import HelicopterAutorotationScene
 
 __all__ = [
     "BankVaultLockScene",
     "BulletTrainNoseBoomScene",
     "CarAirbagExplosionScene",
     "CarDifferentialGearScene",
+    "CarrierArrestingCableScene",
+    "ChainsawKickbackBrakeScene",
     "CometSquareWindowsScene",
     "CordlessDrillPlanetaryGearScene",
     "DamSpillwayCavitationScene",
     "ElevatorSafetyBrakeScene",
     "EpisodeScene",
+    "HelicopterAutorotationScene",
     "ImpactWrenchHammerScene",
     "JetEngineBirdStrikeScene",
     "JetThrustReverserScene",
@@ -46,12 +56,16 @@ __all__ = [
     "NuclearSubmarineBallastScene",
     "PanamaCanalLocksScene",
     "RollerCoasterRollbackScene",
+    "SeatbeltInertiaLockScene",
     "SemiTruckAirBrakesScene",
     "SkyscraperMassDamperScene",
     "SkywalkBoltLoadScene",
     "SpacecraftHeatShieldScene",
     "SubmersibleImplosionScene",
+    "TableSaw5msBrakeScene",
     "TacomaBridgeFlutterScene",
+    "TankCarVacuumImplosionScene",
+    "TorqueConverterIdleScene",
     "get_scene",
     "list_scenes",
     "register_scene",

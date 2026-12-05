@@ -1,0 +1,51 @@
+{
+  "episode_id": "ep27",
+  "slug": "ep27_torque_converter_idle",
+  "channel_name": "FailSafe Lab",
+  "handle": "@FailSafeLab",
+  "language": "en-US",
+  "youtube_title": "Why Automatic Cars NEVER Stall in Gear",
+  "youtube_title_length": 38,
+  "youtube_title_front_load": {
+    "front_loaded": true,
+    "shelf_preview_35": "Why Automatic Cars NEVER Stall in G",
+    "emphasis_word": "NEVER",
+    "emphasis_word_index": 4,
+    "emphasis_end_char": 24,
+    "warnings": []
+  },
+  "youtube_description": "How does an automatic car stay stopped in Drive at a red light without stalling the engine? This 3D automotive cutaway explains the torque converter impeller, hydraulic fluid coupling, stator torque multiplication, and lockup clutch on FailSafe Lab.",
+  "youtube_tags": [
+    "how torque converter works",
+    "why automatic cars dont stall",
+    "automatic transmission fluid coupling",
+    "torque converter impeller turbine stator",
+    "two fans facing each other physics",
+    "lockup clutch torque converter",
+    "automotive engineering 3d cutaway",
+    "how cars idle in drive",
+    "FailSafe Lab"
+  ],
+  "youtube_tags_budget_chars": 289,
+  "youtube_category_id": "28",
+  "thumbnail_frame_sec": null,
+  "ig_tiktok_caption": "Stop a manual car in gear without pressing the clutch and the engine violently stalls. Yet an automatic car idles smoothly at every red light! Why? There is NO solid metal connection between your engine and wheels — only spinning oil inside a torque converter! Did you know fluid drives an automatic car? Comment YES or NO.",
+  "hashtags": [
+    "#engineering",
+    "#howitworks",
+    "#cars",
+    "#torqueconverter",
+    "#automatictransmission",
+    "#failsafelab"
+  ],
+  "pinned_comment": "Be honest — did you know your automatic car is driven by spinning hydraulic fluid instead of a clutch? Comment YES or NO",
+  "related_video_slot": "ep21_manual_gearbox_synchro",
+  "schedule_hour": "12:00",
+  "ai_disclosure": false,
+  "youtube_hd_warmup_minutes": 30,
+  "youtube_hide_likes_early_channel": true,
+  "youtube_allow_remix_default": true,
+  "never_delete_stalled_shorts": true,
+  "review_metrics_after_hours": 48,
+  "stayed_to_watch_target_pct": 75.0
+}
