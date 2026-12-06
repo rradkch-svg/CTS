@@ -1690,7 +1690,7 @@
     {
       "episode_id": "ep28",
       "slug": "ep28_helicopter_autorotation",
-      "status": "pending",
+      "status": "scheduled",
       "platforms": [
         "youtube",
         "tiktok",
@@ -1698,14 +1698,66 @@
       ],
       "batch": "daily",
       "publish_after_utc": null,
-      "published_at_utc": null,
-      "scheduled_for_utc": null,
-      "slot_key": null,
-      "provider": null,
-      "external_ids": {},
-      "succeeded_platforms": [],
+      "published_at_utc": "2026-12-06T21:22:18Z",
+      "scheduled_for_utc": "2026-12-09T17:17:00Z",
+      "slot_key": "2026-12-09@14:17@America/Sao_Paulo",
+      "provider": "buffer",
+      "external_ids": {
+        "ok": true,
+        "provider": "buffer",
+        "dispatch_state": "scheduled",
+        "share_modes": [
+          "customScheduled"
+        ],
+        "effective_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "succeeded_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "results": {
+          "youtube": {
+            "success": true,
+            "channel_id": "6b09076c8541f09ecbbbaae1",
+            "channel_name": "FailSafe Lab",
+            "post_id": "6b15d209083dff6f3f75077f",
+            "status": "scheduled",
+            "due_at": "2026-12-09T17:17:00.000Z",
+            "mode": "customScheduled"
+          },
+          "tiktok": {
+            "success": true,
+            "channel_id": "6b09087f8541f09ecbbbb1ec",
+            "channel_name": "failsafe.lab",
+            "post_id": "6b15d20a16ab0e50cab07444",
+            "status": "scheduled",
+            "due_at": "2026-12-09T17:17:00.000Z",
+            "mode": "customScheduled"
+          },
+          "instagram": {
+            "success": true,
+            "channel_id": "6b0907358541f09ecbbba952",
+            "channel_name": "failsafelab",
+            "post_id": "6b15d20a083dff6f3f7507e5",
+            "status": "scheduled",
+            "due_at": "2026-12-09T17:17:00.000Z",
+            "mode": "customScheduled"
+          }
+        },
+        "notes": [],
+        "warnings": []
+      },
+      "succeeded_platforms": [
+        "youtube",
+        "tiktok",
+        "instagram"
+      ],
       "failed_platforms": {},
-      "attempts": 0,
+      "attempts": 1,
       "last_error": null
     }
   ]
