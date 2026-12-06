@@ -1544,7 +1544,7 @@
     {
       "episode_id": "ep26",
       "slug": "ep26_chainsaw_kickback_brake",
-      "status": "pending",
+      "status": "scheduled",
       "platforms": [
         "youtube",
         "tiktok",
@@ -1552,20 +1552,72 @@
       ],
       "batch": "daily",
       "publish_after_utc": null,
-      "published_at_utc": null,
-      "scheduled_for_utc": null,
-      "slot_key": null,
-      "provider": null,
-      "external_ids": {},
-      "succeeded_platforms": [],
+      "published_at_utc": "2026-12-06T01:01:03Z",
+      "scheduled_for_utc": "2026-12-08T17:17:00Z",
+      "slot_key": "2026-12-08@14:17@America/Sao_Paulo",
+      "provider": "buffer",
+      "external_ids": {
+        "ok": true,
+        "provider": "buffer",
+        "dispatch_state": "scheduled",
+        "share_modes": [
+          "customScheduled"
+        ],
+        "effective_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "succeeded_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "results": {
+          "youtube": {
+            "success": true,
+            "channel_id": "6b09076c8541f09ecbbbaae1",
+            "channel_name": "FailSafe Lab",
+            "post_id": "6b14b3cb6f7991d6c5fbe296",
+            "status": "scheduled",
+            "due_at": "2026-12-08T17:17:00.000Z",
+            "mode": "customScheduled"
+          },
+          "tiktok": {
+            "success": true,
+            "channel_id": "6b09087f8541f09ecbbbb1ec",
+            "channel_name": "failsafe.lab",
+            "post_id": "6b14b3ce1835e1e9e9019476",
+            "status": "scheduled",
+            "due_at": "2026-12-08T17:17:00.000Z",
+            "mode": "customScheduled"
+          },
+          "instagram": {
+            "success": true,
+            "channel_id": "6b0907358541f09ecbbba952",
+            "channel_name": "failsafelab",
+            "post_id": "6b14b3cf8f3fff7d72a64ce5",
+            "status": "scheduled",
+            "due_at": "2026-12-08T17:17:00.000Z",
+            "mode": "customScheduled"
+          }
+        },
+        "notes": [],
+        "warnings": []
+      },
+      "succeeded_platforms": [
+        "youtube",
+        "tiktok",
+        "instagram"
+      ],
       "failed_platforms": {},
-      "attempts": 0,
+      "attempts": 1,
       "last_error": null
     },
     {
       "episode_id": "ep27",
       "slug": "ep27_torque_converter_idle",
-      "status": "pending",
+      "status": "scheduled",
       "platforms": [
         "youtube",
         "tiktok",
@@ -1573,14 +1625,66 @@
       ],
       "batch": "daily",
       "publish_after_utc": null,
-      "published_at_utc": null,
-      "scheduled_for_utc": null,
-      "slot_key": null,
-      "provider": null,
-      "external_ids": {},
-      "succeeded_platforms": [],
+      "published_at_utc": "2026-12-06T01:01:07Z",
+      "scheduled_for_utc": "2026-12-08T22:17:00Z",
+      "slot_key": "2026-12-08@19:17@America/Sao_Paulo",
+      "provider": "buffer",
+      "external_ids": {
+        "ok": true,
+        "provider": "buffer",
+        "dispatch_state": "scheduled",
+        "share_modes": [
+          "customScheduled"
+        ],
+        "effective_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "succeeded_platforms": [
+          "youtube",
+          "tiktok",
+          "instagram"
+        ],
+        "results": {
+          "youtube": {
+            "success": true,
+            "channel_id": "6b09076c8541f09ecbbbaae1",
+            "channel_name": "FailSafe Lab",
+            "post_id": "6b14b3d18f3fff7d72a652db",
+            "status": "scheduled",
+            "due_at": "2026-12-08T22:17:00.000Z",
+            "mode": "customScheduled"
+          },
+          "tiktok": {
+            "success": true,
+            "channel_id": "6b09087f8541f09ecbbbb1ec",
+            "channel_name": "failsafe.lab",
+            "post_id": "6b14b3d28f3fff7d72a65389",
+            "status": "scheduled",
+            "due_at": "2026-12-08T22:17:00.000Z",
+            "mode": "customScheduled"
+          },
+          "instagram": {
+            "success": true,
+            "channel_id": "6b0907358541f09ecbbba952",
+            "channel_name": "failsafelab",
+            "post_id": "6b14b3d36f7991d6c5fbe7d8",
+            "status": "scheduled",
+            "due_at": "2026-12-08T22:17:00.000Z",
+            "mode": "customScheduled"
+          }
+        },
+        "notes": [],
+        "warnings": []
+      },
+      "succeeded_platforms": [
+        "youtube",
+        "tiktok",
+        "instagram"
+      ],
       "failed_platforms": {},
-      "attempts": 0,
+      "attempts": 1,
       "last_error": null
     },
     {
